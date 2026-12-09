@@ -1,0 +1,262 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+type Tables = Database["public"]["Tables"];
+export type Song = Tables["songs"]["Row"];
+export type SlotItem = Tables["slot_items"]["Row"];
+export type SetlistItem = Tables["setlist_items"]["Row"];
+export type HistoryItem = Tables["play_history"]["Row"];
+export type Variant = "voz" | "fundo";
+
+export const BUCKET = "audio";
+
+export const keys = {
+  songs: ["songs"] as const,
+  slots: (meetingId: string) => ["slot_items", meetingId] as const,
+  setlist: (meetingId: string) => ["setlist_items", meetingId] as const,
+  history: (meetingId: string) => ["play_history", meetingId] as const,
+};
+
+function fail(error: { message: string } | null): void {
+  if (error) throw new Error(error.message);
+}
+
+export async function currentUserId(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error("Sua sessão expirou. Entre novamente.");
+  return id;
+}
+
+export const songsQuery = queryOptions({
+  queryKey: keys.songs,
+  queryFn: async (): Promise<Song[]> => {
+    const { data, error } = await supabase.from("songs").select("*").order("title");
+    fail(error);
+    return data ?? [];
+  },
+});
+
+export const slotsQuery = (meetingId: string) =>
+  queryOptions({
+    queryKey: keys.slots(meetingId),
+    queryFn: async (): Promise<SlotItem[]> => {
+      const { data, error } = await supabase
+        .from("slot_items")
+        .select("*")
+        .eq("meeting_id", meetingId)
+        .order("position");
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export const setlistQuery = (meetingId: string) =>
+  queryOptions({
+    queryKey: keys.setlist(meetingId),
+    queryFn: async (): Promise<SetlistItem[]> => {
+      const { data, error } = await supabase
+        .from("setlist_items")
+        .select("*")
+        .eq("meeting_id", meetingId)
+        .order("position");
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export const historyQuery = (meetingId: string) =>
+  queryOptions({
+    queryKey: keys.history(meetingId),
+    queryFn: async (): Promise<HistoryItem[]> => {
+      const { data, error } = await supabase
+        .from("play_history")
+        .select("*")
+        .eq("meeting_id", meetingId)
+        .order("played_at", { ascending: false })
+        .limit(100);
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+/* ---------- audio files ---------- */
+
+const urlCache = new Map<string, { url: string; expires: number }>();
+
+export async function getSignedUrl(path: string): Promise<string> {
+  const cached = urlCache.get(path);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  const ttl = 60 * 60 * 6;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, ttl);
+  if (error || !data) throw new Error(error?.message ?? "Arquivo não encontrado");
+  urlCache.set(path, { url: data.signedUrl, expires: Date.now() + (ttl - 600) * 1000 });
+  return data.signedUrl;
+}
+
+export async function uploadAudio(file: File): Promise<string> {
+  const uid = await currentUserId();
+  const rawExt = file.name.includes(".") ? (file.name.split(".").pop() ?? "") : "";
+  const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "mp3";
+  const path = `${uid}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { contentType: file.type || "audio/mpeg" });
+  if (error) {
+    throw new Error(
+      /size|large|exceed/i.test(error.message)
+        ? "O arquivo é grande demais (máximo de 50 MB por arquivo)."
+        : `Não foi possível enviar "${file.name}".`,
+    );
+  }
+  return path;
+}
+
+async function removeFiles(paths: (string | null)[]): Promise<void> {
+  const list = paths.filter((p): p is string => !!p);
+  if (list.length === 0) return;
+  for (const p of list) urlCache.delete(p);
+  await supabase.storage.from(BUCKET).remove(list);
+}
+
+/* ---------- songs ---------- */
+
+export type FileChoice = File | "keep" | "remove";
+
+export interface SongInput {
+  existing: Song | null;
+  title: string;
+  artist: string;
+  lyrics: string;
+  meetings: string[];
+  category: string;
+  notes: string;
+  audio: FileChoice;
+  backing: FileChoice;
+}
+
+async function resolveFile(choice: FileChoice, oldPath: string | null) {
+  if (choice === "keep") return { path: oldPath, stale: null };
+  if (choice === "remove") return { path: null, stale: oldPath };
+  return { path: await uploadAudio(choice), stale: oldPath };
+}
+
+export async function saveSong(input: SongInput): Promise<Song> {
+  const audio = await resolveFile(input.audio, input.existing?.audio_path ?? null);
+  const backing = await resolveFile(input.backing, input.existing?.backing_path ?? null);
+  const row = {
+    title: input.title.trim(),
+    artist: input.artist.trim(),
+    lyrics: input.lyrics,
+    meetings: input.meetings,
+    category: input.category,
+    notes: input.notes.trim(),
+    audio_path: audio.path,
+    backing_path: backing.path,
+    updated_at: new Date().toISOString(),
+  };
+  const query = input.existing
+    ? supabase.from("songs").update(row).eq("id", input.existing.id).select().single()
+    : supabase.from("songs").insert(row).select().single();
+  const { data, error } = await query;
+  if (error || !data) throw new Error("Não foi possível salvar a música.");
+  await removeFiles([audio.stale, backing.stale]);
+  return data;
+}
+
+export async function deleteSong(song: Song): Promise<void> {
+  const { error } = await supabase.from("songs").delete().eq("id", song.id);
+  fail(error);
+  await removeFiles([song.audio_path, song.backing_path]);
+}
+
+/* ---------- category slots ---------- */
+
+export async function addSlotItem(
+  meetingId: string,
+  categoryId: string,
+  songId: string,
+  position: number,
+): Promise<void> {
+  const { error } = await supabase
+    .from("slot_items")
+    .insert({ meeting_id: meetingId, category_id: categoryId, song_id: songId, position });
+  fail(error);
+}
+
+export async function removeSlotItem(id: string): Promise<void> {
+  const { error } = await supabase.from("slot_items").delete().eq("id", id);
+  fail(error);
+}
+
+export async function clearCategory(meetingId: string, categoryId: string): Promise<void> {
+  const { error } = await supabase
+    .from("slot_items")
+    .delete()
+    .eq("meeting_id", meetingId)
+    .eq("category_id", categoryId);
+  fail(error);
+}
+
+export async function saveSlotOrder(items: SlotItem[]): Promise<void> {
+  if (items.length === 0) return;
+  const { error } = await supabase
+    .from("slot_items")
+    .upsert(items.map((item, position) => ({ ...item, position })));
+  fail(error);
+}
+
+/* ---------- setlist (roteiro) ---------- */
+
+export async function addSetlistItems(
+  meetingId: string,
+  songIds: string[],
+  startPosition: number,
+): Promise<void> {
+  if (songIds.length === 0) return;
+  const { error } = await supabase.from("setlist_items").insert(
+    songIds.map((song_id, i) => ({
+      meeting_id: meetingId,
+      song_id,
+      position: startPosition + i,
+    })),
+  );
+  fail(error);
+}
+
+export async function removeSetlistItem(id: string): Promise<void> {
+  const { error } = await supabase.from("setlist_items").delete().eq("id", id);
+  fail(error);
+}
+
+export async function clearSetlist(meetingId: string): Promise<void> {
+  const { error } = await supabase.from("setlist_items").delete().eq("meeting_id", meetingId);
+  fail(error);
+}
+
+export async function saveSetlistOrder(items: SetlistItem[]): Promise<void> {
+  if (items.length === 0) return;
+  const { error } = await supabase
+    .from("setlist_items")
+    .upsert(items.map((item, position) => ({ ...item, position })));
+  fail(error);
+}
+
+/* ---------- history ---------- */
+
+export async function logPlay(song: Song, meetingId: string | null, variant: Variant) {
+  await supabase.from("play_history").insert({
+    song_id: song.id,
+    song_title: song.title,
+    artist: song.artist,
+    meeting_id: meetingId,
+    variant,
+  });
+}
+
+export async function clearHistory(meetingId: string): Promise<void> {
+  const { error } = await supabase.from("play_history").delete().eq("meeting_id", meetingId);
+  fail(error);
+}

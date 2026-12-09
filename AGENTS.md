@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Meetings and their categories are fixed constants in `src/lib/meetings.ts`; the database stores only their string ids. Why: the list is part of the product, not user data.
+- All data access goes through `src/lib/library.ts` (browser Supabase client + RLS, rows scoped by `user_id`). Why: one place for queries, keys and cache invalidation.
+- Audio lives in the private `audio` bucket under `<user id>/…` and is played through signed URLs. Why: files are private to the account.
+- One `<audio>` element owned by `PlayerProvider` (`src/lib/player.tsx`), mounted in the `_authenticated` layout. Why: playback must survive navigation.
+- Queue stepping rules are pure functions in `src/lib/queue.ts`, covered by tests in `src/test/`. Why: next/previous/shuffle/repeat must be testable without audio.
+- PWA is manifest-only (no service worker). Why: installable without stale-cache risk in previews.
+- UI copy is Brazilian Portuguese.

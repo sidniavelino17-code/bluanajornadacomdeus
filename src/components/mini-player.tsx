@@ -1,0 +1,71 @@
+import { Link } from "@tanstack/react-router";
+import { Loader2, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+
+import { usePlayer, useProgress } from "@/lib/player";
+
+import { VariantToggle } from "./variant-toggle";
+
+function MiniProgress() {
+  const { currentTime, duration } = useProgress();
+  const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  return (
+    <div className="h-1 w-full bg-muted">
+      <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+export function MiniPlayer() {
+  const p = usePlayer();
+  if (!p.current) return null;
+  const round =
+    "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent";
+  return (
+    <div
+      role="region"
+      aria-label="Player"
+      className="fixed inset-x-0 bottom-16 z-40 border-t border-border bg-card/95 backdrop-blur-lg md:bottom-0"
+    >
+      <MiniProgress />
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
+        <Link to="/tocando" className="min-w-0">
+          <p className="truncate text-sm font-semibold">{p.current.title}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
+          </p>
+        </Link>
+        <div className="flex shrink-0 items-center gap-1">
+          <VariantToggle size="sm" />
+          <button type="button" className={`${round} hidden sm:inline-flex`} onClick={p.prev} aria-label="Música anterior">
+            <SkipBack className="size-5" />
+          </button>
+          <button
+            type="button"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+            onClick={p.toggle}
+            aria-label={p.isPlaying ? "Pausar" : "Tocar"}
+          >
+            {p.loading ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : p.isPlaying ? (
+              <Pause className="size-5" />
+            ) : (
+              <Play className="size-5" />
+            )}
+          </button>
+          <button type="button" className={round} onClick={p.next} aria-label="Próxima música">
+            <SkipForward className="size-5" />
+          </button>
+          <button
+            type="button"
+            className={`${round} hidden md:inline-flex`}
+            onClick={p.toggleMute}
+            aria-label={p.muted ? "Ativar som" : "Silenciar"}
+          >
+            {p.muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

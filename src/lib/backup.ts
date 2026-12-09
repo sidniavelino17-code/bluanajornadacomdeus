@@ -1,0 +1,145 @@
+import { supabase } from "@/integrations/supabase/client";
+
+import { BUCKET, currentUserId, type SetlistItem, type SlotItem, type Song } from "./library";
+
+interface BackupData {
+  app: "bluana";
+  version: 1;
+  createdAt: string;
+  userId: string;
+  songs: Song[];
+  slotItems: SlotItem[];
+  setlistItems: SetlistItem[];
+}
+
+type Progress = (message: string) => void;
+
+async function loadZip() {
+  return (await import("jszip")).default;
+}
+
+export async function createBackup(onProgress: Progress): Promise<Blob> {
+  const uid = await currentUserId();
+  const JSZip = await loadZip();
+  const zip = new JSZip();
+
+  const [songs, slots, setlist] = await Promise.all([
+    supabase.from("songs").select("*"),
+    supabase.from("slot_items").select("*"),
+    supabase.from("setlist_items").select("*"),
+  ]);
+  if (songs.error || slots.error || setlist.error) {
+    throw new Error("Não foi possível ler a biblioteca.");
+  }
+
+  const data: BackupData = {
+    app: "bluana",
+    version: 1,
+    createdAt: new Date().toISOString(),
+    userId: uid,
+    songs: songs.data,
+    slotItems: slots.data,
+    setlistItems: setlist.data,
+  };
+  zip.file("dados.json", JSON.stringify(data, null, 2));
+
+  const paths = data.songs.flatMap((s) => [s.audio_path, s.backing_path]).filter((p): p is string => !!p);
+  let done = 0;
+  for (const path of paths) {
+    onProgress(`Copiando arquivos de áudio (${done + 1} de ${paths.length})…`);
+    const { data: blob, error } = await supabase.storage.from(BUCKET).download(path);
+    if (error || !blob) throw new Error("Não foi possível copiar um dos arquivos de áudio.");
+    zip.file(`arquivos/${path}`, blob);
+    done += 1;
+  }
+
+  onProgress("Finalizando o arquivo de backup…");
+  return zip.generateAsync({ type: "blob", compression: "STORE" });
+}
+
+export async function restoreBackup(file: File, onProgress: Progress): Promise<number> {
+  const uid = await currentUserId();
+  const JSZip = await loadZip();
+  const zip = await JSZip.loadAsync(file);
+  const json = await zip.file("dados.json")?.async("string");
+  if (!json) throw new Error("Este arquivo não é um backup do Bluana.");
+  const data = JSON.parse(json) as BackupData;
+  if (data.app !== "bluana" || !Array.isArray(data.songs)) {
+    throw new Error("Este arquivo não é um backup do Bluana.");
+  }
+
+  const sameAccount = data.userId === uid;
+  const idMap = new Map<string, string>();
+
+  const restoreFile = async (oldPath: string | null): Promise<string | null> => {
+    if (!oldPath) return null;
+    const entry = zip.file(`arquivos/${oldPath}`);
+    if (!entry) return null;
+    const name = oldPath.split("/").pop() ?? `${crypto.randomUUID()}.mp3`;
+    const newPath = `${uid}/${name}`;
+    const blob = await entry.async("blob");
+    const { error } = await supabase.storage
+      .from(BUCKET)
+      .upload(newPath, blob, { upsert: true, contentType: "audio/mpeg" });
+    if (error) throw new Error("Não foi possível restaurar um dos arquivos de áudio.");
+    return newPath;
+  };
+
+  let done = 0;
+  for (const song of data.songs) {
+    onProgress(`Restaurando músicas (${done + 1} de ${data.songs.length})…`);
+    const id = sameAccount ? song.id : crypto.randomUUID();
+    idMap.set(song.id, id);
+    const audio_path = await restoreFile(song.audio_path);
+    const backing_path = await restoreFile(song.backing_path);
+    const { error } = await supabase.from("songs").upsert({
+      id,
+      title: song.title,
+      artist: song.artist,
+      lyrics: song.lyrics,
+      meetings: song.meetings,
+      category: song.category,
+      notes: song.notes,
+      audio_path,
+      backing_path,
+    });
+    if (error) throw new Error(`Não foi possível restaurar "${song.title}".`);
+    done += 1;
+  }
+
+  onProgress("Restaurando a organização das reuniões…");
+  const del1 = await supabase.from("slot_items").delete().eq("user_id", uid);
+  const del2 = await supabase.from("setlist_items").delete().eq("user_id", uid);
+  if (del1.error || del2.error) throw new Error("Não foi possível restaurar a organização.");
+
+  const slotRows = data.slotItems.flatMap((s) => {
+    const song_id = idMap.get(s.song_id);
+    return song_id
+      ? [{ meeting_id: s.meeting_id, category_id: s.category_id, song_id, position: s.position }]
+      : [];
+  });
+  const setRows = data.setlistItems.flatMap((s) => {
+    const song_id = idMap.get(s.song_id);
+    return song_id ? [{ meeting_id: s.meeting_id, song_id, position: s.position }] : [];
+  });
+  if (slotRows.length) {
+    const { error } = await supabase.from("slot_items").insert(slotRows);
+    if (error) throw new Error("Não foi possível restaurar as categorias.");
+  }
+  if (setRows.length) {
+    const { error } = await supabase.from("setlist_items").insert(setRows);
+    if (error) throw new Error("Não foi possível restaurar os roteiros.");
+  }
+  return data.songs.length;
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}

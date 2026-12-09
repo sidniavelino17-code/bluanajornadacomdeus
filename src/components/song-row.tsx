@@ -1,0 +1,86 @@
+import { ChevronDown, ChevronUp, MoreVertical, Pause, Pencil, Play, Trash2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Song } from "@/lib/library";
+import { usePlayer } from "@/lib/player";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  song: Song;
+  number: number | null;
+  active: boolean;
+  onPlay: () => void;
+  onUp: (() => void) | null;
+  onDown: (() => void) | null;
+  onEdit: () => void;
+  onRemove: () => void;
+  removeLabel: string;
+}
+
+export function SongRow({ song, number, active, onPlay, onUp, onDown, onEdit, onRemove, removeLabel }: Props) {
+  const player = usePlayer();
+  const playingNow = active && player.isPlaying;
+  const hasAudio = !!song.audio_path || !!song.backing_path;
+  return (
+    <li
+      className={cn(
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent px-2 py-2 transition-colors",
+        active ? "border-primary/40 bg-primary/10" : "hover:bg-accent/50",
+      )}
+    >
+      <button
+        type="button"
+        onClick={playingNow ? player.pause : onPlay}
+        disabled={!hasAudio}
+        aria-label={playingNow ? `Pausar ${song.title}` : `Tocar ${song.title}`}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {playingNow ? <Pause className="size-5" /> : <Play className="size-5" />}
+      </button>
+      <div className="min-w-0">
+        <p className="truncate font-semibold">
+          {number !== null && <span className="mr-2 text-muted-foreground tabular-nums">{number}.</span>}
+          {song.title}
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {[song.artist, song.backing_path ? "com fundo" : null, hasAudio ? null : "sem áudio"]
+            .filter(Boolean)
+            .join(" · ") || "—"}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center">
+        {(onUp || onDown) && (
+          <>
+            <Button variant="ghost" size="icon" disabled={!onUp} onClick={onUp ?? undefined} aria-label={`Subir ${song.title}`}>
+              <ChevronUp />
+            </Button>
+            <Button variant="ghost" size="icon" disabled={!onDown} onClick={onDown ?? undefined} aria-label={`Descer ${song.title}`}>
+              <ChevronDown />
+            </Button>
+          </>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={`Mais opções de ${song.title}`}>
+              <MoreVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={onEdit}>
+              <Pencil /> Editar informações
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onRemove} className="text-destructive focus:text-destructive">
+              <Trash2 /> {removeLabel}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
+}
