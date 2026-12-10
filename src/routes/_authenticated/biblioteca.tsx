@@ -1,0 +1,180 @@
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus, Search } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { RouteError, RouteNotFound } from "@/components/route-states";
+import { SongFormDialog } from "@/components/song-form-dialog";
+import { SongRow } from "@/components/song-row";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { pageHead } from "@/lib/head";
+import { deleteSong, songsQuery, type Song } from "@/lib/library";
+import { ALL_CATEGORIES, MEETINGS, categoryLabel, getMeeting } from "@/lib/meetings";
+import { usePlayer } from "@/lib/player";
+
+export const Route = createFileRoute("/_authenticated/biblioteca")({
+  validateSearch: (s: Record<string, unknown>): { q?: string; reuniao?: string; categoria?: string } => {
+    const out: { q?: string; reuniao?: string; categoria?: string } = {};
+    const q = s["q"];
+    const r = s["reuniao"];
+    const c = s["categoria"];
+    if (typeof q === "string" && q) out.q = q;
+    if (typeof r === "string" && r) out.reuniao = r;
+    if (typeof c === "string" && c) out.categoria = c;
+    return out;
+  },
+  loader: ({ context }) => context.queryClient.ensureQueryData(songsQuery),
+  head: () => pageHead("Biblioteca", "Todas as músicas, fundos e letras cadastrados."),
+  component: LibraryPage,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+});
+
+function LibraryPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
+  const player = usePlayer();
+  const { data: songs } = useSuspenseQuery(songsQuery);
+  const [form, setForm] = useState<{ song: Song | null } | null>(null);
+  const [toDelete, setToDelete] = useState<Song | null>(null);
+
+  const term = (search.q ?? "").trim().toLowerCase();
+  const list = songs.filter(
+    (s) =>
+      (!term || s.title.toLowerCase().includes(term) || s.artist.toLowerCase().includes(term)) &&
+      (!search.reuniao || s.meetings.includes(search.reuniao)) &&
+      (!search.categoria || s.category === search.categoria),
+  );
+
+  const setFilter = (patch: { q?: string; reuniao?: string; categoria?: string }) => {
+    const merged = { ...search, ...patch };
+    const next: { q?: string; reuniao?: string; categoria?: string } = {};
+    if (merged.q) next.q = merged.q;
+    if (merged.reuniao) next.reuniao = merged.reuniao;
+    if (merged.categoria) next.categoria = merged.categoria;
+    void navigate({ to: ".", search: next, replace: true });
+  };
+
+  return (
+    <div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold md:text-4xl">Biblioteca</h1>
+          <p className="mt-1 text-muted-foreground">
+            {songs.length === 1 ? "1 música cadastrada" : `${songs.length} músicas cadastradas`}
+          </p>
+        </div>
+        <Button className="h-11" onClick={() => setForm({ song: null })}>
+          <Plus /> Nova música
+        </Button>
+      </div>
+
+      <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_14rem]">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            aria-label="Buscar na biblioteca"
+            placeholder="Buscar por música ou cantor"
+            className="h-11 pl-9"
+            value={search.q ?? ""}
+            onChange={(e) => setFilter({ q: e.target.value })}
+          />
+        </div>
+        <Select value={search.reuniao ?? "todas"} onValueChange={(v) => setFilter({ reuniao: v === "todas" ? "" : v })}>
+          <SelectTrigger className="h-11" aria-label="Filtrar por reunião">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todas">Todas as reuniões</SelectItem>
+            {MEETINGS.map((m) => (
+              <SelectItem key={m.id} value={m.id}>
+                {m.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={search.categoria ?? "todas"} onValueChange={(v) => setFilter({ categoria: v === "todas" ? "" : v })}>
+          <SelectTrigger className="h-11" aria-label="Filtrar por categoria">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todas">Todas as categorias</SelectItem>
+            {ALL_CATEGORIES.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {list.length > 0 ? (
+        <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
+          {list.map((song) => (
+            <div key={song.id}>
+              <SongRow
+                song={song}
+                number={null}
+                active={player.current?.id === song.id}
+                onPlay={() => player.playQueue([song], 0, null)}
+                onUp={null}
+                onDown={null}
+                onEdit={() => setForm({ song })}
+                removeLabel="Excluir música"
+                onRemove={() => setToDelete(song)}
+              />
+              <p className="-mt-1 truncate pb-1 pl-16 pr-2 text-xs text-muted-foreground">
+                {[
+                  song.meetings.map((id) => getMeeting(id)?.name).filter(Boolean).join(", "),
+                  categoryLabel(song.category),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-5 rounded-2xl border border-dashed border-border px-4 py-14 text-center">
+          <p className="font-semibold">
+            {songs.length === 0 ? "Sua biblioteca está vazia" : "Nenhuma música encontrada"}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {songs.length === 0
+              ? "Cadastre a primeira música com o arquivo de voz e o fundo instrumental."
+              : "Tente outra busca ou mude os filtros."}
+          </p>
+        </div>
+      )}
+
+      <SongFormDialog
+        open={form !== null}
+        onOpenChange={(open) => !open && setForm(null)}
+        song={form?.song ?? null}
+        defaults={search.reuniao ? { meetings: [search.reuniao], category: "" } : null}
+        onSaved={null}
+      />
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={`Excluir "${toDelete?.title ?? ""}"?`}
+        description="A música, o fundo instrumental e a letra serão apagados de todas as reuniões. Isso não pode ser desfeito."
+        confirmLabel="Excluir música"
+        onConfirm={() => {
+          const song = toDelete;
+          setToDelete(null);
+          if (!song) return;
+          void deleteSong(song)
+            .then(() => toast.success("Música excluída."))
+            .catch(() => toast.error("Não foi possível excluir a música."))
+            .finally(() => queryClient.invalidateQueries());
+        }}
+      />
+    </div>
+  );
+}

@@ -13,6 +13,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
+import { Route as AuthenticatedBibliotecaRouteImport } from './routes/_authenticated/biblioteca'
+import { Route as AuthenticatedTocandoRouteImport } from './routes/_authenticated/tocando'
 import { Route as AuthenticatedReuniaoMeetingIdRouteImport } from './routes/_authenticated/reuniao.$meetingId'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -34,6 +37,21 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBibliotecaRoute = AuthenticatedBibliotecaRouteImport.update({
+  id: '/biblioteca',
+  path: '/biblioteca',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTocandoRoute = AuthenticatedTocandoRouteImport.update({
+  id: '/tocando',
+  path: '/tocando',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedReuniaoMeetingIdRoute =
   AuthenticatedReuniaoMeetingIdRouteImport.update({
     id: '/reuniao/$meetingId',
@@ -45,11 +63,17 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
+  '/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/tocando': typeof AuthenticatedTocandoRoute
   '/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
+  '/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/tocando': typeof AuthenticatedTocandoRoute
   '/': typeof AuthenticatedIndexRoute
   '/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
 }
@@ -58,19 +82,39 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
+  '/_authenticated/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/_authenticated/tocando': typeof AuthenticatedTocandoRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/redefinir-senha' | '/reuniao/$meetingId'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/redefinir-senha'
+    | '/ajustes'
+    | '/biblioteca'
+    | '/tocando'
+    | '/reuniao/$meetingId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/redefinir-senha' | '/' | '/reuniao/$meetingId'
+  to:
+    | '/auth'
+    | '/redefinir-senha'
+    | '/ajustes'
+    | '/biblioteca'
+    | '/tocando'
+    | '/'
+    | '/reuniao/$meetingId'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/redefinir-senha'
+    | '/_authenticated/ajustes'
+    | '/_authenticated/biblioteca'
+    | '/_authenticated/tocando'
     | '/_authenticated/'
     | '/_authenticated/reuniao/$meetingId'
   fileRoutesById: FileRoutesById
@@ -111,6 +155,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ajustes': {
+      id: '/_authenticated/ajustes'
+      path: '/ajustes'
+      fullPath: '/ajustes'
+      preLoaderRoute: typeof AuthenticatedAjustesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/biblioteca': {
+      id: '/_authenticated/biblioteca'
+      path: '/biblioteca'
+      fullPath: '/biblioteca'
+      preLoaderRoute: typeof AuthenticatedBibliotecaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tocando': {
+      id: '/_authenticated/tocando'
+      path: '/tocando'
+      fullPath: '/tocando'
+      preLoaderRoute: typeof AuthenticatedTocandoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reuniao/$meetingId': {
       id: '/_authenticated/reuniao/$meetingId'
       path: '/reuniao/$meetingId'
@@ -122,11 +187,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
+  AuthenticatedBibliotecaRoute: typeof AuthenticatedBibliotecaRoute
+  AuthenticatedTocandoRoute: typeof AuthenticatedTocandoRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedReuniaoMeetingIdRoute: typeof AuthenticatedReuniaoMeetingIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
+  AuthenticatedBibliotecaRoute: AuthenticatedBibliotecaRoute,
+  AuthenticatedTocandoRoute: AuthenticatedTocandoRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedReuniaoMeetingIdRoute: AuthenticatedReuniaoMeetingIdRoute,
 }
