@@ -11,6 +11,8 @@ export type HistoryItem = Tables["play_history"]["Row"];
 export type Variant = "voz" | "fundo";
 
 export const BUCKET = "audio";
+/** Must match the size limit configured on the storage bucket. */
+export const MAX_AUDIO_MB = 500;
 
 export const keys = {
   songs: ["songs"] as const,
@@ -97,6 +99,9 @@ export async function getSignedUrl(path: string): Promise<string> {
 }
 
 export async function uploadAudio(file: File): Promise<string> {
+  if (file.size > MAX_AUDIO_MB * 1024 * 1024) {
+    throw new Error(`"${file.name}" é grande demais (máximo de ${MAX_AUDIO_MB} MB por arquivo).`);
+  }
   const uid = await currentUserId();
   const rawExt = file.name.includes(".") ? (file.name.split(".").pop() ?? "") : "";
   const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "mp3";
@@ -107,7 +112,7 @@ export async function uploadAudio(file: File): Promise<string> {
   if (error) {
     throw new Error(
       /size|large|exceed/i.test(error.message)
-        ? "O arquivo é grande demais (máximo de 50 MB por arquivo)."
+        ? `O arquivo é grande demais (máximo de ${MAX_AUDIO_MB} MB por arquivo).`
         : `Não foi possível enviar "${file.name}".`,
     );
   }
@@ -234,6 +239,12 @@ export async function removeSetlistItem(id: string): Promise<void> {
 export async function clearSetlist(meetingId: string): Promise<void> {
   const { error } = await supabase.from("setlist_items").delete().eq("meeting_id", meetingId);
   fail(error);
+}
+
+/** Swaps the whole running order of a meeting for the given songs. */
+export async function replaceSetlist(meetingId: string, songIds: string[]): Promise<void> {
+  await clearSetlist(meetingId);
+  await addSetlistItems(meetingId, songIds, 0);
 }
 
 export async function saveSetlistOrder(items: SetlistItem[]): Promise<void> {

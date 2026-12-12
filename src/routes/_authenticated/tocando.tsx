@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AArrowDown,
   AArrowUp,
+  HandHeart,
   Loader2,
   Maximize2,
   Minimize2,
@@ -144,6 +145,17 @@ function NowPlaying() {
             {p.muted ? "Ativar som" : "Silenciar"}
           </Button>
         </div>
+
+        <Button
+          variant={p.fading ? "default" : "outline"}
+          className="mt-2 h-12 w-full border-gold/40"
+          disabled={!p.isPlaying}
+          onClick={p.fading ? p.cancelFade : p.fadeOutForPrayer}
+          aria-pressed={p.fading}
+        >
+          <HandHeart className={p.fading ? undefined : "text-gold"} />
+          {p.fading ? "Baixando o volume… toque para cancelar" : "Baixar para oração (5 s)"}
+        </Button>
 
         {!live && (
           <>

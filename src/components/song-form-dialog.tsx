@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { saveSong, type FileChoice, type Song } from "@/lib/library";
+import { MAX_AUDIO_MB, saveSong, type FileChoice, type Song } from "@/lib/library";
 import { LYRIC_MARKERS } from "@/lib/lyrics";
 import { ALL_CATEGORIES, MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
@@ -178,7 +178,7 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
       <div className="grid gap-3 sm:grid-cols-2">
         <FileField
           label="Música com voz"
-          hint="MP3, WAV, M4A e outros, até 50 MB."
+          hint={`MP3, WAV, M4A e outros, até ${MAX_AUDIO_MB} MB.`}
           hasExisting={!!song?.audio_path}
           choice={audio}
           onChange={setAudio}

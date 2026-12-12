@@ -11,6 +11,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { FADE_MS, PRAYER_FADE_MS, fadeLevel } from "./fade";
 import { getSignedUrl, logPlay, type Song, type Variant } from "./library";
 import { nextIndex, prevIndex, type RepeatMode } from "./queue";
 
@@ -24,6 +25,8 @@ interface State {
   repeat: RepeatMode;
   volume: number;
   muted: boolean;
+  /** True while the volume is going down towards a pause. */
+  fading: boolean;
   meetingId: string | null;
 }
 
@@ -32,7 +35,12 @@ interface PlayerValue extends State {
   playQueue: (songs: Song[], start: number, meetingId: string | null) => void;
   jumpTo: (index: number) => void;
   toggle: () => void;
+  /** Stops at once, with no fade. */
   pause: () => void;
+  /** Lowers the volume to zero over 5 seconds, then pauses. */
+  fadeOutForPrayer: () => void;
+  /** Stops a fade in progress and brings the volume back. */
+  cancelFade: () => void;
   next: () => void;
   prev: () => void;
   setVariant: (variant: Variant) => void;
@@ -67,6 +75,7 @@ const initial: State = {
   repeat: "off",
   volume: 1,
   muted: false,
+  fading: false,
   meetingId: null,
 };
 
@@ -83,6 +92,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const tokenRef = useRef(0);
   const unlockedRef = useRef(false);
   const endedRef = useRef<() => void>(() => {});
+  const fadeRef = useRef(0);
 
   const update = useCallback((patch: Partial<State>) => {
     stateRef.current = { ...stateRef.current, ...patch };
@@ -117,6 +127,45 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, [update]);
 
+  /** Moves the volume between two levels; resolves false when another action took over. */
+  const ramp = useCallback((from: number, to: number, ms: number) => {
+    return new Promise<boolean>((resolve) => {
+      const audio = audioRef.current;
+      if (!audio) return resolve(false);
+      const id = ++fadeRef.current;
+      const startedAt = performance.now();
+      const tick = () => {
+        if (id !== fadeRef.current) return resolve(false);
+        const elapsed = performance.now() - startedAt;
+        audio.volume = fadeLevel(from, to, elapsed, ms);
+        if (elapsed >= ms) return resolve(true);
+        // Timer, not animation frame: fades must keep running with the tab in the background.
+        setTimeout(tick, 40);
+      };
+      tick();
+    });
+  }, []);
+
+  const cancelFade = useCallback(() => {
+    fadeRef.current++;
+    if (audioRef.current) audioRef.current.volume = stateRef.current.volume;
+    if (stateRef.current.fading) update({ fading: false });
+  }, [update]);
+
+  const fadeOutAndPause = useCallback(
+    async (ms: number) => {
+      const audio = audioRef.current;
+      if (!audio || !isReal(audio) || audio.paused) return;
+      update({ fading: true });
+      const done = await ramp(audio.volume, 0, ms);
+      if (!done) return;
+      audio.pause();
+      audio.volume = stateRef.current.volume;
+      update({ fading: false });
+    },
+    [ramp, update],
+  );
+
   const unlock = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || unlockedRef.current) return;
@@ -128,9 +177,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const load = useCallback(
-    async (song: Song, variant: Variant, position: number, autoplay: boolean) => {
+    async (song: Song, variant: Variant, position: number, autoplay: boolean, fadeIn = false) => {
       const audio = audioRef.current;
       if (!audio) return;
+      fadeRef.current++;
+      if (stateRef.current.fading) update({ fading: false });
       const path = variant === "fundo" ? song.backing_path : song.audio_path;
       const token = ++tokenRef.current;
       if (!path) {
@@ -143,7 +194,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const url = await getSignedUrl(path);
         if (token !== tokenRef.current) return;
         audio.src = url;
-        audio.volume = stateRef.current.volume;
+        audio.volume = fadeIn && autoplay ? 0 : stateRef.current.volume;
         audio.muted = stateRef.current.muted;
         if (position > 0) {
           audio.addEventListener(
@@ -157,6 +208,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           );
         }
         if (autoplay) await audio.play();
+        if (fadeIn && autoplay && token === tokenRef.current) {
+          void ramp(0, stateRef.current.volume, FADE_MS);
+        }
       } catch (error) {
         if (token !== tokenRef.current) return;
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -165,7 +219,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (token === tokenRef.current) update({ loading: false });
       }
     },
-    [update],
+    [ramp, update],
   );
 
   const start = useCallback(
@@ -243,14 +297,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!isReal(audio)) {
       unlock();
       void load(song, s.variant, 0, true);
+    } else if (s.fading) {
+      // Tapping again while the volume is going down keeps the music playing.
+      cancelFade();
     } else if (audio.paused) {
-      void audio.play().catch(() => toast.error("Não foi possível retomar a música."));
+      audio.volume = 0;
+      audio
+        .play()
+        .then(() => ramp(0, stateRef.current.volume, FADE_MS))
+        .catch(() => {
+          audio.volume = stateRef.current.volume;
+          toast.error("Não foi possível retomar a música.");
+        });
     } else {
-      audio.pause();
+      void fadeOutAndPause(FADE_MS);
     }
-  }, [load, unlock]);
+  }, [cancelFade, fadeOutAndPause, load, ramp, unlock]);
 
-  const pause = useCallback(() => audioRef.current?.pause(), []);
+  const pause = useCallback(() => {
+    cancelFade();
+    audioRef.current?.pause();
+  }, [cancelFade]);
+
+  const fadeOutForPrayer = useCallback(() => void fadeOutAndPause(PRAYER_FADE_MS), [fadeOutAndPause]);
 
   const setVariant = useCallback(
     (variant: Variant) => {
@@ -268,11 +337,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       const wasPlaying = isReal(audio) && !audio.paused;
-      const position = isReal(audio) ? audio.currentTime : 0;
-      update({ variant });
-      void load(song, variant, position, wasPlaying);
+      const previous = s.variant;
+      update({ variant, fading: false });
+      void (async () => {
+        // Fade the current version out before the other one comes in, instead of a dry cut.
+        if (wasPlaying && !(await ramp(audio.volume, 0, FADE_MS))) {
+          const now = stateRef.current;
+          if (now.queue[now.index]?.id === song.id && now.variant === variant) update({ variant: previous });
+          return;
+        }
+        const position = isReal(audio) ? audio.currentTime : 0;
+        await load(song, variant, position, wasPlaying, true);
+      })();
     },
-    [load, update],
+    [load, ramp, update],
   );
 
   const toggleShuffle = useCallback(() => update({ shuffle: !stateRef.current.shuffle }), [update]);
@@ -286,11 +364,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const setVolume = useCallback(
     (volume: number) => {
       const v = Math.min(1, Math.max(0, volume));
+      fadeRef.current++;
       if (audioRef.current) {
         audioRef.current.volume = v;
         if (v > 0) audioRef.current.muted = false;
       }
-      update(v > 0 ? { volume: v, muted: false } : { volume: v });
+      update(v > 0 ? { volume: v, muted: false, fading: false } : { volume: v, fading: false });
     },
     [update],
   );
@@ -355,6 +434,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       jumpTo,
       toggle,
       pause,
+      fadeOutForPrayer,
+      cancelFade,
       next,
       prev,
       setVariant,
@@ -373,6 +454,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       jumpTo,
       toggle,
       pause,
+      fadeOutForPrayer,
+      cancelFade,
       next,
       prev,
       setVariant,

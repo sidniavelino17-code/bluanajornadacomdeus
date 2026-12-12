@@ -95,3 +95,39 @@ describe("sequência de reprodução", () => {
     expect(moveItem(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
   });
 });
+
+describe("fade suave", () => {
+  it("o fade para oração leva 5 segundos e termina em silêncio", async () => {
+    const { PRAYER_FADE_MS, fadeLevel } = await import("@/lib/fade");
+    expect(PRAYER_FADE_MS).toBe(5000);
+    expect(fadeLevel(0.8, 0, 0, PRAYER_FADE_MS)).toBeCloseTo(0.8);
+    expect(fadeLevel(0.8, 0, 2500, PRAYER_FADE_MS)).toBeCloseTo(0.4);
+    expect(fadeLevel(0.8, 0, 5000, PRAYER_FADE_MS)).toBe(0);
+    expect(fadeLevel(0.8, 0, 9000, PRAYER_FADE_MS)).toBe(0);
+  });
+});
+
+describe("montador de reunião com IA", () => {
+  it("aceita só músicas da reunião, nas categorias dela, sem repetir", async () => {
+    const { cleanSuggestions } = await import("@/lib/setlist-ai");
+    const raw = {
+      items: [
+        { category_id: "busca", song: 2, reason: "clamor" },
+        { category_id: "inicio", song: 1, reason: "abertura" },
+        { category_id: "busca", song: 2, reason: "repetida" },
+        { category_id: "busca", song: 9, reason: "não existe na reunião" },
+        { category_id: "fju-agitacao", song: 1, reason: "categoria de outra reunião" },
+      ],
+    };
+    expect(cleanSuggestions(raw, ["a", "b"], ["inicio", "busca"])).toEqual([
+      { categoryId: "inicio", songId: "a", reason: "abertura" },
+      { categoryId: "busca", songId: "b", reason: "clamor" },
+    ]);
+  });
+
+  it("ignora respostas malformadas", async () => {
+    const { cleanSuggestions } = await import("@/lib/setlist-ai");
+    expect(cleanSuggestions(null, ["a"], ["inicio"])).toEqual([]);
+    expect(cleanSuggestions({ items: "x" }, ["a"], ["inicio"])).toEqual([]);
+  });
+});

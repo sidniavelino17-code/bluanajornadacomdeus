@@ -2,10 +2,11 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, ListMusic, ListPlus, Play, Plus, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ListMusic, ListPlus, Play, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { AiSetlistDialog } from "@/components/ai-setlist-dialog";
 import { CategoryIcon, TONE } from "@/components/brand";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { RouteError, RouteNotFound } from "@/components/route-states";
@@ -25,6 +26,7 @@ import {
   keys,
   removeSetlistItem,
   removeSlotItem,
+  replaceSetlist,
   saveSetlistOrder,
   saveSlotOrder,
   setlistQuery,
@@ -318,6 +320,7 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
   const { data: setlist } = useSuspenseQuery(setlistQuery(meeting.id));
   const { data: slots } = useSuspenseQuery(slotsQuery(meeting.id));
   const [picker, setPicker] = useState(false);
+  const [ai, setAi] = useState(false);
   const key = keys.setlist(meeting.id);
 
   const entries = setlist.flatMap((item) => {
@@ -413,6 +416,9 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
         <Button variant="outline" onClick={fillFromCategories}>
           <Wand2 /> Montar pelas categorias
         </Button>
+        <Button variant="outline" className="border-gold/40" onClick={() => setAi(true)}>
+          <Sparkles className="text-gold" /> Montar com IA
+        </Button>
         {entries.length > 0 && (
           <Button
             variant="ghost"
@@ -430,6 +436,31 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
           </Button>
         )}
       </div>
+
+      {ai && (
+        <AiSetlistDialog
+          open
+          onOpenChange={setAi}
+          meeting={meeting}
+          songs={allowed}
+          hasSetlist={entries.length > 0}
+          onApply={(songIds, mode) => {
+            // Only songs linked to this meeting ever enter its roteiro.
+            const ids = songIds.filter((id) => allowed.has(id));
+            if (mode === "replace") {
+              void run(() => replaceSetlist(meeting.id, ids));
+              return;
+            }
+            const present = new Set(entries.map((e) => e.song.id));
+            const fresh = ids.filter((id) => !present.has(id));
+            if (fresh.length === 0) {
+              toast("Essas músicas já estão no roteiro.");
+              return;
+            }
+            void run(() => addSetlistItems(meeting.id, fresh, nextPosition));
+          }}
+        />
+      )}
 
       {picker && (
         <SongPickerDialog

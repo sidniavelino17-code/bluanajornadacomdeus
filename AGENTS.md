@@ -36,4 +36,7 @@ use the editor.
 - One `<audio>` element owned by `PlayerProvider` (`src/lib/player.tsx`), mounted in the `_authenticated` layout. Why: playback must survive navigation.
 - Queue stepping rules are pure functions in `src/lib/queue.ts`, covered by tests in `src/test/`. Why: next/previous/shuffle/repeat must be testable without audio.
 - PWA is manifest-only (no service worker). Why: installable without stale-cache risk in previews.
+- Volume fades (pause, resume, Música/Fundo switch, prayer fade) live in `PlayerProvider`; their timing and curve are pure in `src/lib/fade.ts`. `pause()` stays instant. Why: one owner for `audio.volume`, testable without audio.
+- The audio size limit is `MAX_AUDIO_MB` in `src/lib/library.ts` and must equal the `audio` bucket limit. Why: the screen and storage must agree.
+- AI calls run only in `src/lib/*.functions.ts` behind `requireSupabaseAuth`, through `@lovable.dev/ai-gateway`; the server re-reads the meeting's songs and filters the model's answer with `cleanSuggestions` (`src/lib/setlist-ai.ts`). Why: the AI must never place a song in a meeting it is not linked to.
 - UI copy is Brazilian Portuguese.
