@@ -137,6 +137,7 @@ export type Database = {
           audio_path: string | null
           backing_path: string | null
           category: string
+          chorus_path: string | null
           created_at: string
           id: string
           lyrics: string
@@ -152,6 +153,7 @@ export type Database = {
           audio_path?: string | null
           backing_path?: string | null
           category?: string
+          chorus_path?: string | null
           created_at?: string
           id?: string
           lyrics?: string
@@ -166,6 +168,7 @@ export type Database = {
           audio_path?: string | null
           backing_path?: string | null
           category?: string
+          chorus_path?: string | null
           created_at?: string
           id?: string
           lyrics?: string

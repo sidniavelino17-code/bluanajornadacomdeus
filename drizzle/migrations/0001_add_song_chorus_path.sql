@@ -1,0 +1,1 @@
+ALTER TABLE public.songs ADD COLUMN chorus_path text;
