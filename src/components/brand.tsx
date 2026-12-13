@@ -11,26 +11,21 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import logoAsset from "@/assets/bluana-logo.webp.asset.json";
 import type { CategoryIcon as IconName, Tone } from "@/lib/meetings";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 512 512" className={cn("size-9", className)} aria-hidden="true">
-      <defs>
-        <linearGradient id="bluana-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--primary)" />
-          <stop offset="1" stopColor="var(--background)" />
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx="112" fill="url(#bluana-g)" />
-      <g fill="var(--gold)">
-        <rect x="112" y="216" width="48" height="160" rx="24" />
-        <rect x="192" y="136" width="48" height="240" rx="24" />
-        <rect x="272" y="176" width="48" height="200" rx="24" />
-        <rect x="352" y="256" width="48" height="120" rx="24" />
-      </g>
-    </svg>
+    <img
+      src={logoAsset.url}
+      alt=""
+      aria-hidden="true"
+      width={512}
+      height={512}
+      decoding="async"
+      className={cn("size-9 shrink-0 rounded-xl object-cover", className)}
+    />
   );
 }
 

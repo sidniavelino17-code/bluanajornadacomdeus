@@ -35,7 +35,7 @@ function ResetPage() {
           void navigate({ to: "/", replace: true });
         }}
       >
-        <Logo className="size-12" />
+        <Logo className="size-20 rounded-2xl" />
         <h1 className="text-xl font-semibold">Definir nova senha</h1>
         <div className="grid gap-1.5">
           <Label htmlFor="new-password">Nova senha</Label>

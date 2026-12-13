@@ -99,7 +99,7 @@ function AuthPage() {
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <Logo className="size-16 shadow-glow rounded-2xl" />
+          <Logo className="size-32 rounded-3xl shadow-glow" />
           <h1 className="mt-4 text-3xl font-bold">Bluana</h1>
           <p className="mt-1 text-sm text-muted-foreground">Central musical das reuniões</p>
         </div>
