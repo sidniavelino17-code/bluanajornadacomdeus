@@ -36,6 +36,13 @@
       "when": 1797216683773,
       "tag": "0004_optimize_recordings_owner_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797254357494,
+      "tag": "0005_add_sermons",
+      "breakpoints": true
     }
   ]
 }

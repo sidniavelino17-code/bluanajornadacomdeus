@@ -122,6 +122,40 @@ export type Database = {
           },
         ]
       }
+      sermons: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          scripture: string
+          theme: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          scripture?: string
+          theme?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          scripture?: string
+          theme?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       setlist_items: {
         Row: {
           created_at: string
