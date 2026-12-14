@@ -289,3 +289,44 @@ export async function clearHistory(meetingId: string): Promise<void> {
   const { error } = await supabase.from("play_history").delete().eq("meeting_id", meetingId);
   fail(error);
 }
+
+/* ---------- Bible reading (shared plan/checklist progress) ---------- */
+export const bibleQuery = queryOptions({
+  queryKey: ["bible_progress"],
+  queryFn: loadBibleProgress,
+});
+export async function loadBibleProgress(): Promise<import("./bible").BibleProgress> {
+  const [plan, chapters] = await Promise.all([
+    supabase.from("bible_plans").select("start_date").maybeSingle(),
+    supabase.from("bible_chapters").select("book_id, chapter"),
+  ]);
+  fail(plan.error); fail(chapters.error);
+  return { startDate: plan.data?.start_date ?? null, chapters: chapters.data ?? [] };
+}
+export async function saveBibleStart(startDate: string): Promise<void> {
+  const { validDate } = await import("./bible");
+  if (!validDate(startDate)) throw new Error("Escolha uma data de início válida.");
+  const { error } = await supabase.from("bible_plans").upsert({ user_id: await currentUserId(), start_date: startDate });
+  fail(error);
+}
+export async function markBibleChapters(input: { chapters: import("./bible").BibleChapter[]; read: boolean }): Promise<void> {
+  const { isBibleChapter } = await import("./bible");
+  if (!input.chapters.every(isBibleChapter)) throw new Error("Capítulo inválido.");
+  if (!input.chapters.length) return;
+  const uid = await currentUserId();
+  if (input.read) {
+    const { error } = await supabase.from("bible_chapters").upsert(input.chapters.map(c => ({ ...c, user_id: uid })), { onConflict: "user_id,book_id,chapter" });
+    fail(error);
+  } else {
+    const filter = input.chapters.map(c => `and(book_id.eq.${c.book_id},chapter.eq.${c.chapter})`).join(",");
+    const { error } = await supabase.from("bible_chapters").delete().eq("user_id", uid).or(filter);
+    fail(error);
+  }
+}
+export async function restoreBibleProgress(value: unknown): Promise<void> {
+  const { parseBibleProgress } = await import("./bible");
+  const progress = parseBibleProgress(value);
+  // Merge read chapters instead of erasing newer reading progress.
+  await markBibleChapters({ chapters: progress.chapters, read: true });
+  if (progress.startDate) await saveBibleStart(progress.startDate);
+}

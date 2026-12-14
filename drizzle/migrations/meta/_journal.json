@@ -15,6 +15,13 @@
       "when": 1797186876620,
       "tag": "0001_add_song_chorus_path",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797213683954,
+      "tag": "0002_add_bible_reading_progress",
+      "breakpoints": true
     }
   ]
 }

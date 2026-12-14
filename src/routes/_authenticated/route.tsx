@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
-import { CalendarDays, Disc3, Library, Settings } from "lucide-react";
+import { BookOpen, CalendarDays, Disc3, Library, Settings } from "lucide-react";
 
 import { Logo } from "@/components/brand";
 import { MiniPlayer } from "@/components/mini-player";
@@ -20,6 +20,7 @@ const NAV = [
   { to: "/", label: "Reuniões", icon: CalendarDays, exact: true },
   { to: "/biblioteca", label: "Biblioteca", icon: Library, exact: false },
   { to: "/tocando", label: "Tocando", icon: Disc3, exact: false },
+  { to: "/biblia", label: "Bíblia", icon: BookOpen, exact: false },
   { to: "/ajustes", label: "Ajustes", icon: Settings, exact: false },
 ] as const;
 
@@ -59,7 +60,7 @@ function AppLayout() {
 
         <nav
           aria-label="Navegação"
-          className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-4 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
         >
           {NAV.map((item) => (
             <Link

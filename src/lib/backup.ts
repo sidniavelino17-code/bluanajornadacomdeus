@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-import { BUCKET, currentUserId, type SetlistItem, type SlotItem, type Song } from "./library";
+import { BUCKET, currentUserId, loadBibleProgress, restoreBibleProgress, type SetlistItem, type SlotItem, type Song } from "./library";
 
 interface BackupData {
   app: "bluana";
@@ -10,6 +10,7 @@ interface BackupData {
   songs: Song[];
   slotItems: SlotItem[];
   setlistItems: SetlistItem[];
+  bibleProgress?: import("./bible").BibleProgress;
 }
 
 type Progress = (message: string) => void;
@@ -23,10 +24,11 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
   const JSZip = await loadZip();
   const zip = new JSZip();
 
-  const [songs, slots, setlist] = await Promise.all([
+  const [songs, slots, setlist, bibleProgress] = await Promise.all([
     supabase.from("songs").select("*"),
     supabase.from("slot_items").select("*"),
     supabase.from("setlist_items").select("*"),
+    loadBibleProgress(),
   ]);
   if (songs.error || slots.error || setlist.error) {
     throw new Error("Não foi possível ler a biblioteca.");
@@ -40,6 +42,7 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
     songs: songs.data,
     slotItems: slots.data,
     setlistItems: setlist.data,
+    bibleProgress,
   };
   zip.file("dados.json", JSON.stringify(data, null, 2));
 
@@ -67,6 +70,10 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   if (data.app !== "bluana" || !Array.isArray(data.songs)) {
     throw new Error("Este arquivo não é um backup do Bluana.");
   }
+
+  // Validate Bible data before restoring any files or rows. Old backups omit this field.
+  const { parseBibleProgress } = await import("./bible");
+  const bibleProgress = data.bibleProgress === undefined ? undefined : parseBibleProgress(data.bibleProgress);
 
   const sameAccount = data.userId === uid;
   const idMap = new Map<string, string>();
@@ -131,6 +138,10 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   if (setRows.length) {
     const { error } = await supabase.from("setlist_items").insert(setRows);
     if (error) throw new Error("Não foi possível restaurar os roteiros.");
+  }
+  if (bibleProgress) {
+    onProgress("Restaurando o progresso bíblico…");
+    await restoreBibleProgress(bibleProgress);
   }
   return data.songs.length;
 }

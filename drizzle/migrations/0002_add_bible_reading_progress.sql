@@ -1,0 +1,10 @@
+CREATE TABLE public.bible_plans (user_id uuid PRIMARY KEY DEFAULT auth.uid(), start_date date NOT NULL);
+CREATE TABLE public.bible_chapters (user_id uuid NOT NULL DEFAULT auth.uid(), book_id integer NOT NULL, chapter integer NOT NULL, PRIMARY KEY (user_id, book_id, chapter), CONSTRAINT valid_bible_book CHECK (book_id BETWEEN 1 AND 66), CONSTRAINT valid_bible_chapter CHECK (chapter BETWEEN 1 AND 150));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.bible_plans, public.bible_chapters TO authenticated;
+GRANT ALL ON public.bible_plans, public.bible_chapters TO service_role;
+ALTER TABLE public.bible_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bible_chapters ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own Bible plan" ON public.bible_plans FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY "Own Bible chapters" ON public.bible_chapters FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE FUNCTION public.validate_bible_chapter() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ DECLARE counts integer[] := ARRAY[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22]; BEGIN IF NEW.book_id NOT BETWEEN 1 AND 66 OR NEW.chapter < 1 OR NEW.chapter > counts[NEW.book_id] THEN RAISE EXCEPTION 'Capítulo bíblico inválido'; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER validate_bible_chapter BEFORE INSERT OR UPDATE ON public.bible_chapters FOR EACH ROW EXECUTE FUNCTION public.validate_bible_chapter();

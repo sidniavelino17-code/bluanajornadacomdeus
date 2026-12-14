@@ -44,7 +44,7 @@ function SettingsPage() {
     try {
       const count = await restoreBackup(file, setStatus);
       await queryClient.invalidateQueries();
-      toast.success(count === 1 ? "1 música restaurada." : `${count} músicas restauradas.`);
+      toast.success(`Backup restaurado: ${count} ${count === 1 ? "música" : "músicas"}.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
     } finally {
@@ -68,7 +68,7 @@ function SettingsPage() {
       <section className={card} aria-label="Backup">
         <h2 className="text-lg font-semibold">Backup e restauração</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias e roteiros. Guarde-o em um lugar seguro.
+          O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias, roteiros e progresso bíblico. Guarde-o em um lugar seguro.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button className="h-11" onClick={() => void backup()} disabled={status !== null}>
@@ -125,7 +125,7 @@ function SettingsPage() {
         open={pending !== null}
         onOpenChange={(open) => !open && setPending(null)}
         title="Restaurar este backup?"
-        description="As músicas do backup voltam para a biblioteca, e a organização das categorias e dos roteiros será substituída pela do backup."
+        description="As músicas voltam para a biblioteca e a organização das reuniões é substituída. Capítulos lidos são acrescentados sem apagar os atuais; a data de início volta à do backup. Backups antigos não alteram o progresso bíblico."
         confirmLabel="Restaurar"
         onConfirm={() => {
           const file = pending;

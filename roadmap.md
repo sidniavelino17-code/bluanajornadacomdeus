@@ -1,8 +1,8 @@
 # Roadmap — Bluana
 
-- [x] Add optional chorus storage field.
-- [x] Chorus upload, download and backup/restore.
-- [x] Chorus playback, explicit repeat/return controls and safe queue behavior.
-- [x] Rule tests and browser playback checks (real short files, isolated test song deleted afterwards).
+- [x] Bible chapter catalog and shared 365-day reading rules.
+- [x] Private Cloud progress, annual plan and chapter checklist in the Bíblia tab.
+- [x] Include Bible progress in backup and restore, keeping old backups compatible.
+- [x] Rule tests, browser validation and final checks.
 
-No open tasks for chorus. Not checked on a physical iPhone/iPad or with a file near 500 MB.
+Validated: 27 rule tests; annual/checklist persistence and synchronization; continuous playback; progress backup and merge restore; old-backup compatibility; mobile navigation and chapter grid. Browser test records were removed. Physical iPhone/iPad not checked.

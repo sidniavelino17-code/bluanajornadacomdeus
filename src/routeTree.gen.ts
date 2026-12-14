@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
+import { Route as AuthenticatedBibliaRouteImport } from './routes/_authenticated/biblia'
 import { Route as AuthenticatedBibliotecaRouteImport } from './routes/_authenticated/biblioteca'
 import { Route as AuthenticatedTocandoRouteImport } from './routes/_authenticated/tocando'
 import { Route as AuthenticatedReuniaoMeetingIdRouteImport } from './routes/_authenticated/reuniao.$meetingId'
@@ -42,6 +43,11 @@ const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
   path: '/ajustes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBibliaRoute = AuthenticatedBibliaRouteImport.update({
+  id: '/biblia',
+  path: '/biblia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBibliotecaRoute = AuthenticatedBibliotecaRouteImport.update({
   id: '/biblioteca',
   path: '/biblioteca',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/ajustes': typeof AuthenticatedAjustesRoute
+  '/biblia': typeof AuthenticatedBibliaRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/tocando': typeof AuthenticatedTocandoRoute
   '/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/ajustes': typeof AuthenticatedAjustesRoute
+  '/biblia': typeof AuthenticatedBibliaRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/tocando': typeof AuthenticatedTocandoRoute
   '/': typeof AuthenticatedIndexRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
+  '/_authenticated/biblia': typeof AuthenticatedBibliaRoute
   '/_authenticated/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/_authenticated/tocando': typeof AuthenticatedTocandoRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/redefinir-senha'
     | '/ajustes'
+    | '/biblia'
     | '/biblioteca'
     | '/tocando'
     | '/reuniao/$meetingId'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/redefinir-senha'
     | '/ajustes'
+    | '/biblia'
     | '/biblioteca'
     | '/tocando'
     | '/'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/redefinir-senha'
     | '/_authenticated/ajustes'
+    | '/_authenticated/biblia'
     | '/_authenticated/biblioteca'
     | '/_authenticated/tocando'
     | '/_authenticated/'
@@ -162,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAjustesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/biblia': {
+      id: '/_authenticated/biblia'
+      path: '/biblia'
+      fullPath: '/biblia'
+      preLoaderRoute: typeof AuthenticatedBibliaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/biblioteca': {
       id: '/_authenticated/biblioteca'
       path: '/biblioteca'
@@ -188,6 +207,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
+  AuthenticatedBibliaRoute: typeof AuthenticatedBibliaRoute
   AuthenticatedBibliotecaRoute: typeof AuthenticatedBibliotecaRoute
   AuthenticatedTocandoRoute: typeof AuthenticatedTocandoRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -196,6 +216,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
+  AuthenticatedBibliaRoute: AuthenticatedBibliaRoute,
   AuthenticatedBibliotecaRoute: AuthenticatedBibliotecaRoute,
   AuthenticatedTocandoRoute: AuthenticatedTocandoRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

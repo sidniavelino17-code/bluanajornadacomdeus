@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      bible_chapters: {
+        Row: {
+          book_id: number
+          chapter: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: number
+          chapter: number
+          user_id?: string
+        }
+        Update: {
+          book_id?: number
+          chapter?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bible_plans: {
+        Row: {
+          start_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          start_date: string
+          user_id?: string
+        }
+        Update: {
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       play_history: {
         Row: {
           artist: string

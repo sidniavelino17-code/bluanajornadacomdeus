@@ -42,3 +42,6 @@ use the editor.
 - UI copy is Brazilian Portuguese.
 - Optional chorus audio is `songs.chorus_path`; include it in every audio lifecycle path. Why: upload, playback, deletion, backup and restore must agree.
 - Chorus end decisions and variant positions live in `src/lib/chorus.ts`, tested in `src/test/chorus.test.ts`; stop is default, loop and backing return are mutually exclusive and reset on queue changes. Why: automated backing is only an explicit operator choice.
+
+- Bible catalog and 365-day partition are pure rules in `src/lib/bible.ts`, covered by `src/test/bible.test.ts`; only read chapters are stored, so plan/checklist progress cannot diverge. Why: one source of completion truth.
+- Bible reads/writes go through `src/lib/library.ts` and owner RLS; backup merges valid chapters and restores the start date only when present. Why: old backups remain compatible and newer reading marks are not erased.
