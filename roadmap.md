@@ -1,6 +1,6 @@
 # Roadmap — Bluana
-- [x] Prepare all roteiro audio variants for connection loss while the app stays open.
-- [x] Meeting recorder surviving internal navigation, with download and private Cloud save.
-- [x] Rule tests, browser validation, build checks.
+- [x] Apply natural text wrapping across mobile screens and dialogs.
+- [x] Check real library data and long-title fixtures at 320px and 390px; check desktop, filters, Bible tabs/day picker, meeting tabs, history, song forms/picker, confirmation, mini-player and login.
+- [x] Pass 30 existing tests and build checks.
 
-Validated: 30 tests; microphone pause/resume/download; internal navigation; prepared voice/backing with connection disabled; recording alongside music; private Cloud recording save/reload/download and exact test cleanup; mobile width. No physical phone or external music-app background check. Session protection is not offline reopening.
+No physical phone checked. Browser fixtures did not change account records.

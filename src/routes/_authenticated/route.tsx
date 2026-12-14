@@ -53,7 +53,7 @@ function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-44 pt-6 md:px-6 md:pb-32">
+        <main className="mx-auto max-w-6xl px-4 pb-64 pt-6 md:px-6 md:pb-44">
           <Outlet />
         </main>
 

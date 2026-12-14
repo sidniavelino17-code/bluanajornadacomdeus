@@ -82,7 +82,7 @@ function FileField({
         {picked ? (
           <>
             <CheckCircle2 className="size-4 shrink-0 text-tone-emerald" />
-            <span className="truncate">{picked.name}</span>
+            <span className="whitespace-normal [overflow-wrap:anywhere]">{picked.name}</span>
           </>
         ) : saved ? (
           <>
@@ -206,7 +206,7 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
           {MEETINGS.map((m) => (
             <label key={m.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-sm">
               <Checkbox checked={meetings.includes(m.id)} onCheckedChange={(v) => toggleMeeting(m.id, v === true)} />
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere]">
                 {m.name} <span className="text-muted-foreground">· {m.day}</span>
               </span>
             </label>

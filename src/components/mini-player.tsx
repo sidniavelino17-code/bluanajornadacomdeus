@@ -24,17 +24,17 @@ export function MiniPlayer() {
     <div
       role="region"
       aria-label="Player"
-      className="fixed inset-x-0 bottom-16 z-40 border-t border-border bg-card/95 backdrop-blur-lg md:bottom-0"
+      className="fixed inset-x-0 bottom-16 max-h-40 overflow-y-auto z-40 border-t border-border bg-card/95 backdrop-blur-lg md:bottom-0"
     >
       <MiniProgress />
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
         <Link to="/tocando" className="min-w-0">
-          <p className="truncate text-sm font-semibold">{p.current.title}</p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="whitespace-normal [overflow-wrap:anywhere] text-sm font-semibold">{p.current.title}</p>
+          <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">
             {p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
           </p>
         </Link>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           <VariantToggle size="sm" />
           <button type="button" className={`${round} hidden sm:inline-flex`} onClick={p.prev} aria-label="Música anterior">
             <SkipBack className="size-5" />

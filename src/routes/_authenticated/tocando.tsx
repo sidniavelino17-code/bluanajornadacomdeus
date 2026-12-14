@@ -61,7 +61,7 @@ function NowPlaying() {
       <div className="mx-auto max-w-md py-20 text-center">
         <h1 className="text-2xl font-bold">Nada tocando agora</h1>
         <p className="mt-2 text-muted-foreground">Abra uma reunião e toque uma música para ela aparecer aqui.</p>
-        <Button asChild className="mt-6 h-11">
+        <Button asChild className="mt-6 min-h-11">
           <Link to="/">Ver reuniões</Link>
         </Button>
       </div>
@@ -75,12 +75,12 @@ function NowPlaying() {
 
   return (
     <div className={cn("grid gap-6", !live && "lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]")}>
-      <section aria-label="Controles" className="rounded-3xl border border-border bg-card p-5 lg:sticky lg:top-20 lg:self-start">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+      <section aria-label="Controles" className="min-w-0 rounded-3xl border border-border bg-card p-5 lg:sticky lg:top-20 lg:self-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
-            {meeting && <p className="truncate text-xs font-bold uppercase tracking-widest text-gold">{meeting.name}</p>}
+            {meeting && <p className="whitespace-normal [overflow-wrap:anywhere] text-xs font-bold uppercase tracking-widest text-gold">{meeting.name}</p>}
             <h1 className="mt-1 text-2xl font-bold leading-tight md:text-3xl">{song.title}</h1>
-            <p className="mt-1 truncate text-muted-foreground">{song.artist || "—"}</p>
+            <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-muted-foreground">{song.artist || "—"}</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => setLive((v) => !v)} aria-pressed={live}>
             {live ? <Minimize2 /> : <Maximize2 />}
@@ -88,7 +88,7 @@ function NowPlaying() {
           </Button>
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {!live && (
             <button type="button" className={cn(iconBtn, p.shuffle && "text-primary")} onClick={p.toggleShuffle} aria-pressed={p.shuffle} aria-label="Reprodução aleatória">
               <Shuffle className="size-5" />
@@ -142,12 +142,12 @@ function NowPlaying() {
             <p className="mb-2 text-xs font-semibold text-muted-foreground">Quando o refrão acabar</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <Button variant={p.chorusEndMode === "loop" ? "default" : "outline"}
-                className="h-11" aria-pressed={p.chorusEndMode === "loop"}
+                className="min-h-11" aria-pressed={p.chorusEndMode === "loop"}
                 onClick={() => p.setChorusEndMode(p.chorusEndMode === "loop" ? "stop" : "loop")}>
                 <Repeat /> Repetir refrão
               </Button>
               <Button variant={p.chorusEndMode === "backing" ? "default" : "outline"}
-                className="h-11" disabled={!song.backing_path} aria-pressed={p.chorusEndMode === "backing"}
+                className="min-h-11" disabled={!song.backing_path} aria-pressed={p.chorusEndMode === "backing"}
                 onClick={() => p.setChorusEndMode(p.chorusEndMode === "backing" ? "stop" : "backing")}>
                 <ArrowRight /> Voltar ao fundo
               </Button>
@@ -162,10 +162,10 @@ function NowPlaying() {
         )}
 
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button variant="secondary" className="h-12" onClick={p.pause}>
+          <Button variant="secondary" className="min-h-12" onClick={p.pause}>
             <Pause /> Pausa imediata
           </Button>
-          <Button variant={p.muted ? "destructive" : "secondary"} className="h-12" onClick={p.toggleMute} aria-pressed={p.muted}>
+          <Button variant={p.muted ? "destructive" : "secondary"} className="min-h-12" onClick={p.toggleMute} aria-pressed={p.muted}>
             {p.muted ? <VolumeX /> : <Volume2 />}
             {p.muted ? "Ativar som" : "Silenciar"}
           </Button>
@@ -173,7 +173,7 @@ function NowPlaying() {
 
         <Button
           variant={p.fading ? "default" : "outline"}
-          className="mt-2 h-12 w-full border-gold/40"
+          className="mt-2 min-h-12 w-full border-gold/40"
           disabled={!p.isPlaying}
           onClick={p.fading ? p.cancelFade : p.fadeOutForPrayer}
           aria-pressed={p.fading}
@@ -195,7 +195,7 @@ function NowPlaying() {
                 {p.queue.map((q, i) => (
                   <li key={`${q.id}-${i}`} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-1.5", i === p.index && "bg-primary/15")}>
                     <button type="button" className="min-w-0 text-left" onClick={() => p.jumpTo(i)} aria-label={`Tocar ${q.title} da fila`}>
-                      <span className="block truncate text-sm font-medium">
+                      <span className="block whitespace-normal [overflow-wrap:anywhere] text-sm font-medium">
                         <span className="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>
                         {q.title}
                       </span>
@@ -213,7 +213,7 @@ function NowPlaying() {
         )}
       </section>
 
-      <section aria-label="Letra" className="rounded-3xl border border-border bg-card p-5">
+      <section aria-label="Letra" className="min-w-0 rounded-3xl border border-border bg-card p-5">
         <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Letra</h2>
           <div className="flex items-center gap-1">

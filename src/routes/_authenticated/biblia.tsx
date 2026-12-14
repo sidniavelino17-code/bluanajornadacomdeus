@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ANNUAL_PLAN, BIBLE_BOOKS, chapterKey, completedDays, dayComplete, localDate, passageLabel, planDay, readKeys } from "@/lib/bible";
 import { pageHead } from "@/lib/head";
 import { bibleQuery, markBibleChapters, saveBibleStart } from "@/lib/library";
@@ -50,7 +51,7 @@ function BiblePage() {
   return (
     <div className="mx-auto grid max-w-4xl gap-5">
       <div>
-        <p className="mb-2 flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="size-4" /> Seu tempo com a Palavra</p>
+        <p className="mb-2 flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="size-4 shrink-0" /> Seu tempo com a Palavra</p>
         <h1 className="text-3xl font-bold md:text-4xl">Bíblia</h1>
         <p className="mt-2 text-muted-foreground">Uma leitura por vez, uma caminhada por inteiro.</p>
       </div>
@@ -66,8 +67,8 @@ function BiblePage() {
       </section>
 
       <nav aria-label="Acompanhamento bíblico" className="grid grid-cols-2 gap-2 rounded-2xl bg-secondary p-1.5">
-        <Link to="/biblia" search={{ aba: "plano" }} aria-current={!checklist ? "page" : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${!checklist ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><CalendarDays className="size-4" /> Plano anual</Link>
-        <Link to="/biblia" search={{ aba: "livros" }} aria-current={checklist ? "page" : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${checklist ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><BookOpen className="size-4" /> Livros e capítulos</Link>
+        <Link to="/biblia" search={{ aba: "plano" }} aria-current={!checklist ? "page" : undefined} className={`flex min-w-0 min-h-12 items-center justify-center gap-2 rounded-xl px-2 py-2 text-center text-sm font-semibold ${!checklist ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><CalendarDays className="size-4 shrink-0" /> Plano anual</Link>
+        <Link to="/biblia" search={{ aba: "livros" }} aria-current={checklist ? "page" : undefined} className={`flex min-w-0 min-h-12 items-center justify-center gap-2 rounded-xl px-2 py-2 text-center text-sm font-semibold ${checklist ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><BookOpen className="size-4 shrink-0" /> Livros e capítulos</Link>
       </nav>
 
       {!checklist ? <>
@@ -76,7 +77,7 @@ function BiblePage() {
           <p className="mt-1 text-sm text-muted-foreground">De Gênesis a Apocalipse, em ordem: 3 ou 4 capítulos por dia durante 365 dias. Você pode começar em qualquer data.</p>
           <form className="mt-4 grid gap-2 sm:flex sm:items-end" onSubmit={e => { e.preventDefault(); start.mutate(startInput); }}>
             <label className="grid gap-2 text-sm font-medium">Data de início<Input type="date" aria-label="Data de início" value={startInput} required onChange={e => setStartInput(e.target.value)} className="h-11 w-full sm:w-48" /></label>
-            <Button className="h-11" type="submit" disabled={pending}>{start.isPending ? "Salvando…" : progress.startDate ? "Salvar data" : "Começar plano"}</Button>
+            <Button className="min-h-11" type="submit" disabled={pending}>{start.isPending ? "Salvando…" : progress.startDate ? "Salvar data" : "Começar plano"}</Button>
           </form>
           <p className="mt-3 text-xs text-muted-foreground">Alterar a data não apaga capítulos já lidos. Dias atrasados ficam disponíveis para você continuar no seu ritmo.</p>
         </section>
@@ -95,9 +96,12 @@ function BiblePage() {
           {isComplete && <p className="mt-2 text-center text-sm text-primary" role="status">Leitura concluída!</p>}
           <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
             <Button variant="outline" size="icon" aria-label="Dia anterior" disabled={selectedDay === 1} onClick={() => setDay(selectedDay - 1)}><ChevronLeft /></Button>
-            <select aria-label="Dia do plano" value={selectedDay} onChange={e => setDay(Number(e.target.value))} className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 text-sm">
-              {ANNUAL_PLAN.map((d,i) => <option key={i} value={i+1}>Dia {i+1}{dayComplete(d,read) ? " • Concluído" : ""} — {passageLabel(d)}</option>)}
-            </select>
+            <Select value={String(selectedDay)} onValueChange={value => setDay(Number(value))}>
+              <SelectTrigger aria-label="Dia do plano" className="min-h-11"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {ANNUAL_PLAN.map((d,i) => <SelectItem key={i} value={String(i+1)}>Dia {i+1}{dayComplete(d,read) ? " • Concluído" : ""} — {passageLabel(d)}</SelectItem>)}
+              </SelectContent>
+            </Select>
             <Button variant="outline" size="icon" aria-label="Próximo dia" disabled={selectedDay === 365} onClick={() => setDay(selectedDay + 1)}><ChevronRight /></Button>
           </div>
         </section>

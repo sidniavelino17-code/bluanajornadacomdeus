@@ -48,8 +48,8 @@ export function SongPickerDialog({ open, onOpenChange, meeting, title, addedIds,
             return (
               <li key={song.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent/50">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{song.title}</p>
-                  <p className="truncate text-xs text-muted-foreground">{song.artist || "—"}</p>
+                  <p className="whitespace-normal [overflow-wrap:anywhere] font-medium">{song.title}</p>
+                  <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{song.artist || "—"}</p>
                 </div>
                 <Button
                   size="sm"

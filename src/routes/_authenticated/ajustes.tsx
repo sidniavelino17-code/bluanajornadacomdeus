@@ -71,19 +71,19 @@ function SettingsPage() {
           O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias, roteiros e progresso bíblico. Guarde-o em um lugar seguro.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button className="h-11" onClick={() => void backup()} disabled={status !== null}>
+          <Button className="min-h-11" onClick={() => void backup()} disabled={status !== null}>
             {status !== null ? <Loader2 className="animate-spin" /> : <Download />} Criar backup
           </Button>
           {ready && (
             <Button
               variant="secondary"
-              className="h-11"
+              className="min-h-11"
               onClick={() => downloadBlob(ready, `bluana-backup-${new Date().toISOString().slice(0, 10)}.zip`)}
             >
               <Download /> Baixar arquivo
             </Button>
           )}
-          <Button variant="outline" className="h-11" onClick={() => fileRef.current?.click()} disabled={status !== null}>
+          <Button variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()} disabled={status !== null}>
             <Upload /> Restaurar backup
           </Button>
           <input
@@ -104,7 +104,7 @@ function SettingsPage() {
 
       <section className={card} aria-label="Instalar">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Smartphone className="size-5" aria-hidden="true" /> Instalar no celular ou computador
+          <Smartphone className="size-5 shrink-0" aria-hidden="true" /> Instalar no celular ou computador
         </h2>
         <ul className="mt-2 grid gap-1.5 text-sm text-muted-foreground">
           <li>iPhone e iPad: no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</li>
@@ -115,8 +115,8 @@ function SettingsPage() {
 
       <section className={card} aria-label="Conta">
         <h2 className="text-lg font-semibold">Conta</h2>
-        <p className="mt-1 truncate text-sm text-muted-foreground">{userEmail}</p>
-        <Button variant="outline" className="mt-4 h-11" onClick={() => void signOut()}>
+        <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{userEmail}</p>
+        <Button variant="outline" className="mt-4 min-h-11" onClick={() => void signOut()}>
           <LogOut /> Sair
         </Button>
       </section>

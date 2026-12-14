@@ -145,6 +145,7 @@
     background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
   }
 

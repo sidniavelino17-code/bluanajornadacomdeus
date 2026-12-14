@@ -91,7 +91,7 @@ export function AiSetlistDialog({ open, onOpenChange, meeting, songs, hasSetlist
               placeholder="Ex.: Cura e milagres — Isaías 53:5"
             />
           </div>
-          <Button type="submit" className="h-11" disabled={theme.trim().length < 2 || mutation.isPending}>
+          <Button type="submit" className="min-h-11" disabled={theme.trim().length < 2 || mutation.isPending}>
             {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
             {mutation.isPending ? "Pensando na sequência…" : result ? "Sugerir de novo" : "Sugerir sequência"}
           </Button>

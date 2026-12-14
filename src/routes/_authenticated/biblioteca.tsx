@@ -62,14 +62,14 @@ function LibraryPage() {
 
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="grid grid-cols-1 items-end sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold md:text-4xl">Biblioteca</h1>
           <p className="mt-1 text-muted-foreground">
             {songs.length === 1 ? "1 música cadastrada" : `${songs.length} músicas cadastradas`}
           </p>
         </div>
-        <Button className="h-11" onClick={() => setForm({ song: null })}>
+        <Button className="min-h-11" onClick={() => setForm({ song: null })}>
           <Plus /> Nova música
         </Button>
       </div>
@@ -86,7 +86,7 @@ function LibraryPage() {
           />
         </div>
         <Select value={search.reuniao ?? "todas"} onValueChange={(v) => setFilter({ reuniao: v === "todas" ? "" : v })}>
-          <SelectTrigger className="h-11" aria-label="Filtrar por reunião">
+          <SelectTrigger className="min-h-11" aria-label="Filtrar por reunião">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -99,7 +99,7 @@ function LibraryPage() {
           </SelectContent>
         </Select>
         <Select value={search.categoria ?? "todas"} onValueChange={(v) => setFilter({ categoria: v === "todas" ? "" : v })}>
-          <SelectTrigger className="h-11" aria-label="Filtrar por categoria">
+          <SelectTrigger className="min-h-11" aria-label="Filtrar por categoria">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -116,7 +116,7 @@ function LibraryPage() {
       {list.length > 0 ? (
         <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
           {list.map((song) => (
-            <div key={song.id}>
+            <div key={song.id} className="min-w-0">
               <SongRow
                 song={song}
                 number={null}
@@ -128,7 +128,7 @@ function LibraryPage() {
                 removeLabel="Excluir música"
                 onRemove={() => setToDelete(song)}
               />
-              <p className="-mt-1 truncate pb-1 pl-16 pr-2 text-xs text-muted-foreground">
+              <p className="-mt-1 whitespace-normal [overflow-wrap:anywhere] pb-1 pl-16 pr-2 text-xs text-muted-foreground">
                 {[
                   song.meetings.map((id) => getMeeting(id)?.name).filter(Boolean).join(", "),
                   categoryLabel(song.category),

@@ -48,3 +48,5 @@ use the editor.
 
 - Session audio preparation uses object URLs in `src/lib/offline.ts`; Cloud remains the source and no service worker is added. Why: connection-loss protection must not cache stale app code or promise offline reopening.
 - `RecorderProvider` lives in the authenticated layout and owns microphone-only MediaRecorder; saved recordings use library.ts and owner RLS in the private audio bucket. Why: recording survives internal navigation without controlling the music player.
+
+- User-facing text wraps naturally; text controls use minimum heights, and the fixed mini-player is scrollable within 10rem with matching page clearance. Why: full titles and labels must remain accessible on narrow phones.

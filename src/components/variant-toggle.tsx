@@ -32,8 +32,8 @@ export function VariantToggle({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
           className={cn(
             "inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
             size === "sm" && "h-8 px-2.5 text-xs",
-            size === "md" && "h-10 px-4 text-sm",
-            size === "lg" && "h-14 px-2 text-sm sm:text-base",
+            size === "md" && "min-h-10 min-w-0 flex-col gap-1 px-2 py-2 text-sm sm:flex-row sm:px-4",
+            size === "lg" && "min-h-14 min-w-0 flex-col gap-1 px-2 py-2 text-sm sm:flex-row sm:text-base",
             variant === o.id
               ? o.id === "fundo"
                 ? "bg-gold text-background"
@@ -41,7 +41,7 @@ export function VariantToggle({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <o.icon className={size === "sm" ? "size-3.5" : "size-4"} aria-hidden="true" />
+          <o.icon className={size === "sm" ? "size-3.5 shrink-0" : "size-4 shrink-0"} aria-hidden="true" />
           <span className={size === "sm" ? "hidden sm:inline" : undefined}>{o.label}</span>
         </button>
       ))}

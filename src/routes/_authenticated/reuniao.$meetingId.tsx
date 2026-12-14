@@ -108,14 +108,14 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
         onValueChange={(v) => void navigate({ to: ".", search: v === "sugestao" ? {} : { aba: v }, replace: true })}
         className="mt-6"
       >
-        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto p-1 sm:w-auto">
-          <TabsTrigger value="sugestao" className="px-4 py-2">
+        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="sugestao" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
             Sugestão Musical 🎶
           </TabsTrigger>
-          <TabsTrigger value="roteiro" className="px-4 py-2">
+          <TabsTrigger value="roteiro" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
             Roteiro
           </TabsTrigger>
-          <TabsTrigger value="historico" className="px-4 py-2">
+          <TabsTrigger value="historico" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
             Histórico
           </TabsTrigger>
         </TabsList>
@@ -212,13 +212,13 @@ function SuggestionTab({ meeting, openForm, ask }: TabProps) {
             aria-label={category.label}
             className={cn("rounded-2xl border bg-card p-4", tone.border)}
           >
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="flex min-w-0 items-center gap-3">
                 <span className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-xl", tone.bg, tone.text)}>
                   <CategoryIcon name={category.icon} className="size-5" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold">{category.label}</h2>
+                  <h2 className="whitespace-normal [overflow-wrap:anywhere] text-lg font-semibold">{category.label}</h2>
                   <p className="text-xs text-muted-foreground">
                     {entries.length === 1 ? "1 música" : `${entries.length} músicas`}
                   </p>
@@ -369,14 +369,14 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
 
   return (
     <section aria-label="Roteiro de reprodução" className="rounded-2xl border border-border bg-card p-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Roteiro de reprodução</h2>
           <p className="text-sm text-muted-foreground">
             A sequência da reunião, na ordem em que será tocada.
           </p>
         </div>
-        <Button disabled={queue.length === 0} onClick={() => player.playQueue(queue, 0, meeting.id)} className="h-11">
+        <Button disabled={queue.length === 0} onClick={() => player.playQueue(queue, 0, meeting.id)} className="min-h-11">
           <Play /> Iniciar roteiro
         </Button>
       </div>
@@ -495,7 +495,7 @@ function HistoryTab({ meeting, ask }: { meeting: Meeting; ask: (confirm: Confirm
   const { data: history } = useSuspenseQuery(historyQuery(meeting.id));
   return (
     <section aria-label="Histórico de reprodução" className="rounded-2xl border border-border bg-card p-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Histórico de reprodução</h2>
           <p className="text-sm text-muted-foreground">O que foi tocado nesta reunião.</p>
@@ -527,8 +527,8 @@ function HistoryTab({ meeting, ask }: { meeting: Meeting; ask: (confirm: Confirm
             <li key={h.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
               <ListMusic className="size-4 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="truncate font-medium">{h.song_title}</p>
-                <p className="truncate text-xs text-muted-foreground">{h.artist || "—"}</p>
+                <p className="whitespace-normal [overflow-wrap:anywhere] font-medium">{h.song_title}</p>
+                <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{h.artist || "—"}</p>
               </div>
               <time className="text-xs tabular-nums text-muted-foreground" dateTime={h.played_at}>
                 {format(new Date(h.played_at), "dd/MM/yy 'às' HH:mm", { locale: ptBR })}
