@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Loader2, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 
 import { usePlayer, useProgress } from "@/lib/player";
 
@@ -17,7 +17,7 @@ function MiniProgress() {
 
 export function MiniPlayer() {
   const p = usePlayer();
-  if (!p.current) return null;
+  if (!p.current || p.miniPlayerHidden) return null;
   const round =
     "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent";
   return (
@@ -28,12 +28,23 @@ export function MiniPlayer() {
     >
       <MiniProgress />
       <div className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
-        <Link to="/tocando" className="min-w-0">
+        <div className="flex min-w-0 items-start gap-2">
+        <Link to="/tocando" className="min-w-0 flex-1">
           <p className="whitespace-normal [overflow-wrap:anywhere] text-sm font-semibold">{p.current.title}</p>
           <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">
             {p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
           </p>
         </Link>
+        <button
+          type="button"
+          onClick={p.closeMiniPlayer}
+          aria-label="Pausar e fechar player"
+          title="Pausar e fechar player"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        </div>
         <div className="flex shrink-0 items-center justify-end gap-1">
           <VariantToggle size="sm" />
           <button type="button" className={`${round} hidden sm:inline-flex`} onClick={p.prev} aria-label="Música anterior">

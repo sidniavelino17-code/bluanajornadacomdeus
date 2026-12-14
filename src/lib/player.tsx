@@ -18,6 +18,7 @@ import { chorusEndAction, variantPosition, type ChorusEndMode } from "./chorus";
 import { nextIndex, prevIndex, type RepeatMode } from "./queue";
 
 interface State {
+  miniPlayerHidden: boolean;
   queue: Song[];
   index: number;
   variant: Variant;
@@ -40,6 +41,7 @@ interface PlayerValue extends State {
   toggle: () => void;
   /** Stops at once, with no fade. */
   pause: () => void;
+  closeMiniPlayer: () => void;
   /** Lowers the volume to zero over 5 seconds, then pauses. */
   fadeOutForPrayer: () => void;
   /** Stops a fade in progress and brings the volume back. */
@@ -70,6 +72,7 @@ const SILENCE =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
 const initial: State = {
+  miniPlayerHidden: false,
   queue: [],
   index: 0,
   variant: "voz",
@@ -241,7 +244,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       switchRef.current++;
       switchingRef.current = false;
       beforeChorusRef.current = 0;
-      update({ queue, index, meetingId, variant, chorusEndMode: "stop" });
+      update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true);
       void logPlay(song, meetingId, variant).then(() =>
@@ -325,6 +328,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const s = stateRef.current;
     const song = s.queue[s.index];
     if (!audio || !song) return;
+    update({ miniPlayerHidden: false });
     if (!isReal(audio)) {
       unlock();
       void load(song, s.variant, 0, true);
@@ -343,7 +347,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } else {
       void fadeOutAndPause(FADE_MS);
     }
-  }, [cancelFade, fadeOutAndPause, load, ramp, unlock]);
+  }, [cancelFade, fadeOutAndPause, load, ramp, unlock, update]);
 
   const pause = useCallback(() => {
     switchRef.current++;
@@ -353,6 +357,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     cancelFade();
     audioRef.current?.pause();
   }, [cancelFade, update]);
+
+  const closeMiniPlayer = useCallback(() => {
+    pause();
+    update({ miniPlayerHidden: true, isPlaying: false });
+  }, [pause, update]);
 
   const fadeOutForPrayer = useCallback(() => void fadeOutAndPause(PRAYER_FADE_MS), [fadeOutAndPause]);
 
@@ -488,6 +497,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       jumpTo,
       toggle,
       pause,
+      closeMiniPlayer,
       fadeOutForPrayer,
       cancelFade,
       next,
@@ -509,6 +519,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       jumpTo,
       toggle,
       pause,
+      closeMiniPlayer,
       fadeOutForPrayer,
       cancelFade,
       next,

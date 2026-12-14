@@ -50,3 +50,5 @@ use the editor.
 - `RecorderProvider` lives in the authenticated layout and owns microphone-only MediaRecorder; saved recordings use library.ts and owner RLS in the private audio bucket. Why: recording survives internal navigation without controlling the music player.
 
 - User-facing text wraps naturally; text controls use minimum heights, and the fixed mini-player is scrollable within 10rem with matching page clearance. Why: full titles and labels must remain accessible on narrow phones.
+
+- Mini-player dismissal is owned by PlayerProvider; closing cancels pending playback and pauses, while starting/resuming music reveals it. Why: dismissal survives route navigation without clearing the queue.
