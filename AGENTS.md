@@ -40,3 +40,5 @@ use the editor.
 - The audio size limit is `MAX_AUDIO_MB` in `src/lib/library.ts` and must equal the `audio` bucket limit. Why: the screen and storage must agree.
 - AI calls run only in `src/lib/*.functions.ts` behind `requireSupabaseAuth`, through `@lovable.dev/ai-gateway`; the server re-reads the meeting's songs and filters the model's answer with `cleanSuggestions` (`src/lib/setlist-ai.ts`). Why: the AI must never place a song in a meeting it is not linked to.
 - UI copy is Brazilian Portuguese.
+- Optional chorus audio is `songs.chorus_path`; include it in every audio lifecycle path. Why: upload, playback, deletion, backup and restore must agree.
+- Chorus end decisions and variant positions live in `src/lib/chorus.ts`, tested in `src/test/chorus.test.ts`; stop is default, loop and backing return are mutually exclusive and reset on queue changes. Why: automated backing is only an explicit operator choice.

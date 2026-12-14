@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AArrowDown,
   AArrowUp,
+  ArrowRight,
   HandHeart,
   Loader2,
   Maximize2,
@@ -32,7 +33,7 @@ import { usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/tocando")({
-  head: () => pageHead("Tocando agora", "Player, fundo instrumental e letra da música em reprodução."),
+  head: () => pageHead("Tocando agora", "Música, fundo, refrão e letra, com controle de repetição e retorno ao fundo."),
   component: NowPlaying,
 });
 
@@ -135,6 +136,30 @@ function NowPlaying() {
         <div className="mt-4">
           <VariantToggle size="lg" />
         </div>
+
+        {song.chorus_path && (
+          <div className="mt-3 rounded-xl border border-border bg-background/40 p-3">
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">Quando o refrão acabar</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button variant={p.chorusEndMode === "loop" ? "default" : "outline"}
+                className="h-11" aria-pressed={p.chorusEndMode === "loop"}
+                onClick={() => p.setChorusEndMode(p.chorusEndMode === "loop" ? "stop" : "loop")}>
+                <Repeat /> Repetir refrão
+              </Button>
+              <Button variant={p.chorusEndMode === "backing" ? "default" : "outline"}
+                className="h-11" disabled={!song.backing_path} aria-pressed={p.chorusEndMode === "backing"}
+                onClick={() => p.setChorusEndMode(p.chorusEndMode === "backing" ? "stop" : "backing")}>
+                <ArrowRight /> Voltar ao fundo
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground" role="status">
+              {p.chorusEndMode === "loop" ? "O refrão vai repetir até você mudar de versão ou desligar a repetição."
+                : p.chorusEndMode === "backing" ? "Ao terminar o refrão, o fundo volta ao ponto anterior da música."
+                : "Sem opção ativada, o refrão toca uma vez e para, sem avançar a fila."}
+              {!song.backing_path && " Envie um fundo para habilitar o retorno."}
+            </p>
+          </div>
+        )}
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="secondary" className="h-12" onClick={p.pause}>

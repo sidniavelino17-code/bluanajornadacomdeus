@@ -8,7 +8,22 @@ export type Song = Tables["songs"]["Row"];
 export type SlotItem = Tables["slot_items"]["Row"];
 export type SetlistItem = Tables["setlist_items"]["Row"];
 export type HistoryItem = Tables["play_history"]["Row"];
-export type Variant = "voz" | "fundo";
+export type Variant = "voz" | "fundo" | "refrao";
+
+export function audioPath(song: Song, variant: Variant): string | null {
+  return variant === "refrao" ? song.chorus_path : variant === "fundo" ? song.backing_path : song.audio_path;
+}
+
+export async function downloadAudio(song: Song, variant: Variant): Promise<void> {
+  const path = audioPath(song, variant);
+  if (!path) throw new Error("Esta versão ainda não tem arquivo.");
+  const { data, error } = await supabase.storage.from(BUCKET).download(path);
+  if (error || !data) throw new Error("Não foi possível baixar o áudio. Tente novamente.");
+  const { downloadBlob } = await import("./backup");
+  const ext = path.split(".").pop() ?? "mp3";
+  const label = variant === "refrao" ? "refrão" : variant === "fundo" ? "fundo" : "música";
+  downloadBlob(data, `${song.title.replace(/[\\/:*?\"<>|]/g, "-")} - ${label}.${ext}`);
+}
 
 export const BUCKET = "audio";
 /** Must match the size limit configured on the storage bucket. */
@@ -140,6 +155,7 @@ export interface SongInput {
   notes: string;
   audio: FileChoice;
   backing: FileChoice;
+  chorus: FileChoice;
 }
 
 async function resolveFile(choice: FileChoice, oldPath: string | null) {
@@ -151,6 +167,7 @@ async function resolveFile(choice: FileChoice, oldPath: string | null) {
 export async function saveSong(input: SongInput): Promise<Song> {
   const audio = await resolveFile(input.audio, input.existing?.audio_path ?? null);
   const backing = await resolveFile(input.backing, input.existing?.backing_path ?? null);
+  const chorus = await resolveFile(input.chorus, input.existing?.chorus_path ?? null);
   const row = {
     title: input.title.trim(),
     artist: input.artist.trim(),
@@ -160,6 +177,7 @@ export async function saveSong(input: SongInput): Promise<Song> {
     notes: input.notes.trim(),
     audio_path: audio.path,
     backing_path: backing.path,
+    chorus_path: chorus.path,
     updated_at: new Date().toISOString(),
   };
   const query = input.existing
@@ -167,14 +185,14 @@ export async function saveSong(input: SongInput): Promise<Song> {
     : supabase.from("songs").insert(row).select().single();
   const { data, error } = await query;
   if (error || !data) throw new Error("Não foi possível salvar a música.");
-  await removeFiles([audio.stale, backing.stale]);
+  await removeFiles([audio.stale, backing.stale, chorus.stale]);
   return data;
 }
 
 export async function deleteSong(song: Song): Promise<void> {
   const { error } = await supabase.from("songs").delete().eq("id", song.id);
   fail(error);
-  await removeFiles([song.audio_path, song.backing_path]);
+  await removeFiles([song.audio_path, song.backing_path, song.chorus_path]);
 }
 
 /* ---------- category slots ---------- */

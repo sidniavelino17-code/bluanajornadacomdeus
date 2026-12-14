@@ -1,3 +1,8 @@
 # Roadmap — Bluana
 
-Nothing open. Not yet exercised end to end: restoring a backup file; uploading a file close to 500 MB; the fade when switching Música/Fundo (no song with a backing file yet).
+- [x] Add optional chorus storage field.
+- [x] Chorus upload, download and backup/restore.
+- [x] Chorus playback, explicit repeat/return controls and safe queue behavior.
+- [x] Rule tests and browser playback checks (real short files, isolated test song deleted afterwards).
+
+No open tasks for chorus. Not checked on a physical iPhone/iPad or with a file near 500 MB.

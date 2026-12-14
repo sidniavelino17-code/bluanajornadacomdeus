@@ -109,6 +109,7 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
   const [meetings, setMeetings] = useState<string[]>(song?.meetings ?? defaults?.meetings ?? []);
   const [audio, setAudio] = useState<FileChoice>("keep");
   const [backing, setBacking] = useState<FileChoice>("keep");
+  const [chorus, setChorus] = useState<FileChoice>("keep");
 
   const mutation = useMutation({
     mutationFn: saveSong,
@@ -154,13 +155,13 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
           toast.error("Escolha ao menos uma reunião em que a música pode ser usada.");
           return;
         }
-        mutation.mutate({ existing: song, title, artist, lyrics, meetings, category, notes, audio, backing });
+        mutation.mutate({ existing: song, title, artist, lyrics, meetings, category, notes, audio, backing, chorus });
       }}
     >
       <DialogHeader>
         <DialogTitle>{song ? "Editar música" : "Nova música"}</DialogTitle>
         <DialogDescription>
-          A música com voz e o fundo instrumental ficam ligados à mesma música.
+          Música com voz, fundo e refrão ficam ligados à mesma música. Os arquivos são opcionais.
         </DialogDescription>
       </DialogHeader>
 
@@ -189,6 +190,13 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
           hasExisting={!!song?.backing_path}
           choice={backing}
           onChange={setBacking}
+        />
+        <FileField
+          label="Áudio do refrão"
+          hint={`Envie só o refrão desta música, até ${MAX_AUDIO_MB} MB.`}
+          hasExisting={!!song?.chorus_path}
+          choice={chorus}
+          onChange={setChorus}
         />
       </div>
 

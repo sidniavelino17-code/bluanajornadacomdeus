@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronUp, MoreVertical, Pause, Pencil, Play, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Download, MoreVertical, Pause, Pencil, Play, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -7,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Song } from "@/lib/library";
+import { downloadAudio, type Song } from "@/lib/library";
 import { usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ interface Props {
 export function SongRow({ song, number, active, onPlay, onUp, onDown, onEdit, onRemove, removeLabel }: Props) {
   const player = usePlayer();
   const playingNow = active && player.isPlaying;
-  const hasAudio = !!song.audio_path || !!song.backing_path;
+  const hasAudio = !!song.audio_path || !!song.backing_path || !!song.chorus_path;
   return (
     <li
       className={cn(
@@ -49,7 +50,7 @@ export function SongRow({ song, number, active, onPlay, onUp, onDown, onEdit, on
           {song.title}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {[song.artist, song.backing_path ? "com fundo" : null, hasAudio ? null : "sem áudio"]
+          {[song.artist, song.backing_path ? "com fundo" : null, song.chorus_path ? "com refrão" : null, hasAudio ? null : "sem áudio"]
             .filter(Boolean)
             .join(" · ") || "—"}
         </p>
@@ -75,6 +76,17 @@ export function SongRow({ song, number, active, onPlay, onUp, onDown, onEdit, on
             <DropdownMenuItem onSelect={onEdit}>
               <Pencil /> Editar informações
             </DropdownMenuItem>
+            {([
+              { id: "voz", label: "Baixar música", path: song.audio_path },
+              { id: "fundo", label: "Baixar fundo", path: song.backing_path },
+              { id: "refrao", label: "Baixar refrão", path: song.chorus_path },
+            ] as const).map((item) => (
+              <DropdownMenuItem key={item.id} disabled={!item.path} onSelect={() => {
+                void downloadAudio(song, item.id).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Não foi possível baixar."));
+              }}>
+                <Download /> {item.label}
+              </DropdownMenuItem>
+            ))}
             <DropdownMenuItem onSelect={onRemove} className="text-destructive focus:text-destructive">
               <Trash2 /> {removeLabel}
             </DropdownMenuItem>

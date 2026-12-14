@@ -31,7 +31,7 @@ export function MiniPlayer() {
         <Link to="/tocando" className="min-w-0">
           <p className="truncate text-sm font-semibold">{p.current.title}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
+            {p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
           </p>
         </Link>
         <div className="flex shrink-0 items-center gap-1">

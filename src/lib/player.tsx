@@ -12,13 +12,15 @@ import {
 import { toast } from "sonner";
 
 import { FADE_MS, PRAYER_FADE_MS, fadeLevel } from "./fade";
-import { getSignedUrl, logPlay, type Song, type Variant } from "./library";
+import { audioPath, getSignedUrl, logPlay, type Song, type Variant } from "./library";
+import { chorusEndAction, variantPosition, type ChorusEndMode } from "./chorus";
 import { nextIndex, prevIndex, type RepeatMode } from "./queue";
 
 interface State {
   queue: Song[];
   index: number;
   variant: Variant;
+  chorusEndMode: ChorusEndMode;
   isPlaying: boolean;
   loading: boolean;
   shuffle: boolean;
@@ -44,6 +46,7 @@ interface PlayerValue extends State {
   next: () => void;
   prev: () => void;
   setVariant: (variant: Variant) => void;
+  setChorusEndMode: (mode: ChorusEndMode) => void;
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   setVolume: (volume: number) => void;
@@ -69,6 +72,7 @@ const initial: State = {
   queue: [],
   index: 0,
   variant: "voz",
+  chorusEndMode: "stop",
   isPlaying: false,
   loading: false,
   shuffle: false,
@@ -93,6 +97,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const unlockedRef = useRef(false);
   const endedRef = useRef<() => void>(() => {});
   const fadeRef = useRef(0);
+  const beforeChorusRef = useRef(0);
+  const switchRef = useRef(0);
+  const switchingRef = useRef(false);
 
   const update = useCallback((patch: Partial<State>) => {
     stateRef.current = { ...stateRef.current, ...patch };
@@ -182,7 +189,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (!audio) return;
       fadeRef.current++;
       if (stateRef.current.fading) update({ fading: false });
-      const path = variant === "fundo" ? song.backing_path : song.audio_path;
+      const path = audioPath(song, variant);
       const token = ++tokenRef.current;
       if (!path) {
         audio.pause();
@@ -194,6 +201,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const url = await getSignedUrl(path);
         if (token !== tokenRef.current) return;
         audio.src = url;
+        setProgress({ currentTime: position, duration: 0 });
         audio.volume = fadeIn && autoplay ? 0 : stateRef.current.volume;
         audio.muted = stateRef.current.muted;
         if (position > 0) {
@@ -227,8 +235,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const song = queue[index];
       if (!song) return;
       // Always starts on the voice version when it exists: switching to "Fundo" is a manual choice.
-      const variant: Variant = song.audio_path ? "voz" : "fundo";
-      update({ queue, index, meetingId, variant });
+      const variant: Variant = song.audio_path ? "voz" : song.backing_path ? "fundo" : "refrao";
+      switchRef.current++;
+      switchingRef.current = false;
+      beforeChorusRef.current = 0;
+      update({ queue, index, meetingId, variant, chorusEndMode: "stop" });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true);
       void logPlay(song, meetingId, variant).then(() =>
@@ -279,7 +290,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   endedRef.current = () => {
     const s = stateRef.current;
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || switchingRef.current) return;
+    const song = s.queue[s.index];
+    const action = chorusEndAction(s.variant, s.chorusEndMode, !!song?.backing_path);
+    if (action === "stop") {
+      cancelFade();
+      audio.pause();
+      update({ isPlaying: false });
+      return;
+    }
+    if (action === "backing" && song) {
+      update({ variant: "fundo", chorusEndMode: "stop" });
+      void load(song, "fundo", beforeChorusRef.current, true, true);
+      return;
+    }
+    if (action === "loop") {
+      audio.currentTime = 0;
+      void audio.play().catch(() => toast.error("Não foi possível repetir o refrão."));
+      return;
+    }
     if (s.repeat === "one") {
       audio.currentTime = 0;
       void audio.play().catch(() => {});
@@ -315,9 +344,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [cancelFade, fadeOutAndPause, load, ramp, unlock]);
 
   const pause = useCallback(() => {
+    switchRef.current++;
+    tokenRef.current++;
+    switchingRef.current = false;
+    update({ loading: false });
     cancelFade();
     audioRef.current?.pause();
-  }, [cancelFade]);
+  }, [cancelFade, update]);
 
   const fadeOutForPrayer = useCallback(() => void fadeOutAndPause(PRAYER_FADE_MS), [fadeOutAndPause]);
 
@@ -327,10 +360,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const s = stateRef.current;
       const song = s.queue[s.index];
       if (!audio || !song || variant === s.variant) return;
-      const path = variant === "fundo" ? song.backing_path : song.audio_path;
+      const path = audioPath(song, variant);
       if (!path) {
         toast.error(
-          variant === "fundo"
+          variant === "refrao" ? "Esta música ainda não tem arquivo de refrão." : variant === "fundo"
             ? "Esta música ainda não tem fundo instrumental."
             : "Esta música ainda não tem a versão com voz.",
         );
@@ -338,22 +371,41 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       const wasPlaying = isReal(audio) && !audio.paused;
       const previous = s.variant;
+      if (variant === "refrao") beforeChorusRef.current = isReal(audio) ? audio.currentTime : 0;
+      const switchId = ++switchRef.current;
+      tokenRef.current++;
+      switchingRef.current = true;
       update({ variant, fading: false });
       void (async () => {
         // Fade the current version out before the other one comes in, instead of a dry cut.
         if (wasPlaying && !(await ramp(audio.volume, 0, FADE_MS))) {
           const now = stateRef.current;
-          if (now.queue[now.index]?.id === song.id && now.variant === variant) update({ variant: previous });
+          if (switchId === switchRef.current) {
+            switchingRef.current = false;
+            if (now.queue[now.index]?.id === song.id && now.variant === variant) update({ variant: previous });
+          }
           return;
         }
-        const position = isReal(audio) ? audio.currentTime : 0;
-        await load(song, variant, position, wasPlaying, true);
+        if (switchId !== switchRef.current) return;
+        const position = variantPosition(previous, variant, isReal(audio) ? audio.currentTime : 0, beforeChorusRef.current);
+        try {
+          await load(song, variant, position, wasPlaying, true);
+        } finally {
+          if (switchId === switchRef.current) switchingRef.current = false;
+        }
       })();
     },
     [load, ramp, update],
   );
 
   const toggleShuffle = useCallback(() => update({ shuffle: !stateRef.current.shuffle }), [update]);
+
+  const setChorusEndMode = useCallback((mode: ChorusEndMode) => {
+    const s = stateRef.current;
+    const song = s.queue[s.index];
+    if (!song?.chorus_path || (mode === "backing" && !song.backing_path)) return;
+    update({ chorusEndMode: mode });
+  }, [update]);
 
   const cycleRepeat = useCallback(() => {
     const order: RepeatMode[] = ["off", "all", "one"];
@@ -439,6 +491,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       next,
       prev,
       setVariant,
+      setChorusEndMode,
       toggleShuffle,
       cycleRepeat,
       setVolume,
@@ -459,6 +512,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       next,
       prev,
       setVariant,
+      setChorusEndMode,
       toggleShuffle,
       cycleRepeat,
       setVolume,

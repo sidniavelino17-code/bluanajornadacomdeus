@@ -68,7 +68,7 @@ function SettingsPage() {
       <section className={card} aria-label="Backup">
         <h2 className="text-lg font-semibold">Backup e restauração</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          O backup é um arquivo único com todas as músicas, fundos, letras, categorias e roteiros. Guarde-o em um lugar seguro.
+          O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias e roteiros. Guarde-o em um lugar seguro.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button className="h-11" onClick={() => void backup()} disabled={status !== null}>

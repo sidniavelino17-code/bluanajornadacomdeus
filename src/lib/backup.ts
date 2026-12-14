@@ -43,7 +43,7 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
   };
   zip.file("dados.json", JSON.stringify(data, null, 2));
 
-  const paths = data.songs.flatMap((s) => [s.audio_path, s.backing_path]).filter((p): p is string => !!p);
+  const paths = data.songs.flatMap((s) => [s.audio_path, s.backing_path, s.chorus_path]).filter((p): p is string => !!p);
   let done = 0;
   for (const path of paths) {
     onProgress(`Copiando arquivos de áudio (${done + 1} de ${paths.length})…`);
@@ -92,6 +92,7 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
     idMap.set(song.id, id);
     const audio_path = await restoreFile(song.audio_path);
     const backing_path = await restoreFile(song.backing_path);
+    const chorus_path = await restoreFile(song.chorus_path ?? null);
     const { error } = await supabase.from("songs").upsert({
       id,
       title: song.title,
@@ -102,6 +103,7 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
       notes: song.notes,
       audio_path,
       backing_path,
+      chorus_path,
     });
     if (error) throw new Error(`Não foi possível restaurar "${song.title}".`);
     done += 1;

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/biblioteca")({
     return out;
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(songsQuery),
-  head: () => pageHead("Biblioteca", "Todas as músicas, fundos e letras cadastrados."),
+  head: () => pageHead("Biblioteca", "Todas as músicas, fundos, refrões e letras cadastrados."),
   component: LibraryPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -163,7 +163,7 @@ function LibraryPage() {
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={`Excluir "${toDelete?.title ?? ""}"?`}
-        description="A música, o fundo instrumental e a letra serão apagados de todas as reuniões. Isso não pode ser desfeito."
+        description="A música, o fundo, o refrão e a letra serão apagados de todas as reuniões. Isso não pode ser desfeito."
         confirmLabel="Excluir música"
         onConfirm={() => {
           const song = toDelete;
