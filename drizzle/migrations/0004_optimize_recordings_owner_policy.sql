@@ -1,0 +1,1 @@
+ALTER POLICY recordings_owner ON public.meeting_recordings USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id AND audio_path LIKE (select auth.uid())::text || '/%');

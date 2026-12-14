@@ -6,6 +6,7 @@ import { ArrowLeft, ListMusic, ListPlus, Play, Plus, Sparkles, Trash2, Wand2 } f
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { MeetingTools } from "@/components/meeting-tools";
 import { AiSetlistDialog } from "@/components/ai-setlist-dialog";
 import { CategoryIcon, TONE } from "@/components/brand";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -100,6 +101,7 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
         {meeting.day}
       </p>
       <h1 className="mt-1 text-3xl font-bold md:text-4xl">{meeting.name}</h1>
+      <MeetingTools meetingId={meeting.id} />
 
       <Tabs
         value={tab}

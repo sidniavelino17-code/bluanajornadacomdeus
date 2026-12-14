@@ -45,3 +45,6 @@ use the editor.
 
 - Bible catalog and 365-day partition are pure rules in `src/lib/bible.ts`, covered by `src/test/bible.test.ts`; only read chapters are stored, so plan/checklist progress cannot diverge. Why: one source of completion truth.
 - Bible reads/writes go through `src/lib/library.ts` and owner RLS; backup merges valid chapters and restores the start date only when present. Why: old backups remain compatible and newer reading marks are not erased.
+
+- Session audio preparation uses object URLs in `src/lib/offline.ts`; Cloud remains the source and no service worker is added. Why: connection-loss protection must not cache stale app code or promise offline reopening.
+- `RecorderProvider` lives in the authenticated layout and owns microphone-only MediaRecorder; saved recordings use library.ts and owner RLS in the private audio bucket. Why: recording survives internal navigation without controlling the music player.

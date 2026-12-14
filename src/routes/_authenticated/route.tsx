@@ -4,6 +4,7 @@ import { BookOpen, CalendarDays, Disc3, Library, Settings } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { MiniPlayer } from "@/components/mini-player";
 import { supabase } from "@/integrations/supabase/client";
+import { RecorderProvider } from "@/lib/recorder";
 import { PlayerProvider } from "@/lib/player";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -27,7 +28,7 @@ const NAV = [
 function AppLayout() {
   const { pathname } = useLocation();
   return (
-    <PlayerProvider>
+    <PlayerProvider><RecorderProvider>
       <div className="min-h-dvh">
         <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-lg">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-6">
@@ -76,6 +77,6 @@ function AppLayout() {
           ))}
         </nav>
       </div>
-    </PlayerProvider>
+    </RecorderProvider></PlayerProvider>
   );
 }

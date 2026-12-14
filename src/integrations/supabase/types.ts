@@ -49,6 +49,37 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_recordings: {
+        Row: {
+          audio_path: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          meeting_id: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          meeting_id: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          audio_path?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          meeting_id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       play_history: {
         Row: {
           artist: string

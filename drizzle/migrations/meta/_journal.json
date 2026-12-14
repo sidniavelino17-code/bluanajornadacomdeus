@@ -22,6 +22,20 @@
       "when": 1797213683954,
       "tag": "0002_add_bible_reading_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797216610498,
+      "tag": "0003_add_meeting_recordings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797216683773,
+      "tag": "0004_optimize_recordings_owner_policy",
+      "breakpoints": true
     }
   ]
 }

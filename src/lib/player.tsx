@@ -11,6 +11,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { preparedAudio, clearPreparedAudio } from "./offline";
 import { FADE_MS, PRAYER_FADE_MS, fadeLevel } from "./fade";
 import { audioPath, getSignedUrl, logPlay, type Song, type Variant } from "./library";
 import { chorusEndAction, variantPosition, type ChorusEndMode } from "./chorus";
@@ -131,6 +132,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.removeAttribute("src");
       audio.load();
       audioRef.current = null;
+      clearPreparedAudio();
     };
   }, [update]);
 
@@ -198,7 +200,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       update({ loading: true });
       try {
-        const url = await getSignedUrl(path);
+        const url = preparedAudio(path) ?? await getSignedUrl(path);
         if (token !== tokenRef.current) return;
         audio.src = url;
         setProgress({ currentTime: position, duration: 0 });
@@ -244,7 +246,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       void load(song, variant, 0, true);
       void logPlay(song, meetingId, variant).then(() =>
         queryClient.invalidateQueries({ queryKey: ["play_history"] }),
-      );
+      ).catch(() => { /* Playback stays available when history cannot reach Cloud. */ });
     },
     [load, queryClient, update],
   );

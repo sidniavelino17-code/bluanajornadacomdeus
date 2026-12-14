@@ -330,3 +330,41 @@ export async function restoreBibleProgress(value: unknown): Promise<void> {
   await markBibleChapters({ chapters: progress.chapters, read: true });
   if (progress.startDate) await saveBibleStart(progress.startDate);
 }
+
+/* ---------- meeting recordings and session preparation ---------- */
+export type MeetingRecording = Tables['meeting_recordings']['Row'];
+export async function prepareMeetingAudio(songs: Song[], onProgress: (done: number, total: number) => void): Promise<void> {
+  const { preparationPaths, preparedAudio, storePreparedAudio } = await import('./offline');
+  const paths = preparationPaths(songs);
+  for (const [i, path] of paths.entries()) {
+    if (!preparedAudio(path)) {
+      const { data, error } = await supabase.storage.from(BUCKET).download(path);
+      if (error || !data) throw new Error('Não foi possível preparar todos os áudios. Confira a conexão e tente novamente.');
+      storePreparedAudio(path, data);
+    }
+    onProgress(i + 1, paths.length);
+  }
+}
+export const recordingsQuery = (meetingId: string) => queryOptions({
+  queryKey: ['meeting_recordings', meetingId],
+  queryFn: async (): Promise<MeetingRecording[]> => {
+    const { data, error } = await supabase.from('meeting_recordings').select('*').eq('meeting_id', meetingId).order('created_at', { ascending: false });
+    fail(error);
+    return data ?? [];
+  },
+});
+export async function saveRecording(meetingId: string, blob: Blob, seconds: number): Promise<void> {
+  const uid = await currentUserId();
+  const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+  const file = new File([blob], `reuniao.${ext}`, { type: blob.type });
+  const path = await uploadAudio(file);
+  const { error } = await supabase.from('meeting_recordings').insert({ user_id: uid, meeting_id: meetingId, title: `Reunião ${new Date().toLocaleString('pt-BR')}`, audio_path: path, duration_seconds: Math.max(0, Math.round(seconds)) });
+  if (error) { await removeFiles([path]); fail(error); }
+}
+export async function downloadRecording(recording: MeetingRecording): Promise<void> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(recording.audio_path);
+  fail(error);
+  if (!data) throw new Error('Áudio não encontrado.');
+  const { downloadBlob } = await import('./backup');
+  downloadBlob(data, `${recording.title.replace(/[\\/:*?"<>|]/g, '-')}.${recording.audio_path.split('.').pop() ?? 'webm'}`);
+}

@@ -1,8 +1,6 @@
 # Roadmap — Bluana
+- [x] Prepare all roteiro audio variants for connection loss while the app stays open.
+- [x] Meeting recorder surviving internal navigation, with download and private Cloud save.
+- [x] Rule tests, browser validation, build checks.
 
-- [x] Bible chapter catalog and shared 365-day reading rules.
-- [x] Private Cloud progress, annual plan and chapter checklist in the Bíblia tab.
-- [x] Include Bible progress in backup and restore, keeping old backups compatible.
-- [x] Rule tests, browser validation and final checks.
-
-Validated: 27 rule tests; annual/checklist persistence and synchronization; continuous playback; progress backup and merge restore; old-backup compatibility; mobile navigation and chapter grid. Browser test records were removed. Physical iPhone/iPad not checked.
+Validated: 30 tests; microphone pause/resume/download; internal navigation; prepared voice/backing with connection disabled; recording alongside music; private Cloud recording save/reload/download and exact test cleanup; mobile width. No physical phone or external music-app background check. Session protection is not offline reopening.
