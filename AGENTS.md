@@ -52,3 +52,5 @@ use the editor.
 - User-facing text wraps naturally; text controls use minimum heights, and the fixed mini-player is scrollable within 10rem with matching page clearance. Why: full titles and labels must remain accessible on narrow phones.
 
 - Mini-player dismissal is owned by PlayerProvider; closing cancels pending playback and pauses, while starting/resuming music reveals it. Why: dismissal survives route navigation without clearing the queue.
+- Independent sermon drafts use `sermons`, owner RLS and paginated queries in `library.ts`; backup restores merge them without deleting newer account-only drafts. Why: messages are private, growing user data, not meeting constants.
+- `/mensagens/$sermonId/pulpito` is the immersive reading surface; the authenticated layout hides navigation there without unmounting the player. Why: preaching needs a clean screen while explicitly selected prayer backing keeps working.

@@ -1,7 +1,10 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { cleanSermonDraft, type Sermon, type SermonDraft } from "./sermons";
+
+export type { Sermon } from "./sermons";
 
 type Tables = Database["public"]["Tables"];
 export type Song = Tables["songs"]["Row"];
@@ -11,7 +14,11 @@ export type HistoryItem = Tables["play_history"]["Row"];
 export type Variant = "voz" | "fundo" | "refrao";
 
 export function audioPath(song: Song, variant: Variant): string | null {
-  return variant === "refrao" ? song.chorus_path : variant === "fundo" ? song.backing_path : song.audio_path;
+  return variant === "refrao"
+    ? song.chorus_path
+    : variant === "fundo"
+      ? song.backing_path
+      : song.audio_path;
 }
 
 export async function downloadAudio(song: Song, variant: Variant): Promise<void> {
@@ -34,6 +41,8 @@ export const keys = {
   slots: (meetingId: string) => ["slot_items", meetingId] as const,
   setlist: (meetingId: string) => ["setlist_items", meetingId] as const,
   history: (meetingId: string) => ["play_history", meetingId] as const,
+  sermons: ["sermons"] as const,
+  sermon: (id: string) => ["sermon", id] as const,
 };
 
 function fail(error: { message: string } | null): void {
@@ -119,7 +128,11 @@ export async function uploadAudio(file: File): Promise<string> {
   }
   const uid = await currentUserId();
   const rawExt = file.name.includes(".") ? (file.name.split(".").pop() ?? "") : "";
-  const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "mp3";
+  const ext =
+    rawExt
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .slice(0, 6) || "mp3";
   const path = `${uid}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage
     .from(BUCKET)
@@ -300,25 +313,36 @@ export async function loadBibleProgress(): Promise<import("./bible").BibleProgre
     supabase.from("bible_plans").select("start_date").maybeSingle(),
     supabase.from("bible_chapters").select("book_id, chapter"),
   ]);
-  fail(plan.error); fail(chapters.error);
+  fail(plan.error);
+  fail(chapters.error);
   return { startDate: plan.data?.start_date ?? null, chapters: chapters.data ?? [] };
 }
 export async function saveBibleStart(startDate: string): Promise<void> {
   const { validDate } = await import("./bible");
   if (!validDate(startDate)) throw new Error("Escolha uma data de início válida.");
-  const { error } = await supabase.from("bible_plans").upsert({ user_id: await currentUserId(), start_date: startDate });
+  const { error } = await supabase
+    .from("bible_plans")
+    .upsert({ user_id: await currentUserId(), start_date: startDate });
   fail(error);
 }
-export async function markBibleChapters(input: { chapters: import("./bible").BibleChapter[]; read: boolean }): Promise<void> {
+export async function markBibleChapters(input: {
+  chapters: import("./bible").BibleChapter[];
+  read: boolean;
+}): Promise<void> {
   const { isBibleChapter } = await import("./bible");
   if (!input.chapters.every(isBibleChapter)) throw new Error("Capítulo inválido.");
   if (!input.chapters.length) return;
   const uid = await currentUserId();
   if (input.read) {
-    const { error } = await supabase.from("bible_chapters").upsert(input.chapters.map(c => ({ ...c, user_id: uid })), { onConflict: "user_id,book_id,chapter" });
+    const { error } = await supabase.from("bible_chapters").upsert(
+      input.chapters.map((c) => ({ ...c, user_id: uid })),
+      { onConflict: "user_id,book_id,chapter" },
+    );
     fail(error);
   } else {
-    const filter = input.chapters.map(c => `and(book_id.eq.${c.book_id},chapter.eq.${c.chapter})`).join(",");
+    const filter = input.chapters
+      .map((c) => `and(book_id.eq.${c.book_id},chapter.eq.${c.chapter})`)
+      .join(",");
     const { error } = await supabase.from("bible_chapters").delete().eq("user_id", uid).or(filter);
     fail(error);
   }
@@ -331,40 +355,176 @@ export async function restoreBibleProgress(value: unknown): Promise<void> {
   if (progress.startDate) await saveBibleStart(progress.startDate);
 }
 
+/* ---------- independent messages and sermon drafts ---------- */
+export interface SermonCursor {
+  updatedAt: string;
+  id: string;
+}
+export interface SermonPage {
+  items: Sermon[];
+  nextCursor: SermonCursor | null;
+}
+
+const SERMON_PAGE_SIZE = 20;
+
+async function loadSermonPage(search: string, cursor: SermonCursor | null): Promise<SermonPage> {
+  let query = supabase
+    .from("sermons")
+    .select("*")
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(SERMON_PAGE_SIZE);
+  const term = search
+    .trim()
+    .replace(/[\\%_,()."]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (term) {
+    query = query.or(
+      ["title", "theme", "scripture", "content"]
+        .map((field) => `${field}.ilike.%${term}%`)
+        .join(","),
+    );
+  }
+  if (cursor) {
+    query = query.or(
+      `updated_at.lt.${cursor.updatedAt},and(updated_at.eq.${cursor.updatedAt},id.lt.${cursor.id})`,
+    );
+  }
+  const { data, error } = await query;
+  fail(error);
+  const items = data ?? [];
+  const last = items.at(-1);
+  return {
+    items,
+    nextCursor:
+      items.length === SERMON_PAGE_SIZE && last
+        ? { updatedAt: last.updated_at, id: last.id }
+        : null,
+  };
+}
+
+export const sermonsQuery = (search: string) =>
+  infiniteQueryOptions({
+    queryKey: [...keys.sermons, search] as const,
+    queryFn: ({ pageParam }) => loadSermonPage(search, pageParam),
+    initialPageParam: null as SermonCursor | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  });
+
+export const sermonQuery = (id: string) =>
+  queryOptions({
+    queryKey: keys.sermon(id),
+    queryFn: async (): Promise<Sermon | null> => {
+      const { data, error } = await supabase.from("sermons").select("*").eq("id", id).maybeSingle();
+      fail(error);
+      return data;
+    },
+  });
+
+/** Full backup export follows the same deterministic pages as the notebook. */
+export async function loadAllSermons(): Promise<Sermon[]> {
+  const all: Sermon[] = [];
+  let cursor: SermonCursor | null = null;
+  do {
+    const page: SermonPage = await loadSermonPage("", cursor);
+    all.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return all;
+}
+
+export interface SaveSermonInput extends SermonDraft {
+  existing: Sermon | null;
+}
+
+export async function saveSermon(input: SaveSermonInput): Promise<Sermon> {
+  const row = { ...cleanSermonDraft(input), updated_at: new Date().toISOString() };
+  const query = input.existing
+    ? supabase.from("sermons").update(row).eq("id", input.existing.id).select().single()
+    : supabase.from("sermons").insert(row).select().single();
+  const { data, error } = await query;
+  if (error || !data) throw new Error("Não foi possível salvar a mensagem.");
+  return data;
+}
+
+export async function deleteSermon(id: string): Promise<void> {
+  const { error } = await supabase.from("sermons").delete().eq("id", id);
+  fail(error);
+}
+
+/** Restores messages without deleting drafts that only exist in the current account. */
+export async function restoreSermons(sermons: Sermon[], sameAccount: boolean): Promise<void> {
+  const userId = await currentUserId();
+  for (const sermon of sermons) {
+    const { error } = await supabase.from("sermons").upsert({
+      ...sermon,
+      id: sameAccount ? sermon.id : crypto.randomUUID(),
+      user_id: userId,
+    });
+    if (error) throw new Error(`Não foi possível restaurar "${sermon.title}".`);
+  }
+}
+
 /* ---------- meeting recordings and session preparation ---------- */
-export type MeetingRecording = Tables['meeting_recordings']['Row'];
-export async function prepareMeetingAudio(songs: Song[], onProgress: (done: number, total: number) => void): Promise<void> {
-  const { preparationPaths, preparedAudio, storePreparedAudio } = await import('./offline');
+export type MeetingRecording = Tables["meeting_recordings"]["Row"];
+export async function prepareMeetingAudio(
+  songs: Song[],
+  onProgress: (done: number, total: number) => void,
+): Promise<void> {
+  const { preparationPaths, preparedAudio, storePreparedAudio } = await import("./offline");
   const paths = preparationPaths(songs);
   for (const [i, path] of paths.entries()) {
     if (!preparedAudio(path)) {
       const { data, error } = await supabase.storage.from(BUCKET).download(path);
-      if (error || !data) throw new Error('Não foi possível preparar todos os áudios. Confira a conexão e tente novamente.');
+      if (error || !data)
+        throw new Error(
+          "Não foi possível preparar todos os áudios. Confira a conexão e tente novamente.",
+        );
       storePreparedAudio(path, data);
     }
     onProgress(i + 1, paths.length);
   }
 }
-export const recordingsQuery = (meetingId: string) => queryOptions({
-  queryKey: ['meeting_recordings', meetingId],
-  queryFn: async (): Promise<MeetingRecording[]> => {
-    const { data, error } = await supabase.from('meeting_recordings').select('*').eq('meeting_id', meetingId).order('created_at', { ascending: false });
-    fail(error);
-    return data ?? [];
-  },
-});
+export const recordingsQuery = (meetingId: string) =>
+  queryOptions({
+    queryKey: ["meeting_recordings", meetingId],
+    queryFn: async (): Promise<MeetingRecording[]> => {
+      const { data, error } = await supabase
+        .from("meeting_recordings")
+        .select("*")
+        .eq("meeting_id", meetingId)
+        .order("created_at", { ascending: false });
+      fail(error);
+      return data ?? [];
+    },
+  });
 export async function saveRecording(meetingId: string, blob: Blob, seconds: number): Promise<void> {
   const uid = await currentUserId();
-  const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+  const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
   const file = new File([blob], `reuniao.${ext}`, { type: blob.type });
   const path = await uploadAudio(file);
-  const { error } = await supabase.from('meeting_recordings').insert({ user_id: uid, meeting_id: meetingId, title: `Reunião ${new Date().toLocaleString('pt-BR')}`, audio_path: path, duration_seconds: Math.max(0, Math.round(seconds)) });
-  if (error) { await removeFiles([path]); fail(error); }
+  const { error } = await supabase
+    .from("meeting_recordings")
+    .insert({
+      user_id: uid,
+      meeting_id: meetingId,
+      title: `Reunião ${new Date().toLocaleString("pt-BR")}`,
+      audio_path: path,
+      duration_seconds: Math.max(0, Math.round(seconds)),
+    });
+  if (error) {
+    await removeFiles([path]);
+    fail(error);
+  }
 }
 export async function downloadRecording(recording: MeetingRecording): Promise<void> {
   const { data, error } = await supabase.storage.from(BUCKET).download(recording.audio_path);
   fail(error);
-  if (!data) throw new Error('Áudio não encontrado.');
-  const { downloadBlob } = await import('./backup');
-  downloadBlob(data, `${recording.title.replace(/[\\/:*?"<>|]/g, '-')}.${recording.audio_path.split('.').pop() ?? 'webm'}`);
+  if (!data) throw new Error("Áudio não encontrado.");
+  const { downloadBlob } = await import("./backup");
+  downloadBlob(
+    data,
+    `${recording.title.replace(/[\\/:*?"<>|]/g, "-")}.${recording.audio_path.split(".").pop() ?? "webm"}`,
+  );
 }

@@ -16,8 +16,10 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
 import { Route as AuthenticatedBibliaRouteImport } from './routes/_authenticated/biblia'
 import { Route as AuthenticatedBibliotecaRouteImport } from './routes/_authenticated/biblioteca'
+import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
 import { Route as AuthenticatedTocandoRouteImport } from './routes/_authenticated/tocando'
 import { Route as AuthenticatedReuniaoMeetingIdRouteImport } from './routes/_authenticated/reuniao.$meetingId'
+import { Route as AuthenticatedMensagensSermonIdPulpitoRouteImport } from './routes/_authenticated/mensagens_.$sermonId.pulpito'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -53,6 +55,11 @@ const AuthenticatedBibliotecaRoute = AuthenticatedBibliotecaRouteImport.update({
   path: '/biblioteca',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMensagensRoute = AuthenticatedMensagensRouteImport.update({
+  id: '/mensagens',
+  path: '/mensagens',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTocandoRoute = AuthenticatedTocandoRouteImport.update({
   id: '/tocando',
   path: '/tocando',
@@ -64,6 +71,12 @@ const AuthenticatedReuniaoMeetingIdRoute =
     path: '/reuniao/$meetingId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMensagensSermonIdPulpitoRoute =
+  AuthenticatedMensagensSermonIdPulpitoRouteImport.update({
+    id: '/mensagens_/$sermonId/pulpito',
+    path: '/mensagens/$sermonId/pulpito',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -72,8 +85,10 @@ export interface FileRoutesByFullPath {
   '/ajustes': typeof AuthenticatedAjustesRoute
   '/biblia': typeof AuthenticatedBibliaRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
   '/tocando': typeof AuthenticatedTocandoRoute
   '/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
+  '/mensagens/$sermonId/pulpito': typeof AuthenticatedMensagensSermonIdPulpitoRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -81,9 +96,11 @@ export interface FileRoutesByTo {
   '/ajustes': typeof AuthenticatedAjustesRoute
   '/biblia': typeof AuthenticatedBibliaRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
   '/tocando': typeof AuthenticatedTocandoRoute
   '/': typeof AuthenticatedIndexRoute
   '/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
+  '/mensagens/$sermonId/pulpito': typeof AuthenticatedMensagensSermonIdPulpitoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,9 +110,11 @@ export interface FileRoutesById {
   '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
   '/_authenticated/biblia': typeof AuthenticatedBibliaRoute
   '/_authenticated/biblioteca': typeof AuthenticatedBibliotecaRoute
+  '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
   '/_authenticated/tocando': typeof AuthenticatedTocandoRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/reuniao/$meetingId': typeof AuthenticatedReuniaoMeetingIdRoute
+  '/_authenticated/mensagens_/$sermonId/pulpito': typeof AuthenticatedMensagensSermonIdPulpitoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,8 +125,10 @@ export interface FileRouteTypes {
     | '/ajustes'
     | '/biblia'
     | '/biblioteca'
+    | '/mensagens'
     | '/tocando'
     | '/reuniao/$meetingId'
+    | '/mensagens/$sermonId/pulpito'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -115,9 +136,11 @@ export interface FileRouteTypes {
     | '/ajustes'
     | '/biblia'
     | '/biblioteca'
+    | '/mensagens'
     | '/tocando'
     | '/'
     | '/reuniao/$meetingId'
+    | '/mensagens/$sermonId/pulpito'
   id:
     | '__root__'
     | '/_authenticated'
@@ -126,9 +149,11 @@ export interface FileRouteTypes {
     | '/_authenticated/ajustes'
     | '/_authenticated/biblia'
     | '/_authenticated/biblioteca'
+    | '/_authenticated/mensagens'
     | '/_authenticated/tocando'
     | '/_authenticated/'
     | '/_authenticated/reuniao/$meetingId'
+    | '/_authenticated/mensagens_/$sermonId/pulpito'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -188,6 +213,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBibliotecaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mensagens': {
+      id: '/_authenticated/mensagens'
+      path: '/mensagens'
+      fullPath: '/mensagens'
+      preLoaderRoute: typeof AuthenticatedMensagensRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tocando': {
       id: '/_authenticated/tocando'
       path: '/tocando'
@@ -202,6 +234,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReuniaoMeetingIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mensagens_/$sermonId/pulpito': {
+      id: '/_authenticated/mensagens_/$sermonId/pulpito'
+      path: '/mensagens/$sermonId/pulpito'
+      fullPath: '/mensagens/$sermonId/pulpito'
+      preLoaderRoute: typeof AuthenticatedMensagensSermonIdPulpitoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -209,18 +248,23 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
   AuthenticatedBibliaRoute: typeof AuthenticatedBibliaRoute
   AuthenticatedBibliotecaRoute: typeof AuthenticatedBibliotecaRoute
+  AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
   AuthenticatedTocandoRoute: typeof AuthenticatedTocandoRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedReuniaoMeetingIdRoute: typeof AuthenticatedReuniaoMeetingIdRoute
+  AuthenticatedMensagensSermonIdPulpitoRoute: typeof AuthenticatedMensagensSermonIdPulpitoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
   AuthenticatedBibliaRoute: AuthenticatedBibliaRoute,
   AuthenticatedBibliotecaRoute: AuthenticatedBibliotecaRoute,
+  AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
   AuthenticatedTocandoRoute: AuthenticatedTocandoRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedReuniaoMeetingIdRoute: AuthenticatedReuniaoMeetingIdRoute,
+  AuthenticatedMensagensSermonIdPulpitoRoute:
+    AuthenticatedMensagensSermonIdPulpitoRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

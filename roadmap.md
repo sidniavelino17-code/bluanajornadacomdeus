@@ -1,6 +1,7 @@
 # Roadmap — Bluana
-- [x] Apply natural text wrapping across mobile screens and dialogs.
-- [x] Check real library data and long-title fixtures at 320px and 390px; check desktop, filters, Bible tabs/day picker, meeting tabs, history, song forms/picker, confirmation, mini-player and login.
-- [x] Pass 30 existing tests and build checks.
+- [x] Create private cloud storage for independent messages and sermon drafts.
+- [ ] Build the searchable Messages notebook with create, edit, delete and backup/restore.
+- [ ] Build Modo Púlpito with adjustable text, clock, timer, wake lock and explicit prayer-background selection.
+- [ ] Cover the new rules with tests and verify the real flows on mobile and desktop browsers.
 
-No physical phone checked. Browser fixtures did not change account records.
+No physical phone checked. Browser fixtures must not leave test records in the user's account.

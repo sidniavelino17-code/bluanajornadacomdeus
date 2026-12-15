@@ -68,7 +68,8 @@ function SettingsPage() {
       <section className={card} aria-label="Backup">
         <h2 className="text-lg font-semibold">Backup e restauração</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias, roteiros e progresso bíblico. Guarde-o em um lugar seguro.
+          O backup é um arquivo único com todas as músicas, fundos, refrões, letras, categorias,
+          roteiros, mensagens, esboços e progresso bíblico. Guarde-o em um lugar seguro.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button className="min-h-11" onClick={() => void backup()} disabled={status !== null}>
@@ -78,12 +79,19 @@ function SettingsPage() {
             <Button
               variant="secondary"
               className="min-h-11"
-              onClick={() => downloadBlob(ready, `bluana-backup-${new Date().toISOString().slice(0, 10)}.zip`)}
+              onClick={() =>
+                downloadBlob(ready, `bluana-backup-${new Date().toISOString().slice(0, 10)}.zip`)
+              }
             >
               <Download /> Baixar arquivo
             </Button>
           )}
-          <Button variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()} disabled={status !== null}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            onClick={() => fileRef.current?.click()}
+            disabled={status !== null}
+          >
             <Upload /> Restaurar backup
           </Button>
           <input
@@ -99,15 +107,23 @@ function SettingsPage() {
             }}
           />
         </div>
-        {status && <p className="mt-3 text-sm text-muted-foreground" role="status">{status}</p>}
+        {status && (
+          <p className="mt-3 text-sm text-muted-foreground" role="status">
+            {status}
+          </p>
+        )}
       </section>
 
       <section className={card} aria-label="Instalar">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Smartphone className="size-5 shrink-0" aria-hidden="true" /> Instalar no celular ou computador
+          <Smartphone className="size-5 shrink-0" aria-hidden="true" /> Instalar no celular ou
+          computador
         </h2>
         <ul className="mt-2 grid gap-1.5 text-sm text-muted-foreground">
-          <li>iPhone e iPad: no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</li>
+          <li>
+            iPhone e iPad: no Safari, toque em Compartilhar e depois em "Adicionar à Tela de
+            Início".
+          </li>
           <li>Android: no Chrome, abra o menu e toque em "Instalar aplicativo".</li>
           <li>Computador: no Chrome ou Edge, clique no ícone de instalar na barra de endereço.</li>
         </ul>
@@ -115,7 +131,9 @@ function SettingsPage() {
 
       <section className={card} aria-label="Conta">
         <h2 className="text-lg font-semibold">Conta</h2>
-        <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">{userEmail}</p>
+        <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">
+          {userEmail}
+        </p>
         <Button variant="outline" className="mt-4 min-h-11" onClick={() => void signOut()}>
           <LogOut /> Sair
         </Button>
@@ -125,7 +143,7 @@ function SettingsPage() {
         open={pending !== null}
         onOpenChange={(open) => !open && setPending(null)}
         title="Restaurar este backup?"
-        description="As músicas voltam para a biblioteca e a organização das reuniões é substituída. Capítulos lidos são acrescentados sem apagar os atuais; a data de início volta à do backup. Backups antigos não alteram o progresso bíblico."
+        description="As músicas voltam para a biblioteca e a organização das reuniões é substituída. Capítulos lidos e mensagens são acrescentados sem apagar os atuais; a data de início volta à do backup. Backups antigos não alteram o progresso bíblico nem as mensagens."
         confirmLabel="Restaurar"
         onConfirm={() => {
           const file = pending;

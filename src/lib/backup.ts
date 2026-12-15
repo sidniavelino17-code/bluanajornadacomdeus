@@ -1,6 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
 
-import { BUCKET, currentUserId, loadBibleProgress, restoreBibleProgress, type SetlistItem, type SlotItem, type Song } from "./library";
+import {
+  BUCKET,
+  currentUserId,
+  loadAllSermons,
+  loadBibleProgress,
+  restoreBibleProgress,
+  restoreSermons,
+  type Sermon,
+  type SetlistItem,
+  type SlotItem,
+  type Song,
+} from "./library";
+import { parseSermons } from "./sermons";
 
 interface BackupData {
   app: "bluana";
@@ -11,6 +23,7 @@ interface BackupData {
   slotItems: SlotItem[];
   setlistItems: SetlistItem[];
   bibleProgress?: import("./bible").BibleProgress;
+  sermons?: Sermon[];
 }
 
 type Progress = (message: string) => void;
@@ -24,11 +37,12 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
   const JSZip = await loadZip();
   const zip = new JSZip();
 
-  const [songs, slots, setlist, bibleProgress] = await Promise.all([
+  const [songs, slots, setlist, bibleProgress, sermons] = await Promise.all([
     supabase.from("songs").select("*"),
     supabase.from("slot_items").select("*"),
     supabase.from("setlist_items").select("*"),
     loadBibleProgress(),
+    loadAllSermons(),
   ]);
   if (songs.error || slots.error || setlist.error) {
     throw new Error("Não foi possível ler a biblioteca.");
@@ -43,10 +57,13 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
     slotItems: slots.data,
     setlistItems: setlist.data,
     bibleProgress,
+    sermons,
   };
   zip.file("dados.json", JSON.stringify(data, null, 2));
 
-  const paths = data.songs.flatMap((s) => [s.audio_path, s.backing_path, s.chorus_path]).filter((p): p is string => !!p);
+  const paths = data.songs
+    .flatMap((s) => [s.audio_path, s.backing_path, s.chorus_path])
+    .filter((p): p is string => !!p);
   let done = 0;
   for (const path of paths) {
     onProgress(`Copiando arquivos de áudio (${done + 1} de ${paths.length})…`);
@@ -73,7 +90,10 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
 
   // Validate Bible data before restoring any files or rows. Old backups omit this field.
   const { parseBibleProgress } = await import("./bible");
-  const bibleProgress = data.bibleProgress === undefined ? undefined : parseBibleProgress(data.bibleProgress);
+  const bibleProgress =
+    data.bibleProgress === undefined ? undefined : parseBibleProgress(data.bibleProgress);
+  // Old backups have no messages; newer ones are validated before any row or file changes.
+  const sermons = data.sermons === undefined ? undefined : parseSermons(data.sermons);
 
   const sameAccount = data.userId === uid;
   const idMap = new Map<string, string>();
@@ -142,6 +162,10 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   if (bibleProgress) {
     onProgress("Restaurando o progresso bíblico…");
     await restoreBibleProgress(bibleProgress);
+  }
+  if (sermons) {
+    onProgress("Restaurando mensagens e esboços…");
+    await restoreSermons(sermons, sameAccount);
   }
   return data.songs.length;
 }
