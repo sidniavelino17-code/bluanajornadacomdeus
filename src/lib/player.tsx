@@ -12,7 +12,8 @@ import {
 import { toast } from "sonner";
 
 import { preparedAudio, clearPreparedAudio } from "./offline";
-import { FADE_MS, PRAYER_FADE_MS, fadeLevel } from "./fade";
+import { FADE_MS, PRAYER_FADE_MS, SWITCH_FADE_MS, STOP_FADE_MS, fadeLevel } from "./fade";
+import { isPrayerSong } from './prayer-backgrounds';
 import { audioPath, getSignedUrl, logPlay, type Song, type Variant } from "./library";
 import { chorusEndAction, variantPosition, type ChorusEndMode } from "./chorus";
 import { nextIndex, prevIndex, type RepeatMode } from "./queue";
@@ -49,6 +50,7 @@ interface PlayerValue extends State {
   closeMiniPlayer: () => void;
   /** Lowers the volume to zero over 5 seconds, then pauses. */
   fadeOutForPrayer: () => void;
+  stopWithFade: () => void;
   /** Stops a fade in progress and brings the volume back. */
   cancelFade: () => void;
   next: () => void;
@@ -194,7 +196,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const load = useCallback(
-    async (song: Song, variant: Variant, position: number, autoplay: boolean, fadeIn = false) => {
+    async (song: Song, variant: Variant, position: number, autoplay: boolean, fadeIn = false, readyUrl?: string, fadeMs = FADE_MS) => {
       const audio = audioRef.current;
       if (!audio) return;
       fadeRef.current++;
@@ -208,7 +210,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       update({ loading: true });
       try {
-        const url = preparedAudio(path) ?? (await getSignedUrl(path));
+        const url = readyUrl ?? preparedAudio(path) ?? (await getSignedUrl(path));
         if (token !== tokenRef.current) return;
         audio.src = url;
         setProgress({ currentTime: position, duration: 0 });
@@ -229,7 +231,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
         if (autoplay) await audio.play();
         if (fadeIn && autoplay && token === tokenRef.current) {
-          void ramp(0, stateRef.current.volume, FADE_MS);
+          void ramp(0, stateRef.current.volume, fadeMs);
         }
       } catch (error) {
         if (token !== tokenRef.current) return;
@@ -243,7 +245,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const start = useCallback(
-    (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant) => {
+    (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant, readyUrl?: string, fadeIn = false) => {
       const song = queue[index];
       if (!song) return;
       // Voice remains the default; an explicit operator action may request an available backing track.
@@ -260,8 +262,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       beforeChorusRef.current = 0;
       update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false });
       setProgress({ currentTime: 0, duration: 0 });
-      void load(song, variant, 0, true);
-      void logPlay(song, meetingId, variant)
+      void load(song, variant, 0, true, fadeIn, readyUrl, SWITCH_FADE_MS);
+      if (!isPrayerSong(song)) void logPlay(song, meetingId, variant)
         .then(() => queryClient.invalidateQueries({ queryKey: ["play_history"] }))
         .catch(() => {
           /* Playback stays available when history cannot reach Cloud. */
@@ -272,10 +274,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const playQueue = useCallback(
     (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
+      const song = songs[startIndex];
+      if (!song) return;
       unlock();
-      start(songs, startIndex, meetingId, preferredVariant);
+      const audio = audioRef.current;
+      const wasPlaying = !!audio && isReal(audio) && !audio.paused;
+      if (!wasPlaying) { start(songs, startIndex, meetingId, preferredVariant, undefined, true); return; }
+      const variant = preferredVariant && audioPath(song, preferredVariant) ? preferredVariant
+        : song.audio_path ? 'voz' : song.backing_path ? 'fundo' : 'refrao';
+      const path = audioPath(song, variant);
+      if (!path) { toast.error('Este áudio ainda não foi enviado.'); return; }
+      const switchId = ++switchRef.current;
+      tokenRef.current++;
+      fadeRef.current++;
+      switchingRef.current = true;
+      update({ loading: true, fading: false });
+      void (async () => {
+        try {
+          // Resolve first: a connection error must not stop the sound already on air.
+          const url = preparedAudio(path) ?? await getSignedUrl(path);
+          if (switchId !== switchRef.current) return;
+          if (audio && !audio.paused && !(await ramp(audio.volume, 0, SWITCH_FADE_MS))) return;
+          if (switchId !== switchRef.current) return;
+          start(songs, startIndex, meetingId, variant, url, true);
+        } catch {
+          if (switchId === switchRef.current) toast.error('Não foi possível carregar o próximo áudio. O som atual foi mantido.');
+        } finally {
+          if (switchId === switchRef.current) {
+            switchingRef.current = false;
+            update({ loading: false });
+          }
+        }
+      })();
     },
-    [start, unlock],
+    [start, unlock, ramp, update],
   );
 
   const jumpTo = useCallback(
@@ -398,6 +430,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => void fadeOutAndPause(PRAYER_FADE_MS),
     [fadeOutAndPause],
   );
+
+  const stopWithFade = useCallback(() => {
+    switchRef.current++;
+    tokenRef.current++;
+    switchingRef.current = false;
+    update({ loading: false });
+    void fadeOutAndPause(STOP_FADE_MS);
+  }, [fadeOutAndPause, update]);
 
   const setVariant = useCallback(
     (variant: Variant) => {
@@ -544,6 +584,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       pause,
       closeMiniPlayer,
       fadeOutForPrayer,
+      stopWithFade,
       cancelFade,
       next,
       prev,
@@ -566,6 +607,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       pause,
       closeMiniPlayer,
       fadeOutForPrayer,
+      stopWithFade,
       cancelFade,
       next,
       prev,

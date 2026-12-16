@@ -122,6 +122,31 @@ export type Database = {
           },
         ]
       }
+      prayer_backgrounds: {
+        Row: {
+          audio_path: string
+          filename: string
+          kind: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path: string
+          filename: string
+          kind: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          audio_path?: string
+          filename?: string
+          kind?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sermons: {
         Row: {
           content: string

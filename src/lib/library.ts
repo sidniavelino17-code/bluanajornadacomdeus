@@ -3,6 +3,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { cleanSermonDraft, type Sermon, type SermonDraft } from "./sermons";
+import { parsePrayerBackgrounds, type PrayerBackground, type PrayerKind } from './prayer-backgrounds';
 
 export type { Sermon } from "./sermons";
 
@@ -38,6 +39,7 @@ export const MAX_AUDIO_MB = 500;
 
 export const keys = {
   songs: ["songs"] as const,
+  prayerBackgrounds: ['prayer_backgrounds'] as const,
   slots: (meetingId: string) => ["slot_items", meetingId] as const,
   setlist: (meetingId: string) => ["setlist_items", meetingId] as const,
   history: (meetingId: string) => ["play_history", meetingId] as const,
@@ -152,6 +154,52 @@ async function removeFiles(paths: (string | null)[]): Promise<void> {
   if (list.length === 0) return;
   for (const p of list) urlCache.delete(p);
   await supabase.storage.from(BUCKET).remove(list);
+}
+
+/* ---------- independent quick prayer backgrounds ---------- */
+export async function loadPrayerBackgrounds(): Promise<PrayerBackground[]> {
+  const { data, error } = await supabase.from('prayer_backgrounds').select('*').order('kind');
+  fail(error);
+  return parsePrayerBackgrounds(data ?? []);
+}
+export const prayerBackgroundsQuery = queryOptions({
+  queryKey: keys.prayerBackgrounds,
+  queryFn: loadPrayerBackgrounds,
+});
+
+export async function savePrayerBackground(kind: PrayerKind, file: File): Promise<void> {
+  if (!file.type.startsWith('audio/') && !/\.(mp3|wav|m4a|aac|ogg|flac|webm)$/i.test(file.name)) {
+    throw new Error('Escolha um arquivo de áudio.');
+  }
+  const uid = await currentUserId();
+  const { data: old, error: readError } = await supabase.from('prayer_backgrounds')
+    .select('audio_path').eq('kind', kind).maybeSingle();
+  fail(readError);
+  const path = await uploadAudio(file);
+  const { error } = await supabase.from('prayer_backgrounds').upsert({
+    user_id: uid, kind, audio_path: path, filename: file.name, updated_at: new Date().toISOString(),
+  });
+  if (error) { await removeFiles([path]); fail(error); }
+  if (old?.audio_path) await removeFiles([old.audio_path]);
+}
+
+export async function deletePrayerBackground(background: PrayerBackground): Promise<void> {
+  const { error } = await supabase.from('prayer_backgrounds').delete().eq('kind', background.kind);
+  fail(error);
+  await removeFiles([background.audio_path]);
+}
+
+export async function restorePrayerBackgrounds(backgrounds: PrayerBackground[]): Promise<void> {
+  const uid = await currentUserId();
+  for (const background of backgrounds) {
+    // Never erase a more recent account-only choice during restoration.
+    const { data: existing, error } = await supabase.from('prayer_backgrounds')
+      .select('kind').eq('kind', background.kind).maybeSingle();
+    fail(error);
+    if (existing) continue;
+    const saved = await supabase.from('prayer_backgrounds').insert({ ...background, user_id: uid });
+    fail(saved.error);
+  }
 }
 
 /* ---------- songs ---------- */
