@@ -29,7 +29,7 @@ export async function downloadAudio(song: Song, variant: Variant): Promise<void>
   const { downloadBlob } = await import("./backup");
   const ext = path.split(".").pop() ?? "mp3";
   const label = variant === "refrao" ? "refrão" : variant === "fundo" ? "fundo" : "música";
-  downloadBlob(data, `${song.title.replace(/[\\/:*?\"<>|]/g, "-")} - ${label}.${ext}`);
+  downloadBlob(data, `${song.title.replace(/[\\/:*?"<>|]/g, "-")} - ${label}.${ext}`);
 }
 
 export const BUCKET = "audio";
@@ -504,15 +504,13 @@ export async function saveRecording(meetingId: string, blob: Blob, seconds: numb
   const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
   const file = new File([blob], `reuniao.${ext}`, { type: blob.type });
   const path = await uploadAudio(file);
-  const { error } = await supabase
-    .from("meeting_recordings")
-    .insert({
-      user_id: uid,
-      meeting_id: meetingId,
-      title: `Reunião ${new Date().toLocaleString("pt-BR")}`,
-      audio_path: path,
-      duration_seconds: Math.max(0, Math.round(seconds)),
-    });
+  const { error } = await supabase.from("meeting_recordings").insert({
+    user_id: uid,
+    meeting_id: meetingId,
+    title: `Reunião ${new Date().toLocaleString("pt-BR")}`,
+    audio_path: path,
+    duration_seconds: Math.max(0, Math.round(seconds)),
+  });
   if (error) {
     await removeFiles([path]);
     fail(error);

@@ -73,6 +73,7 @@ function PulpitPage() {
   }, [timerRunning]);
 
   const requestWakeLock = useCallback(async () => {
+    if (wakeLockRef.current) return;
     if (!("wakeLock" in navigator)) {
       setWakeSupported(false);
       return;
@@ -86,6 +87,7 @@ function PulpitPage() {
       wakeLockRef.current = sentinel;
       setWakeActive(true);
       sentinel.addEventListener("release", () => {
+        if (wakeLockRef.current === sentinel) wakeLockRef.current = null;
         if (mountedRef.current) setWakeActive(false);
       });
     } catch {
