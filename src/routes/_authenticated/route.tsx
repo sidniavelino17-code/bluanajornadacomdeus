@@ -64,7 +64,7 @@ function AppLayout() {
             </div>
           </header>
 
-          <main className={pulpit ? "min-h-dvh" : "mx-auto min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-36 pt-5 md:px-6 md:pb-28 md:pt-8"}>
+          <main className={pulpit ? "min-h-dvh" : "mx-auto min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-60 pt-5 md:px-6 md:pt-8 lg:pb-44"}>
             <Outlet />
           </main>
 
