@@ -9,7 +9,6 @@ import { Logo } from "@/components/brand";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { pageHead } from "@/lib/head";
 import { songsQuery } from "@/lib/library";
-import { MEETINGS, songsForMeeting } from "@/lib/meetings";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -31,7 +30,6 @@ const shortcuts = [
 function Home() {
   const { data: songs } = useSuspenseQuery(songsQuery);
   const totalMeetingSongs = songs.length;
-  const firstMeeting = MEETINGS[0];
 
   return (
     <div className="mx-auto max-w-6xl space-y-7">
@@ -116,7 +114,6 @@ function Home() {
           <div className="min-w-0">
             <h2 className="font-bold">Prepare sua próxima reunião</h2>
             <p className="mt-1 text-sm text-muted-foreground">Consulte a programação, confira as músicas e organize cada momento com antecedência.</p>
-            {firstMeeting && <p className="mt-2 text-xs text-muted-foreground">Comece por {firstMeeting.name}.</p>}
           </div>
         </div>
         <Link to="/agenda" className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:mt-0">
