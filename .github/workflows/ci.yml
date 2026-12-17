@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feat/jornada-com-deus-evolucao
+      - fix/diario-rotas
 
 permissions:
   contents: read
@@ -37,3 +38,7 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Verify generated Diário route
+        run: |
+          grep -q "AuthenticatedDiarioRouteImport" src/routeTree.gen.ts
+          grep -q "'/_authenticated/diario'" src/routeTree.gen.ts

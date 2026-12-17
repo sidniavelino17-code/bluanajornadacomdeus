@@ -577,16 +577,22 @@ export async function downloadRecording(recording: MeetingRecording): Promise<vo
 }
 
 
-/* ---------- private spiritual journal ---------- */
+/* ---------- private spiritual journal (same Lovable database) ---------- */
+
 export type SpiritualJournalEntry = Tables["spiritual_journal_entries"]["Row"];
-export type SpiritualJournalInput = Pick<SpiritualJournalEntry, "title" | "scripture" | "learning" | "reflection">;
+export type SpiritualJournalInput = Pick<
+  SpiritualJournalEntry,
+  "title" | "scripture" | "learning" | "reflection"
+>;
 
 export const spiritualJournalQuery = queryOptions({
   queryKey: keys.spiritualJournal,
   queryFn: async (): Promise<SpiritualJournalEntry[]> => {
+    const userId = await currentUserId();
     const { data, error } = await supabase
       .from("spiritual_journal_entries")
       .select("*")
+      .eq("user_id", userId)
       .order("created_at", { ascending: false });
     fail(error);
     return data ?? [];
@@ -599,24 +605,38 @@ export async function saveSpiritualJournalEntry(
 ): Promise<void> {
   const title = input.title.trim();
   if (!title) throw new Error("Dê um título ao seu registro.");
-  const row = {
+  const userId = await currentUserId();
+  const entry = {
     title,
     scripture: input.scripture.trim(),
     learning: input.learning.trim(),
     reflection: input.reflection.trim(),
     updated_at: new Date().toISOString(),
   };
-  const query = existingId
-    ? supabase.from("spiritual_journal_entries").update(row).eq("id", existingId)
-    : supabase.from("spiritual_journal_entries").insert({
-        ...row,
-        user_id: await currentUserId(),
-      });
-  const { error } = await query;
+  if (existingId) {
+    const { data, error } = await supabase
+      .from("spiritual_journal_entries")
+      .update(entry)
+      .eq("id", existingId)
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
+    fail(error);
+    if (!data) throw new Error("Registro não encontrado ou sem permissão para editá-lo.");
+    return;
+  }
+  const { error } = await supabase
+    .from("spiritual_journal_entries")
+    .insert({ ...entry, user_id: userId });
   fail(error);
 }
 
 export async function deleteSpiritualJournalEntry(id: string): Promise<void> {
-  const { error } = await supabase.from("spiritual_journal_entries").delete().eq("id", id);
+  const userId = await currentUserId();
+  const { error } = await supabase
+    .from("spiritual_journal_entries")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
   fail(error);
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { BookHeart, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -26,9 +26,31 @@ export const Route = createFileRoute("/_authenticated/diario")({
   loader: ({ context }) => context.queryClient.ensureQueryData(spiritualJournalQuery),
   head: () => pageHead("Diário Espiritual", "Um espaço pessoal para registrar aprendizados e reflexões da leitura bíblica."),
   component: SpiritualJournalPage,
-  errorComponent: RouteError,
+  errorComponent: SpiritualJournalRouteError,
   notFoundComponent: RouteNotFound,
 });
+
+function SpiritualJournalRouteError({ error, reset }: ErrorComponentProps) {
+  const message = error instanceof Error ? error.message : String(error);
+  const journalTableMissing =
+    /spiritual_journal_entries|42P01|PGRST205|schema cache|does not exist/i.test(message);
+
+  if (!journalTableMissing) return <RouteError error={error} reset={reset} />;
+
+  return (
+    <div className="mx-auto max-w-lg py-16 text-center">
+      <BookHeart className="mx-auto size-9 text-muted-foreground" />
+      <h1 className="mt-4 text-xl font-semibold">Diário ainda não disponível</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        Esta área ainda aguarda a configuração da tabela e das regras de acesso no banco de dados.
+        Por enquanto, os registros não podem ser carregados nem salvos. Nenhum dado foi salvo.
+      </p>
+      <Button asChild className="mt-6">
+        <Link to="/">Voltar às reuniões</Link>
+      </Button>
+    </div>
+  );
+}
 
 const emptyDraft: SpiritualJournalInput = { title: "", scripture: "", learning: "", reflection: "" };
 
