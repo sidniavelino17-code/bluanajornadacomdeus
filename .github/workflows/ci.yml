@@ -32,6 +32,8 @@ jobs:
           src/routes/__root.tsx
           src/routes/_authenticated/diario.tsx
           src/routes/_authenticated/route.tsx
+          src/routes/_authenticated/index.tsx
+          src/routes/_authenticated/agenda.tsx
           --rule 'prettier/prettier: off'
       - name: Tests
         run: npm test
