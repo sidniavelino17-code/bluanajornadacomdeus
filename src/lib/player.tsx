@@ -444,7 +444,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const audio = audioRef.current;
       const s = stateRef.current;
       const song = s.queue[s.index];
-      if (!audio || !song || variant === s.variant) return;
+      if (!audio || !song || variant === s.variant || s.loading || switchingRef.current) return;
       const path = audioPath(song, variant);
       if (!path) {
         toast.error(
@@ -458,31 +458,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       const wasPlaying = isReal(audio) && !audio.paused;
       const previous = s.variant;
-      if (variant === "refrao") beforeChorusRef.current = isReal(audio) ? audio.currentTime : 0;
+      const originalPosition = isReal(audio) ? audio.currentTime : 0;
       const switchId = ++switchRef.current;
       tokenRef.current++;
       switchingRef.current = true;
-      update({ variant, fading: false });
+      update({ loading: true, fading: false });
+
       void (async () => {
-        // Fade the current version out before the other one comes in, instead of a dry cut.
-        if (wasPlaying && !(await ramp(audio.volume, 0, FADE_MS))) {
-          const now = stateRef.current;
-          if (switchId === switchRef.current) {
-            switchingRef.current = false;
-            if (now.queue[now.index]?.id === song.id && now.variant === variant)
-              update({ variant: previous });
-          }
-          return;
-        }
-        if (switchId !== switchRef.current) return;
-        const position = variantPosition(
-          previous,
-          variant,
-          isReal(audio) ? audio.currentTime : 0,
-          beforeChorusRef.current,
-        );
         try {
-          await load(song, variant, position, wasPlaying, true);
+          // Resolve the next file before fading the current audio, so network errors
+          // never interrupt the version that is already playing.
+          const readyUrl = preparedAudio(path) ?? await getSignedUrl(path);
+          if (switchId !== switchRef.current) return;
+
+          if (wasPlaying && !(await ramp(audio.volume, 0, FADE_MS))) {
+            if (switchId === switchRef.current) update({ loading: false });
+            return;
+          }
+          if (switchId !== switchRef.current) return;
+
+          if (variant === "refrao") beforeChorusRef.current = originalPosition;
+          const position = variantPosition(
+            previous,
+            variant,
+            originalPosition,
+            beforeChorusRef.current,
+          );
+          update({ variant, loading: false });
+          await load(song, variant, position, wasPlaying, true, readyUrl);
+        } catch {
+          if (switchId === switchRef.current) {
+            toast.error("Não foi possível carregar esta versão. A música atual foi mantida.");
+            update({ loading: false });
+            if (wasPlaying && !audio.paused) audio.volume = stateRef.current.volume;
+          }
         } finally {
           if (switchId === switchRef.current) switchingRef.current = false;
         }
