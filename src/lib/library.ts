@@ -577,60 +577,66 @@ export async function downloadRecording(recording: MeetingRecording): Promise<vo
 }
 
 
-/* ---------- private spiritual journal (separate Bluana database) ---------- */
-import { createClient } from "@supabase/supabase-js";
+/* ---------- private spiritual journal (same Lovable database) ---------- */
 
-const BLUANA_URL = "https://zwlrbeqkvedgpcuidlxx.supabase.co";
-const BLUANA_PUBLISHABLE_KEY = "sb_publishable_u_1NT_ANlX2q6FTYnROgSA__h_PsP0F";
-const bluana = createClient(BLUANA_URL, BLUANA_PUBLISHABLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-});
-
-export interface SpiritualJournalEntry {
-  id: string;
-  user_id: string;
-  title: string;
-  scripture: string;
-  learning: string;
-  reflection: string;
-  created_at: string;
-  updated_at: string;
-}
-export type SpiritualJournalInput = Pick<SpiritualJournalEntry, "title" | "scripture" | "learning" | "reflection">;
-
-async function invokeSpiritualJournal<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError || !sessionData.session?.access_token) {
-    throw new Error("Sua sessão expirou. Entre novamente para acessar o Diário.");
-  }
-  const { data, error } = await bluana.functions.invoke("spiritual-journal", {
-    body: { action, ...payload },
-    headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
-  });
-  if (error) throw new Error(error.message || "Não foi possível acessar o Diário.");
-  if (data?.error) throw new Error(String(data.error));
-  return data as T;
-}
+export type SpiritualJournalEntry = Tables["spiritual_journal_entries"]["Row"];
+export type SpiritualJournalInput = Pick<
+  SpiritualJournalEntry,
+  "title" | "scripture" | "learning" | "reflection"
+>;
 
 export const spiritualJournalQuery = queryOptions({
   queryKey: keys.spiritualJournal,
-  queryFn: () => invokeSpiritualJournal<SpiritualJournalEntry[]>("list"),
+  queryFn: async (): Promise<SpiritualJournalEntry[]> => {
+    const userId = await currentUserId();
+    const { data, error } = await supabase
+      .from("spiritual_journal_entries")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    fail(error);
+    return data ?? [];
+  },
 });
 
-export async function saveSpiritualJournalEntry(input: SpiritualJournalInput, existingId?: string): Promise<void> {
+export async function saveSpiritualJournalEntry(
+  input: SpiritualJournalInput,
+  existingId?: string,
+): Promise<void> {
   const title = input.title.trim();
   if (!title) throw new Error("Dê um título ao seu registro.");
-  await invokeSpiritualJournal<SpiritualJournalEntry>(existingId ? "update" : "create", {
-    id: existingId,
-    entry: {
-      title,
-      scripture: input.scripture.trim(),
-      learning: input.learning.trim(),
-      reflection: input.reflection.trim(),
-    },
-  });
+  const userId = await currentUserId();
+  const entry = {
+    title,
+    scripture: input.scripture.trim(),
+    learning: input.learning.trim(),
+    reflection: input.reflection.trim(),
+    updated_at: new Date().toISOString(),
+  };
+  if (existingId) {
+    const { data, error } = await supabase
+      .from("spiritual_journal_entries")
+      .update(entry)
+      .eq("id", existingId)
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
+    fail(error);
+    if (!data) throw new Error("Registro não encontrado ou sem permissão para editá-lo.");
+    return;
+  }
+  const { error } = await supabase
+    .from("spiritual_journal_entries")
+    .insert({ ...entry, user_id: userId });
+  fail(error);
 }
 
 export async function deleteSpiritualJournalEntry(id: string): Promise<void> {
-  await invokeSpiritualJournal<{ success: boolean }>("delete", { id });
+  const userId = await currentUserId();
+  const { error } = await supabase
+    .from("spiritual_journal_entries")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+  fail(error);
 }
