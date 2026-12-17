@@ -102,6 +102,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/ajustes': typeof AuthenticatedAjustesRoute
   '/biblia': typeof AuthenticatedBibliaRoute
+  '/diario': typeof AuthenticatedDiarioRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/tocando': typeof AuthenticatedTocandoRoute
@@ -144,6 +145,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/ajustes'
     | '/biblia'
+    | '/diario'
     | '/biblioteca'
     | '/mensagens'
     | '/tocando'
