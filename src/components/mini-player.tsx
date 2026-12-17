@@ -24,7 +24,7 @@ export function MiniPlayer() {
     <div
       role="region"
       aria-label="Player"
-      className="fixed inset-x-0 bottom-16 max-h-40 overflow-y-auto z-40 border-t border-border bg-card/95 backdrop-blur-lg lg:bottom-0"
+      className="fixed inset-x-0 bottom-[4.5rem] max-h-40 overflow-y-auto z-40 border-t border-border bg-card/95 backdrop-blur-lg lg:bottom-0"
     >
       <MiniProgress />
       <div className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
