@@ -37,3 +37,5 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Verify generated Diário route
+        run: grep -q "AuthenticatedDiarioRouteImport" src/routeTree.gen.ts
