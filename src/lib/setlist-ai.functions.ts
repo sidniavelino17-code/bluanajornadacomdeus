@@ -14,11 +14,11 @@ interface Result {
 
 const MAX_SONGS = 150;
 
-/** Suggests a running order for one meeting from the theme of the day, using only that meeting's songs. */
+/** Suggests a running order for one meeting from its theme and purpose, using only that meeting's songs. */
 export const suggestSetlist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ meetingId: z.string().min(1).max(60), theme: z.string().trim().min(2).max(THEME_MAX) }).parse(d),
+    z.object({ meetingId: z.string().min(1).max(60), theme: z.string().trim().min(2).max(THEME_MAX), purpose: z.string().trim().max(240).default("") }).parse(d),
   )
   .handler(async ({ data, context }): Promise<Result> => {
     const meeting = getMeeting(data.meetingId);
@@ -60,7 +60,8 @@ export const suggestSetlist = createServerFn({ method: "POST" })
         instructions:
           "Você ajuda a equipe de música de uma igreja a montar o roteiro musical de uma reunião. " +
           "Escolha músicas SOMENTE da lista numerada recebida, pelo número. Nunca invente músicas. " +
-          "Distribua as escolhas pelos momentos da reunião, na ordem dada, combinando letra e clima com o tema do dia. " +
+          "Distribua as escolhas pelos momentos da reunião, na ordem dada, combinando letra e clima com o tema e o objetivo informados. " +
+          "Considere o sentido bíblico do tema ou versículo sem inventar citações, e explique a conexão com a mensagem de forma simples. " +
           "Use de uma a três músicas por momento quando houver opções adequadas; deixe um momento vazio se nada servir. " +
           "Não repita músicas. Em 'reason', explique em uma frase curta, em português do Brasil, por que a música combina.",
         input: [
@@ -68,7 +69,8 @@ export const suggestSetlist = createServerFn({ method: "POST" })
             role: "user",
             content:
               `Reunião: ${meeting.name} (${meeting.day}).\n` +
-              `Tema ou versículo do dia: ${data.theme}\n\n` +
+              `Tema ou versículo do dia: ${data.theme}\n` +
+              `Objetivo ou mensagem principal: ${data.purpose || "Não informado"}\n\n` +
               `Momentos (use o id em category_id):\n${categories.map((c) => `- ${c.id}: ${c.label}`).join("\n")}\n\n` +
               `Músicas disponíveis nesta reunião:\n${catalog}`,
           },

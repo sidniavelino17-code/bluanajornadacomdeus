@@ -45,6 +45,7 @@ export const keys = {
   history: (meetingId: string) => ["play_history", meetingId] as const,
   sermons: ["sermons"] as const,
   sermon: (id: string) => ["sermon", id] as const,
+  spiritualJournal: ["spiritual_journal"] as const,
 };
 
 function fail(error: { message: string } | null): void {
@@ -573,4 +574,49 @@ export async function downloadRecording(recording: MeetingRecording): Promise<vo
     data,
     `${recording.title.replace(/[\\/:*?"<>|]/g, "-")}.${recording.audio_path.split(".").pop() ?? "webm"}`,
   );
+}
+
+
+/* ---------- private spiritual journal ---------- */
+export type SpiritualJournalEntry = Tables["spiritual_journal_entries"]["Row"];
+export type SpiritualJournalInput = Pick<SpiritualJournalEntry, "title" | "scripture" | "learning" | "reflection">;
+
+export const spiritualJournalQuery = queryOptions({
+  queryKey: keys.spiritualJournal,
+  queryFn: async (): Promise<SpiritualJournalEntry[]> => {
+    const { data, error } = await supabase
+      .from("spiritual_journal_entries")
+      .select("*")
+      .order("created_at", { ascending: false });
+    fail(error);
+    return data ?? [];
+  },
+});
+
+export async function saveSpiritualJournalEntry(
+  input: SpiritualJournalInput,
+  existingId?: string,
+): Promise<void> {
+  const title = input.title.trim();
+  if (!title) throw new Error("Dê um título ao seu registro.");
+  const row = {
+    title,
+    scripture: input.scripture.trim(),
+    learning: input.learning.trim(),
+    reflection: input.reflection.trim(),
+    updated_at: new Date().toISOString(),
+  };
+  const query = existingId
+    ? supabase.from("spiritual_journal_entries").update(row).eq("id", existingId)
+    : supabase.from("spiritual_journal_entries").insert({
+        ...row,
+        user_id: await currentUserId(),
+      });
+  const { error } = await query;
+  fail(error);
+}
+
+export async function deleteSpiritualJournalEntry(id: string): Promise<void> {
+  const { error } = await supabase.from("spiritual_journal_entries").delete().eq("id", id);
+  fail(error);
 }

@@ -32,11 +32,12 @@ interface Props {
 export function AiSetlistDialog({ open, onOpenChange, meeting, songs, hasSetlist, onApply }: Props) {
   const suggest = useServerFn(suggestSetlist);
   const [theme, setTheme] = useState("");
+  const [purpose, setPurpose] = useState("");
   const [result, setResult] = useState<Suggestion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: () => suggest({ data: { meetingId: meeting.id, theme: theme.trim() } }),
+    mutationFn: () => suggest({ data: { meetingId: meeting.id, theme: theme.trim(), purpose: purpose.trim() } }),
     onMutate: () => {
       setError(null);
       setResult(null);
@@ -69,7 +70,7 @@ export function AiSetlistDialog({ open, onOpenChange, meeting, songs, hasSetlist
             <Sparkles className="size-5 text-gold" aria-hidden="true" /> Montar com IA
           </DialogTitle>
           <DialogDescription>
-            Escreva o tema ou o versículo do dia. A IA sugere a sequência usando só as músicas de {meeting.name}.
+            Informe o tema e o objetivo da reunião. A IA organiza uma sequência usando somente as músicas cadastradas para {meeting.name}.
           </DialogDescription>
         </DialogHeader>
 
@@ -89,6 +90,17 @@ export function AiSetlistDialog({ open, onOpenChange, meeting, songs, hasSetlist
               rows={3}
               onChange={(e) => setTheme(e.target.value)}
               placeholder="Ex.: Cura e milagres — Isaías 53:5"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="ai-purpose">Objetivo ou mensagem principal (opcional)</Label>
+            <Textarea
+              id="ai-purpose"
+              value={purpose}
+              maxLength={240}
+              rows={2}
+              onChange={(e) => setPurpose(e.target.value)}
+              placeholder="Ex.: levar a equipe à reflexão, fortalecer a fé e preparar para a oração."
             />
           </div>
           <Button type="submit" className="min-h-11" disabled={theme.trim().length < 2 || mutation.isPending}>

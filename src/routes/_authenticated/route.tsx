@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Disc3, Library, NotebookPen, Settings } from "lucide-react";
+import { BookOpen, CalendarDays, Disc3, Library, NotebookPen, Settings, BookHeart } from "lucide-react";
 
 import { Logo } from "@/components/brand";
 import { MiniPlayer } from "@/components/mini-player";
@@ -23,6 +23,7 @@ const NAV = [
   { to: "/tocando", label: "Tocando", icon: Disc3, exact: false },
   { to: "/mensagens", label: "Palavra", icon: NotebookPen, exact: false },
   { to: "/biblia", label: "Bíblia", icon: BookOpen, exact: false },
+  { to: "/diario", label: "Diário", icon: BookHeart, exact: false },
   { to: "/ajustes", label: "Ajustes", icon: Settings, exact: false },
 ] as const;
 
@@ -75,7 +76,7 @@ function AppLayout() {
             className={
               pulpit
                 ? "hidden"
-                : "fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-6 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
+                : "fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-7 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
             }
           >
             {NAV.map((item) => (

@@ -147,6 +147,39 @@ export type Database = {
         }
         Relationships: []
       }
+      spiritual_journal_entries: {
+        Row: {
+          created_at: string
+          id: string
+          learning: string
+          reflection: string
+          scripture: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          learning?: string
+          reflection?: string
+          scripture?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          learning?: string
+          reflection?: string
+          scripture?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sermons: {
         Row: {
           content: string
