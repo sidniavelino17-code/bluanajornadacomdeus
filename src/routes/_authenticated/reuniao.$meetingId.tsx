@@ -97,8 +97,8 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
 
   return (
     <div>
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Reuniões
+      <Link to="/agenda" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> Agenda de reuniões
       </Link>
       <p className={cn("mt-4 text-xs font-bold uppercase tracking-widest", meeting.kind === "fju" ? "text-tone-violet" : "text-tone-blue")}>
         {meeting.day}

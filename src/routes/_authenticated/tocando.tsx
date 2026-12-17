@@ -70,7 +70,7 @@ function NowPlaying() {
         <p className="mt-2 text-muted-foreground">Abra uma reunião e toque uma música para ela aparecer aqui.</p>
         <PrayerShortcuts meetingId={null} />
         <Button asChild className="mt-6 min-h-11">
-          <Link to="/">Ver reuniões</Link>
+          <Link to="/agenda">Ver agenda de reuniões</Link>
         </Button>
       </div>
     );

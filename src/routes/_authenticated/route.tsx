@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Disc3, Library, NotebookPen, Settings, BookHeart } from "lucide-react";
+import { BookOpen, CalendarDays, Disc3, Home, Library, NotebookPen, Settings } from "lucide-react";
 
 import { Logo } from "@/components/brand";
 import { MiniPlayer } from "@/components/mini-player";
@@ -18,14 +18,19 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const NAV = [
-  { to: "/", label: "Reuniões", icon: CalendarDays, exact: true },
+  { to: "/", label: "Início", icon: Home, exact: true },
+  { to: "/agenda", label: "Agenda", icon: CalendarDays, exact: true },
   { to: "/biblioteca", label: "Biblioteca", icon: Library, exact: false },
-  { to: "/tocando", label: "Tocando", icon: Disc3, exact: false },
-  { to: "/mensagens", label: "Palavra", icon: NotebookPen, exact: false },
   { to: "/biblia", label: "Bíblia", icon: BookOpen, exact: false },
-  { to: "/diario", label: "Diário", icon: BookHeart, exact: false },
   { to: "/ajustes", label: "Ajustes", icon: Settings, exact: false },
 ] as const;
+
+const DESKTOP_NAV = [
+  ...NAV.slice(0, 4),
+  { to: "/tocando", label: "Tocando", icon: Disc3, exact: false },
+  { to: "/mensagens", label: "Palavra", icon: NotebookPen, exact: false },
+  NAV[4],
+];
 
 function AppLayout() {
   const { pathname } = useLocation();
@@ -33,62 +38,46 @@ function AppLayout() {
   return (
     <PlayerProvider>
       <RecorderProvider>
-        <div className="min-h-dvh">
-          <header
-            className={
-              pulpit
-                ? "hidden"
-                : "sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-lg"
-            }
-          >
-            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-6">
-              <Link to="/" className="flex items-center gap-2.5">
-                <Logo className="size-10 rounded-lg" />
-                <span className="font-display text-lg font-bold">Bluana</span>
+        <div className="min-h-dvh bg-background">
+          <header className={pulpit ? "hidden" : "sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl"}>
+            <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+              <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Bluana, início">
+                <Logo className="size-11 rounded-full ring-2 ring-primary/30" />
+                <span className="min-w-0">
+                  <span className="block font-display text-xl font-bold leading-tight tracking-tight">Bluana</span>
+                  <span className="block text-xs text-muted-foreground">Central de reuniões</span>
+                </span>
               </Link>
-              <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
-                {NAV.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    activeOptions={{ exact: item.exact }}
-                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    activeProps={{ className: "bg-secondary text-foreground" }}
-                  >
-                    <item.icon className="size-4" aria-hidden="true" />
-                    {item.label}
+              <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+                {DESKTOP_NAV.map((item) => (
+                  <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
+                    className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    activeProps={{ className: "bg-primary/10 text-primary" }}>
+                    <item.icon className="size-4" aria-hidden="true" />{item.label}
                   </Link>
                 ))}
               </nav>
+              <Link to="/ajustes" aria-label="Abrir ajustes"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary">
+                <Settings className="size-5" aria-hidden="true" />
+              </Link>
             </div>
           </header>
 
-          <main
-            className={pulpit ? "min-h-dvh" : "mx-auto max-w-6xl px-4 pb-64 pt-6 md:px-6 md:pb-44"}
-          >
+          <main className={pulpit ? "min-h-dvh" : "mx-auto min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-60 pt-5 md:px-6 md:pt-8 lg:pb-44"}>
             <Outlet />
           </main>
 
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
-          <nav
-            aria-label="Navegação"
-            className={
-              pulpit
-                ? "hidden"
-                : "fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-7 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
-            }
-          >
+          <nav aria-label="Navegação inferior"
+            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-5 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                activeOptions={{ exact: item.exact }}
-                className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground"
-                activeProps={{ className: "text-primary" }}
-              >
+              <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
+                className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
+                activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5" aria-hidden="true" />
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </Link>
             ))}
           </nav>
