@@ -71,7 +71,7 @@ function AppLayout() {
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
           <nav aria-label="Navegação inferior"
-            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-5 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"}>
+            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-5 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {NAV.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
