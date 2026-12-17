@@ -54,3 +54,4 @@ use the editor.
 - Mini-player dismissal is owned by PlayerProvider; closing cancels pending playback and pauses, while starting/resuming music reveals it. Why: dismissal survives route navigation without clearing the queue.
 - Independent sermon drafts use `sermons`, owner RLS and paginated queries in `library.ts`; backup restores merge them without deleting newer account-only drafts. Why: messages are private, growing user data, not meeting constants.
 - `/mensagens/$sermonId/pulpito` is the immersive reading surface; the authenticated layout hides navigation there without unmounting the player. Why: preaching needs a clean screen while explicitly selected prayer backing keeps working.
+- Independent prayer backgrounds live in `prayer_backgrounds` with owner RLS; `prayerSong` adapts them for the single player but they never enter songs or song history. Why: quick prayer audio must not mix meeting libraries or create invalid song references.

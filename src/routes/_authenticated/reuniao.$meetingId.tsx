@@ -7,6 +7,8 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { MeetingTools } from "@/components/meeting-tools";
+import { PrayerShortcuts } from '@/components/prayer-shortcuts';
+import { prayerBackgroundsQuery } from '@/lib/library';
 import { AiSetlistDialog } from "@/components/ai-setlist-dialog";
 import { CategoryIcon, TONE } from "@/components/brand";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -51,6 +53,7 @@ export const Route = createFileRoute("/_authenticated/reuniao/$meetingId")({
     if (!getMeeting(params.meetingId)) throw notFound();
     await Promise.all([
       context.queryClient.ensureQueryData(songsQuery),
+      context.queryClient.ensureQueryData(prayerBackgroundsQuery),
       context.queryClient.ensureQueryData(slotsQuery(params.meetingId)),
       context.queryClient.ensureQueryData(setlistQuery(params.meetingId)),
       context.queryClient.ensureQueryData(historyQuery(params.meetingId)),
@@ -101,6 +104,7 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
         {meeting.day}
       </p>
       <h1 className="mt-1 text-3xl font-bold md:text-4xl">{meeting.name}</h1>
+      <PrayerShortcuts meetingId={meeting.id} />
       <MeetingTools meetingId={meeting.id} />
 
       <Tabs

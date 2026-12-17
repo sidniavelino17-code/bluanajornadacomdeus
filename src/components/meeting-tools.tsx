@@ -4,7 +4,8 @@ import { Download, Mic, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { ConfirmDialog } from './confirm-dialog';
-import { downloadRecording, prepareMeetingAudio, recordingsQuery, saveRecording, setlistQuery, songsQuery } from '@/lib/library';
+import { downloadRecording, prepareMeetingAudio, prayerBackgroundsQuery, recordingsQuery, saveRecording, setlistQuery, songsQuery } from '@/lib/library';
+import { prayerSong } from '@/lib/prayer-backgrounds';
 import { preparationPaths, preparationReady } from '@/lib/offline';
 import { useRecorder } from '@/lib/recorder';
 import { songsForMeeting } from '@/lib/meetings';
@@ -12,14 +13,15 @@ import { songsForMeeting } from '@/lib/meetings';
 export function MeetingTools({ meetingId }: { meetingId: string }) {
   const { data: songs } = useSuspenseQuery(songsQuery);
   const { data: setlist } = useSuspenseQuery(setlistQuery(meetingId));
+  const { data: backgrounds } = useSuspenseQuery(prayerBackgroundsQuery);
   const queryClient = useQueryClient();
   const recorder = useRecorder();
   const [progress, setProgress] = useState('');
   const [discard, setDiscard] = useState(false);
   const queue = useMemo(() => {
     const allowed = new Map(songsForMeeting(songs, meetingId).map(s => [s.id, s]));
-    return setlist.flatMap(item => { const song = allowed.get(item.song_id); return song ? [song] : []; });
-  }, [songs, setlist, meetingId]);
+    return [...setlist.flatMap(item => { const song = allowed.get(item.song_id); return song ? [song] : []; }), ...backgrounds.map(prayerSong)];
+  }, [songs, setlist, meetingId, backgrounds]);
   const paths = preparationPaths(queue);
   const ready = preparationReady(paths);
   const prepare = useMutation({ mutationFn: () => prepareMeetingAudio(queue, (done, total) => setProgress(`${done} de ${total} áudios preparados`)), onError: (e) => toast.error(e.message) });
@@ -29,7 +31,7 @@ export function MeetingTools({ meetingId }: { meetingId: string }) {
   return <section aria-label="Ferramentas da reunião" className="mt-5 grid gap-4 rounded-2xl border border-border bg-card p-4 md:grid-cols-2">
     <div className="min-w-0">
       <h2 className="flex items-center gap-2 font-semibold"><WifiOff className="size-4 shrink-0"/> Proteção contra quedas de internet</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Prepara Música, Fundo e Refrão do roteiro neste aparelho. Mantenha o app aberto: fechar ou recarregar exige preparar novamente com internet.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Prepara Música, Fundo e Refrão do roteiro e os três fundos rápidos neste aparelho. Mantenha o app aberto: fechar ou recarregar exige preparar novamente com internet.</p>
       <Button className="mt-3" variant="secondary" disabled={!paths.length || prepare.isPending} onClick={() => prepare.mutate()}><Download/> {prepare.isPending ? 'Preparando áudios…' : ready ? 'Conferir preparação' : 'Preparar roteiro'}</Button>
       <p role="status" className={`mt-2 text-sm ${ready ? 'text-primary' : 'text-muted-foreground'}`}>{ready ? 'Todos os áudios do roteiro estão preparados nesta sessão.' : progress || 'Adicione músicas ao roteiro e prepare antes da reunião.'}</p>
       <p className="mt-1 text-xs text-muted-foreground">Pode levar vários minutos e ocupar bastante memória. Alterou o roteiro? Prepare novamente. Não permite reabrir o app sem internet.</p>

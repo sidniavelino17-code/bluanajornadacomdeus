@@ -22,6 +22,10 @@ import {
 import { useEffect, useState } from "react";
 
 import { LyricsView } from "@/components/lyrics-view";
+import { PrayerShortcuts } from '@/components/prayer-shortcuts';
+import { RouteError, RouteNotFound } from '@/components/route-states';
+import { prayerBackgroundsQuery } from '@/lib/library';
+import { isPrayerSong } from '@/lib/prayer-backgrounds';
 import { SeekBar } from "@/components/seek-bar";
 import { SongFormDialog } from "@/components/song-form-dialog";
 import { Button } from "@/components/ui/button";
@@ -33,8 +37,11 @@ import { usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/tocando")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(prayerBackgroundsQuery),
   head: () => pageHead("Tocando agora", "Música, fundo, refrão e letra, com controle de repetição e retorno ao fundo."),
   component: NowPlaying,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
 });
 
 const FONT_KEY = "bluana:letra";
@@ -58,9 +65,10 @@ function NowPlaying() {
 
   if (!p.current) {
     return (
-      <div className="mx-auto max-w-md py-20 text-center">
+      <div className="mx-auto max-w-md py-6 text-center">
         <h1 className="text-2xl font-bold">Nada tocando agora</h1>
         <p className="mt-2 text-muted-foreground">Abra uma reunião e toque uma música para ela aparecer aqui.</p>
+        <PrayerShortcuts meetingId={null} />
         <Button asChild className="mt-6 min-h-11">
           <Link to="/">Ver reuniões</Link>
         </Button>
@@ -69,6 +77,7 @@ function NowPlaying() {
   }
 
   const song = p.current;
+  const independent = isPrayerSong(song);
   const meeting = p.meetingId ? getMeeting(p.meetingId) : undefined;
   const iconBtn =
     "inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-accent";
@@ -87,6 +96,8 @@ function NowPlaying() {
             {live ? "Sair do modo reunião" : "Modo reunião"}
           </Button>
         </div>
+
+        <PrayerShortcuts meetingId={p.meetingId} live={live} />
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {!live && (
@@ -213,7 +224,7 @@ function NowPlaying() {
         )}
       </section>
 
-      <section aria-label="Letra" className="min-w-0 rounded-3xl border border-border bg-card p-5">
+      {!independent && <section aria-label="Letra" className="min-w-0 rounded-3xl border border-border bg-card p-5">
         <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Letra</h2>
           <div className="flex items-center gap-1">
@@ -230,9 +241,9 @@ function NowPlaying() {
         </div>
         <LyricsView text={song.lyrics} fontSize={fontSize} />
         {song.notes && <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">{song.notes}</p>}
-      </section>
+      </section>}
 
-      <SongFormDialog open={editing} onOpenChange={setEditing} song={song} defaults={null} onSaved={null} />
+      {!independent && <SongFormDialog open={editing} onOpenChange={setEditing} song={song} defaults={null} onSaved={null} />}
     </div>
   );
 }

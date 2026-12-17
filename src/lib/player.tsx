@@ -314,9 +314,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (index: number) => {
       const s = stateRef.current;
       unlock();
-      start(s.queue, index, s.meetingId);
+      playQueue(s.queue, index, s.meetingId);
     },
-    [start, unlock],
+    [playQueue, unlock],
   );
 
   const next = useCallback(() => {
@@ -331,8 +331,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (s.queue.length > 0) toast("Fim da sequência.");
       return;
     }
-    start(s.queue, n, s.meetingId);
-  }, [start]);
+    playQueue(s.queue, n, s.meetingId);
+  }, [playQueue]);
 
   const prev = useCallback(() => {
     const s = stateRef.current;
@@ -347,8 +347,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       shuffle: s.shuffle,
       repeat: s.repeat,
     });
-    if (p !== null) start(s.queue, p, s.meetingId);
-  }, [start]);
+    if (p !== null) playQueue(s.queue, p, s.meetingId);
+  }, [playQueue]);
 
   endedRef.current = () => {
     const s = stateRef.current;
