@@ -85,11 +85,6 @@ function SpiritualJournalPage() {
         <Button className="min-h-11" onClick={openNew}><Plus /> Novo registro</Button>
       </div>
 
-      <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-        <p className="text-sm font-medium">Um espaço só seu</p>
-        <p className="mt-1 text-sm text-muted-foreground">Seus registros são vinculados à sua conta e protegidos para que outras pessoas não possam visualizá-los.</p>
-      </section>
-
       {formOpen && (
         <section className={card} aria-label="Formulário do diário">
           <div className="flex items-center justify-between gap-3">
