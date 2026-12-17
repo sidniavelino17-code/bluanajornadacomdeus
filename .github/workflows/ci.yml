@@ -32,6 +32,9 @@ jobs:
           src/routes/__root.tsx
           src/routes/_authenticated/diario.tsx
           src/routes/_authenticated/route.tsx
+          src/components/mini-player.tsx
+          src/lib/player.tsx
+          src/routes/_authenticated/tocando.tsx
           src/routes/_authenticated/index.tsx
           src/routes/_authenticated/agenda.tsx
           'src/routes/_authenticated/reuniao.$meetingId.tsx'
