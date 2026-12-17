@@ -76,7 +76,7 @@ function AppLayout() {
             className={
               pulpit
                 ? "hidden"
-                : "fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-6 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
+                : "fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-7 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
             }
           >
             {NAV.map((item) => (
