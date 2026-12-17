@@ -15,6 +15,7 @@ import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
 import { Route as AuthenticatedBibliaRouteImport } from './routes/_authenticated/biblia'
+import { Route as AuthenticatedDiarioRouteImport } from './routes/_authenticated/diario'
 import { Route as AuthenticatedBibliotecaRouteImport } from './routes/_authenticated/biblioteca'
 import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
 import { Route as AuthenticatedTocandoRouteImport } from './routes/_authenticated/tocando'
@@ -48,6 +49,11 @@ const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
 const AuthenticatedBibliaRoute = AuthenticatedBibliaRouteImport.update({
   id: '/biblia',
   path: '/biblia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDiarioRoute = AuthenticatedDiarioRouteImport.update({
+  id: '/diario',
+  path: '/diario',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBibliotecaRoute = AuthenticatedBibliotecaRouteImport.update({
@@ -84,6 +90,8 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/ajustes': typeof AuthenticatedAjustesRoute
   '/biblia': typeof AuthenticatedBibliaRoute
+  '/diario': typeof AuthenticatedDiarioRoute
+  '/diario': typeof AuthenticatedDiarioRoute
   '/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/tocando': typeof AuthenticatedTocandoRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
   '/_authenticated/biblia': typeof AuthenticatedBibliaRoute
+  '/_authenticated/diario': typeof AuthenticatedDiarioRoute
   '/_authenticated/biblioteca': typeof AuthenticatedBibliotecaRoute
   '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
   '/_authenticated/tocando': typeof AuthenticatedTocandoRoute
@@ -124,6 +133,8 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/ajustes'
     | '/biblia'
+    | '/diario'
+    | '/diario'
     | '/biblioteca'
     | '/mensagens'
     | '/tocando'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/_authenticated/ajustes'
     | '/_authenticated/biblia'
+    | '/_authenticated/diario'
     | '/_authenticated/biblioteca'
     | '/_authenticated/mensagens'
     | '/_authenticated/tocando'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBibliaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/diario': {
+      id: '/_authenticated/diario'
+      path: '/diario'
+      fullPath: '/diario'
+      preLoaderRoute: typeof AuthenticatedDiarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/biblioteca': {
       id: '/_authenticated/biblioteca'
       path: '/biblioteca'
@@ -247,6 +266,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
   AuthenticatedBibliaRoute: typeof AuthenticatedBibliaRoute
+  AuthenticatedDiarioRoute: typeof AuthenticatedDiarioRoute
   AuthenticatedBibliotecaRoute: typeof AuthenticatedBibliotecaRoute
   AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
   AuthenticatedTocandoRoute: typeof AuthenticatedTocandoRoute
@@ -258,6 +278,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
   AuthenticatedBibliaRoute: AuthenticatedBibliaRoute,
+  AuthenticatedDiarioRoute: AuthenticatedDiarioRoute,
   AuthenticatedBibliotecaRoute: AuthenticatedBibliotecaRoute,
   AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
   AuthenticatedTocandoRoute: AuthenticatedTocandoRoute,
