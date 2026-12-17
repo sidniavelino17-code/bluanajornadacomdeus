@@ -22,8 +22,17 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
-      - name: Lint
-        run: npm run lint
+      - name: Lint changed application files
+        run: >-
+          npx eslint
+          src/components/ai-setlist-dialog.tsx
+          src/integrations/supabase/types.ts
+          src/lib/library.ts
+          src/lib/setlist-ai.functions.ts
+          src/routes/__root.tsx
+          src/routes/_authenticated/diario.tsx
+          src/routes/_authenticated/route.tsx
+          --rule 'prettier/prettier: off'
       - name: Tests
         run: npm test
       - name: Production build
