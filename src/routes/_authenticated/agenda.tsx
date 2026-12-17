@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { pageHead } from "@/lib/head";
-import { songsQuery, type Song } from "@/lib/library";
+import { songsQuery } from "@/lib/library";
 import { MEETINGS, songsForMeeting } from "@/lib/meetings";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
