@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   BookHeart, BookOpen, CalendarDays, CheckCircle2, ChevronRight, Disc3,
-  Library, Mic2, Music2, NotebookPen, Sparkles,
+  Library, Mic2, Music2, NotebookPen, PartyPopper, Sparkles,
 } from "lucide-react";
 
 import { Logo } from "@/components/brand";
@@ -25,6 +25,7 @@ const shortcuts = [
   { to: "/tocando" as const, label: "Tocando", detail: "Reprodução musical", icon: Disc3, tone: "text-indigo-300", glow: "from-indigo-500/25" },
   { to: "/mensagens" as const, label: "Palavra", detail: "Roteiros e anotações", icon: NotebookPen, tone: "text-violet-300", glow: "from-violet-500/25" },
   { to: "/biblia" as const, label: "Bíblia", detail: "Leitura e referências", icon: BookOpen, tone: "text-cyan-300", glow: "from-cyan-500/25" },
+  { to: "/dinamicas" as const, label: "Dinâmicas e Brincadeiras", detail: "Quebra-gelo, jogos e dinâmicas bíblicas", icon: PartyPopper, tone: "text-fuchsia-300", glow: "from-fuchsia-500/25" },
 ];
 
 function Home() {
