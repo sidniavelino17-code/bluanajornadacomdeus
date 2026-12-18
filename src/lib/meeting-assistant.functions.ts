@@ -41,7 +41,7 @@ export const prepareMeetingWithAi = createServerFn({ method: "POST" })
         input: [{
           role: "user",
           content:
-            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico/faixa etária: ${data.audience || "Não informado"}\nDuração total disponível: ${data.duration} minutos\nQuantidade de participantes: ${data.groupSize || "Não informado"}\nEspaço disponível: ${data.setting || "Não informado"}\nMateriais disponíveis: ${data.materials || "Não informado"}\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
+            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico/faixa etária: ${data.audience || "Não informado"}\nDuração ${data.task === "brincadeira" ? "desejada para a atividade" : "total disponível"}: ${data.duration} minutos\nQuantidade de participantes: ${data.groupSize || "Não informado"}\nEspaço disponível: ${data.setting || "Não informado"}\nMateriais disponíveis: ${data.materials || "Não informado"}\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
         }],
       });
 
