@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Disc3, Home, Library, NotebookPen, Settings } from "lucide-react";
+import { BookOpen, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand";
 import { MiniPlayer } from "@/components/mini-player";
@@ -49,6 +49,9 @@ function AppLayout() {
                 </span>
               </Link>
               <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+                <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                  <Sparkles className="size-4" aria-hidden="true" />Assistente IA
+                </a>
                 {DESKTOP_NAV.map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                     className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
