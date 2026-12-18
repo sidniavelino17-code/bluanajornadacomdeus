@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Clock3, Lightbulb, ListChecks, Loader2, MessageCircleQuestion, Mic, Sparkles } from "lucide-react";
+import { BookOpen, Clock3, Lightbulb, ListChecks, Loader2, MessageCircleQuestion, Mic, PartyPopper, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ const tasks = [
   { id: "abertura", label: "Preparar abertura", description: "Comece a reunião com clareza e acolhimento.", icon: Mic },
   { id: "encerramento", label: "Preparar encerramento", description: "Conclua com uma mensagem objetiva.", icon: Lightbulb },
   { id: "tempo", label: "Distribuir o tempo", description: "Planeje a duração de cada momento.", icon: Clock3 },
+  { id: "brincadeira", label: "Criar brincadeira", description: "Dinâmica divertida, inclusiva e com propósito.", icon: PartyPopper },
 ] as const;
 
 type TaskId = (typeof tasks)[number]["id"];
@@ -37,11 +38,14 @@ function MeetingAssistantPage() {
   const [audience, setAudience] = useState("");
   const [duration, setDuration] = useState("60");
   const [notes, setNotes] = useState("");
+  const [groupSize, setGroupSize] = useState("");
+  const [setting, setSetting] = useState("");
+  const [materials, setMaterials] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
 
   const mutation = useMutation({
-    mutationFn: () => prepare({ data: { task, theme: theme.trim(), audience: audience.trim(), duration: Number(duration), notes: notes.trim() } }),
+    mutationFn: () => prepare({ data: { task, theme: theme.trim(), audience: audience.trim(), duration: Number(duration), notes: notes.trim(), groupSize: groupSize.trim(), setting: setting.trim(), materials: materials.trim() } }),
     onMutate: () => { setAnswer(""); setError(""); },
     onSuccess: (result) => {
       if (result.error) setError(result.error);
@@ -64,7 +68,7 @@ function MeetingAssistantPage() {
           </div>
         </div>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/85 sm:text-base">
-          Prepare cada momento da reunião com ideias organizadas, reflexões e orientações práticas. Revise e adapte o material antes de utilizá-lo.
+          Prepare reuniões, reflexões e dinâmicas de integração com ideias organizadas e orientações práticas. Revise e adapte o material antes de utilizá-lo.
         </p>
       </section>
 
@@ -111,6 +115,22 @@ function MeetingAssistantPage() {
               <Input id="meeting-duration" type="number" min={5} max={240} value={duration} onChange={(event) => setDuration(event.target.value)} />
             </div>
           </div>
+          {task === "brincadeira" && (
+            <div className="grid gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="game-group-size">Quantidade de participantes (opcional)</Label>
+                <Input id="game-group-size" value={groupSize} maxLength={80} onChange={(event) => setGroupSize(event.target.value)} placeholder="Ex.: 12 a 20 pessoas" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="game-setting">Espaço disponível (opcional)</Label>
+                <Input id="game-setting" value={setting} maxLength={160} onChange={(event) => setSetting(event.target.value)} placeholder="Ex.: salão, sala pequena, área aberta" />
+              </div>
+              <div className="grid gap-1.5 sm:col-span-2">
+                <Label htmlFor="game-materials">Materiais disponíveis (opcional)</Label>
+                <Input id="game-materials" value={materials} maxLength={240} onChange={(event) => setMaterials(event.target.value)} placeholder="Ex.: papel, canetas, copos; ou nenhum material" />
+              </div>
+            </div>
+          )}
           <div className="grid gap-1.5">
             <Label htmlFor="meeting-notes">Orientações adicionais (opcional)</Label>
             <Textarea id="meeting-notes" value={notes} maxLength={500} rows={2} onChange={(event) => setNotes(event.target.value)}

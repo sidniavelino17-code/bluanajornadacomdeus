@@ -5,11 +5,14 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const inputSchema = z.object({
-  task: z.enum(["roteiro", "reflexao", "perguntas", "abertura", "encerramento", "tempo"]),
+  task: z.enum(["roteiro", "reflexao", "perguntas", "abertura", "encerramento", "tempo", "brincadeira"]),
   theme: z.string().trim().min(2).max(240),
   audience: z.string().trim().max(120).default(""),
   duration: z.number().int().min(5).max(240).default(60),
   notes: z.string().trim().max(500).default(""),
+  groupSize: z.string().trim().max(80).default(""),
+  setting: z.string().trim().max(160).default(""),
+  materials: z.string().trim().max(240).default(""),
 });
 
 const taskGuidance: Record<z.infer<typeof inputSchema>["task"], string> = {
@@ -19,6 +22,7 @@ const taskGuidance: Record<z.infer<typeof inputSchema>["task"], string> = {
   abertura: "Escreva uma fala breve de abertura, acolhedora e natural, com uma introdução ao tema e uma transição para o próximo momento.",
   encerramento: "Escreva um encerramento breve, com síntese da mensagem, convite à reflexão e uma transição respeitosa para a oração ou despedida.",
   tempo: "Distribua o tempo total entre os momentos de uma reunião, com uma tabela simples, duração por etapa e dicas para manter o ritmo sem apressar os participantes.",
+  brincadeira: "Crie uma brincadeira ou dinâmica adequada ao ambiente de uma igreja e entregue o conteúdo neste formato, com títulos claros: 1) Nome da dinâmica; 2) 🎯 OBJETIVO; 3) 👥 PARTICIPANTES · ⏱️ DURAÇÃO; 4) 📦 MATERIAIS NECESSÁRIOS (inclua opção sem custo quando possível); 5) 📋 COMO REALIZAR (passo a passo numerado, claro e pronto para o líder ler); 6) 💡 DICA PARA O LÍDER; 7) 🙌 REFLEXÃO FINAL (somente quando combinar com a categoria, sem forçar uma interpretação religiosa). Mantenha linguagem animada, simples e prática, como um guia de atividade. Priorize cooperação, inclusão e participação voluntária. Não proponha corridas, empurrões, contato físico obrigatório, vendas nos olhos, objetos perigosos, desafios arriscados, constrangimento, exposição pessoal, prendas humilhantes, eliminação de participantes ou atividades que obriguem alguém a falar, tocar outra pessoa ou participar. Ofereça uma forma alternativa de participação. Adapte a atividade à faixa etária, tamanho do grupo, espaço e materiais disponíveis; se faltar informação, escolha uma opção simples e segura e declare suas suposições. Se as orientações adicionais pedirem uma coleção, siga o formato de coleção solicitado em vez de detalhar apenas uma atividade.",
 };
 
 /** Produces meeting-preparation material from user-provided context; it does not read or write application data. */
@@ -37,7 +41,7 @@ export const prepareMeetingWithAi = createServerFn({ method: "POST" })
         input: [{
           role: "user",
           content:
-            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico: ${data.audience || "Não informado"}\nDuração total disponível: ${data.duration} minutos\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
+            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico/faixa etária: ${data.audience || "Não informado"}\nDuração ${data.task === "brincadeira" ? "desejada para a atividade" : "total disponível"}: ${data.duration} minutos\nQuantidade de participantes: ${data.groupSize || "Não informado"}\nEspaço disponível: ${data.setting || "Não informado"}\nMateriais disponíveis: ${data.materials || "Não informado"}\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
         }],
       });
 
