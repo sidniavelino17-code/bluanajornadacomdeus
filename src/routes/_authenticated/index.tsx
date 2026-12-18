@@ -49,6 +49,9 @@ function Home() {
           <Link to="/agenda" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-blue-950/40 transition-transform hover:-translate-y-0.5">
             Abrir agenda <ChevronRight className="size-4" />
           </Link>
+          <a href="/assistente" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-5 py-2.5 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-300/20">
+            <Sparkles className="size-4" /> Assistente IA
+          </a>
           <span className="inline-flex items-center gap-2 text-xs text-blue-100/75">
             <Music2 className="size-4" /> {totalMeetingSongs} {totalMeetingSongs === 1 ? "música cadastrada" : "músicas cadastradas"}
           </span>
