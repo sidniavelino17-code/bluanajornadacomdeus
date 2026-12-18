@@ -6,7 +6,7 @@ import {
   MessageCircleQuestion, PartyPopper, Sparkles, Smile, Trophy, Users,
   UsersRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +78,85 @@ function DynamicsPage() {
   const [notes, setNotes] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
+  const [quickPrompt, setQuickPrompt] = useState("");
+  const [quickError, setQuickError] = useState("");
+  const [dailyAnswer, setDailyAnswer] = useState("");
+  const [dailyError, setDailyError] = useState("");
+
+  const todayKey = () => {
+    const now = new Date();
+    return `bluana-dinamica-do-dia-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  };
+
+  const dailyMutation = useMutation({
+    mutationFn: () => {
+      const today = new Date().toLocaleDateString("pt-BR");
+      return prepare({
+        data: {
+          task: "brincadeira",
+          theme: `Sugestão especial de brincadeira para hoje, ${today}`,
+          audience: "Jovens e adultos",
+          duration: 15,
+          notes: "Crie uma única dinâmica inédita e prática para a sugestão do dia. Escolha a categoria mais adequada sem repetir ideias genéricas. Deve funcionar em uma sala ou salão, preferencialmente sem materiais, com instruções simples, uma fala pronta para o líder iniciar, passo a passo, alternativa para grupos pequenos e reflexão final apenas se fizer sentido. Não peça informações adicionais; adote suposições simples e seguras.",
+          groupSize: "De 5 a 20 participantes",
+          setting: "Sala ou salão",
+          materials: "Preferencialmente nenhum",
+        },
+      });
+    },
+    onMutate: () => { setDailyError(""); },
+    onSuccess: (result) => {
+      if (result.error) {
+        setDailyError(result.error);
+        return;
+      }
+      setDailyAnswer(result.answer);
+      try {
+        localStorage.setItem(todayKey(), result.answer);
+      } catch {
+        // A sugestão continua disponível nesta sessão mesmo se o navegador bloquear o armazenamento.
+      }
+    },
+    onError: () => setDailyError("Não foi possível preparar a sugestão de hoje. Tente novamente."),
+  });
+
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem(todayKey());
+      if (cached) {
+        setDailyAnswer(cached);
+        return;
+      }
+    } catch {
+      // Continua com a geração normal quando o armazenamento local não estiver disponível.
+    }
+    dailyMutation.mutate();
+  }, [dailyMutation.mutate]);
+
+  const quickMutation = useMutation({
+    mutationFn: () => prepare({
+      data: {
+        task: "brincadeira",
+        theme: quickPrompt.trim(),
+        audience: audience.trim(),
+        duration: Number(duration),
+        notes: [
+          "O usuário descreveu o que deseja em uma frase. Interprete a intenção e transforme-a em uma brincadeira completa, sem exigir que ele preencha outros campos.",
+          "Entregue objetivo, quantidade de participantes, duração, materiais com alternativa sem custo, passo a passo numerado, uma fala pronta para o líder explicar as regras, dica para conduzir e reflexão final quando combinar.",
+          "Se faltar informação, faça suposições simples e informe-as. Priorize simplicidade, inclusão e participação voluntária.",
+        ].join("\\n"),
+        groupSize: groupSize.trim(),
+        setting: setting.trim(),
+        materials: materials.trim(),
+      },
+    }),
+    onMutate: () => { setQuickError(""); setAnswer(""); setError(""); },
+    onSuccess: (result) => {
+      if (result.error) setQuickError(result.error);
+      else setAnswer(result.answer);
+    },
+    onError: () => setQuickError("Não foi possível criar a brincadeira agora. Tente novamente."),
+  });
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -129,6 +208,51 @@ function DynamicsPage() {
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/85 sm:text-base">
           Escolha uma categoria e crie atividades prontas para conduzir, com objetivo, participantes, duração, materiais, passo a passo e dica para o líder.
         </p>
+      </section>
+
+      <section className="rounded-2xl border border-primary/35 bg-gradient-to-br from-primary/10 via-card to-card p-4 shadow-sm sm:p-6" aria-labelledby="daily-dynamics-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">Uma nova ideia para cada dia</p>
+            <h2 id="daily-dynamics-title" className="mt-1 text-xl font-bold">Brincadeira sugerida pela IA</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Uma sugestão prática, renovada diariamente e pronta para adaptar.</p>
+          </div>
+          <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><CalendarDays className="size-5" /></span>
+        </div>
+        {dailyMutation.isPending && !dailyAnswer && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> A Bluana está preparando a sugestão de hoje...</div>
+        )}
+        {dailyError && <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{dailyError}</p>}
+        {dailyAnswer && <div className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-background/70 p-4 text-sm leading-7">{dailyAnswer}</div>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => dailyMutation.mutate()} disabled={dailyMutation.isPending}>
+            {dailyMutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {dailyAnswer ? "Sugerir outra brincadeira" : "Tentar novamente"}
+          </Button>
+          {dailyAnswer && <Button type="button" variant="ghost" onClick={() => { void navigator.clipboard?.writeText(dailyAnswer); }}>Copiar sugestão</Button>}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">A sugestão fica guardada neste aparelho durante o dia. Uma nova é preparada no próximo dia em que você abrir esta aba.</p>
+      </section>
+
+      <section className="rounded-2xl border border-primary/30 bg-card p-4 sm:p-6" aria-labelledby="quick-dynamics-title">
+        <div className="mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">O jeito mais rápido</p>
+          <h2 id="quick-dynamics-title" className="mt-1 text-xl font-bold">Peça por uma frase</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Escreva do seu jeito. A IA organiza as regras e prepara tudo para o líder.</p>
+        </div>
+        <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); if (quickPrompt.trim().length >= 5 && !quickMutation.isPending) quickMutation.mutate(); }}>
+          <Textarea value={quickPrompt} maxLength={500} rows={3} onChange={(event) => setQuickPrompt(event.target.value)} placeholder="Ex.: Quero uma brincadeira para 15 jovens, sem materiais, que ensine união e seja divertida." aria-label="Descreva a brincadeira que deseja" />
+          <div className="flex flex-wrap gap-2">
+            {["Sem materiais e bem divertida", "Para aproximar pessoas novas", "Com ensinamento bíblico e reflexão"].map((suggestion) => (
+              <button key={suggestion} type="button" onClick={() => setQuickPrompt(suggestion)} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">{suggestion}</button>
+            ))}
+          </div>
+          {quickError && <p role="alert" className="text-sm text-destructive">{quickError}</p>}
+          <Button type="submit" className="min-h-11 w-full" disabled={quickPrompt.trim().length < 5 || quickMutation.isPending}>
+            {quickMutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {quickMutation.isPending ? "Preparando sua ideia..." : "Criar brincadeira pela frase"}
+          </Button>
+        </form>
       </section>
 
       <section className="space-y-3" aria-labelledby="categories-title">
