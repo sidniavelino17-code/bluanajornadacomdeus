@@ -62,7 +62,7 @@ function Home() {
             <h2 id="areas-title" className="mt-1 text-xl font-bold sm:text-2xl">Acesse suas ferramentas</h2>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shortcuts.map((item) => (
             <Link key={item.to} to={item.to}
               className="group relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-[0_12px_35px_-20px_rgba(0,130,255,.7)] sm:min-h-36 sm:gap-4 sm:p-5">
