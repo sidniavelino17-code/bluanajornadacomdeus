@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { Flame, HandHeart, Settings2, Upload } from 'lucide-react';
+import { Flame, HandHeart, Settings2, ShieldPlus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
@@ -9,6 +9,8 @@ import { deletePrayerBackground, keys, MAX_AUDIO_MB, prayerBackgroundsQuery, sav
 import { PRAYER_BUTTONS, prayerSong, type PrayerBackground, type PrayerKind } from '@/lib/prayer-backgrounds';
 import { usePlayer } from '@/lib/player';
 import { cn } from '@/lib/utils';
+
+const shortcutIcons = { forte: Flame, clamor: ShieldPlus, buscar: HandHeart };
 
 export function PrayerShortcuts({ meetingId, live = false }: { meetingId: string | null; live?: boolean }) {
   const { data: backgrounds } = useSuspenseQuery(prayerBackgroundsQuery);
@@ -26,27 +28,30 @@ export function PrayerShortcuts({ meetingId, live = false }: { meetingId: string
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.prayerBackgrounds }),
     onError: () => toast.error('Não foi possível remover o fundo.'),
   });
-  return <section aria-label="Fundos rápidos" className="mt-4 min-w-0 rounded-2xl border border-gold/30 bg-background/40 p-3">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <h2 className="text-sm font-semibold text-gold">Fundos rápidos</h2>
-      <Button variant="ghost" size="icon" aria-label="Configurar fundos rápidos" onClick={() => setConfigure(true)}><Settings2 /></Button>
+  return <section aria-label="Fundos rápidos" className="mt-4 min-w-0 rounded-[1.65rem] border border-gold/35 bg-[#030b1c]/90 p-4 shadow-[0_0_28px_-18px_rgba(245,190,65,.35)] sm:p-5">
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-base font-bold tracking-tight text-gold sm:text-lg">Fundos rápidos</h2>
+      <Button variant="ghost" size="icon" aria-label="Configurar fundos rápidos" className="rounded-full text-muted-foreground hover:text-gold" onClick={() => setConfigure(true)}><Settings2 /></Button>
     </div>
-    <div className="mt-2 grid grid-cols-3 gap-2">
+    <div className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3">
       {PRAYER_BUTTONS.map(({ kind, label }) => {
         const background = backgrounds.find(b => b.kind === kind);
         const active = !!background && p.current?.id === `prayer:${kind}` && p.current.backing_path === background.audio_path && p.isPlaying;
-        return <Button key={kind} variant={active ? 'default' : 'outline'}
-          className={cn('min-w-0 flex-col gap-1 px-1 py-3 text-center text-sm leading-tight', live ? 'min-h-24' : 'min-h-20')}
-          aria-pressed={active} aria-label={label}
+        const Icon = shortcutIcons[kind];
+        return <Button key={kind} variant="outline"
+          className={cn('group h-auto min-h-[108px] min-w-0 flex-col justify-center gap-2 rounded-[1.35rem] border border-blue-500/75 bg-gradient-to-b from-blue-950/95 via-[#071633] to-[#020817] px-1.5 py-3 text-center text-white shadow-[inset_0_1px_12px_rgba(0,105,255,.22),0_0_18px_-9px_rgba(0,145,255,.95)] transition-all hover:border-cyan-300 hover:shadow-[inset_0_1px_18px_rgba(0,130,255,.35),0_0_22px_-6px_rgba(0,190,255,.95)] focus-visible:ring-cyan-300 sm:min-h-[124px] sm:gap-2.5',
+            live && 'min-h-[116px]')}
+          aria-pressed={active} aria-label={`${label}${background ? ', tocar fundo' : ', configurar áudio'}`}
           onClick={() => background ? p.playQueue([prayerSong(background)], 0, meetingId, 'fundo') : setConfigure(true)}>
-          {kind === 'forte' ? <Flame /> : <HandHeart />}
-          <span>{label}</span>
-          {!background && <span className="text-xs text-muted-foreground">Enviar áudio</span>}
+          <Icon className={cn('size-8 shrink-0 text-white transition-transform group-hover:scale-110 sm:size-9', active && 'text-cyan-200')} strokeWidth={1.8} />
+          <span className="max-w-full text-[11px] font-semibold leading-tight sm:text-sm">{label}</span>
+          {!background && <span className="text-[10px] font-normal text-blue-100/65 sm:text-xs">Enviar áudio</span>}
+          {active && <span className="text-[10px] font-semibold text-cyan-200">Tocando</span>}
         </Button>;
       })}
     </div>
-    <p className="mt-2 text-xs text-muted-foreground">Um toque troca para o fundo escolhido, com entrada e saída suaves.</p>
-    <Button variant={p.fading ? 'default' : 'secondary'} className="mt-3 min-h-12 w-full"
+    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Toque para trocar o fundo com transição suave.</p>
+    <Button variant="secondary" className="mt-3 min-h-12 w-full rounded-2xl border border-white/5 bg-slate-900/80 text-sm text-slate-200 hover:bg-slate-800"
       disabled={!p.isPlaying && !p.loading} onClick={p.fading ? p.cancelFade : p.stopWithFade}>
       {p.fading ? 'Cancelar encerramento' : 'Encerrar com fade (4 s)'}
     </Button>
