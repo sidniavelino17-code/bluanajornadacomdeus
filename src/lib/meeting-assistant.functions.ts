@@ -5,11 +5,14 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const inputSchema = z.object({
-  task: z.enum(["roteiro", "reflexao", "perguntas", "abertura", "encerramento", "tempo"]),
+  task: z.enum(["roteiro", "reflexao", "perguntas", "abertura", "encerramento", "tempo", "brincadeira"]),
   theme: z.string().trim().min(2).max(240),
   audience: z.string().trim().max(120).default(""),
   duration: z.number().int().min(5).max(240).default(60),
   notes: z.string().trim().max(500).default(""),
+  groupSize: z.string().trim().max(80).default(""),
+  setting: z.string().trim().max(160).default(""),
+  materials: z.string().trim().max(240).default(""),
 });
 
 const taskGuidance: Record<z.infer<typeof inputSchema>["task"], string> = {
@@ -19,6 +22,7 @@ const taskGuidance: Record<z.infer<typeof inputSchema>["task"], string> = {
   abertura: "Escreva uma fala breve de abertura, acolhedora e natural, com uma introdução ao tema e uma transição para o próximo momento.",
   encerramento: "Escreva um encerramento breve, com síntese da mensagem, convite à reflexão e uma transição respeitosa para a oração ou despedida.",
   tempo: "Distribua o tempo total entre os momentos de uma reunião, com uma tabela simples, duração por etapa e dicas para manter o ritmo sem apressar os participantes.",
+  brincadeira: "Crie uma brincadeira ou dinâmica de integração adequada ao ambiente de uma igreja. Entregue nome, objetivo, duração, quantidade ideal de participantes, materiais, preparação do espaço, regras passo a passo, como conduzir, variação para grupos menores ou maiores e uma breve reflexão final conectada ao tema cristão sem forçar interpretação. Priorize atividades inclusivas, cooperativas e acessíveis. Não proponha corridas, empurrões, contato físico obrigatório, vendas nos olhos, objetos perigosos, desafios arriscados, constrangimento, exposição pessoal, eliminação humilhante ou atividades que obriguem alguém a falar, tocar outra pessoa ou participar. Ofereça alternativa para quem preferir observar ou participar de outra forma. Adapte a atividade à faixa etária, tamanho do grupo, espaço e materiais disponíveis; se faltar informação, escolha uma opção simples e segura e declare suas suposições.",
 };
 
 /** Produces meeting-preparation material from user-provided context; it does not read or write application data. */
@@ -37,7 +41,7 @@ export const prepareMeetingWithAi = createServerFn({ method: "POST" })
         input: [{
           role: "user",
           content:
-            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico: ${data.audience || "Não informado"}\nDuração total disponível: ${data.duration} minutos\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
+            `Tarefa: ${taskGuidance[data.task]}\nTema ou objetivo: ${data.theme}\nPúblico/faixa etária: ${data.audience || "Não informado"}\nDuração total disponível: ${data.duration} minutos\nQuantidade de participantes: ${data.groupSize || "Não informado"}\nEspaço disponível: ${data.setting || "Não informado"}\nMateriais disponíveis: ${data.materials || "Não informado"}\nOrientações adicionais: ${data.notes || "Nenhuma"}\n\nPrepare um material útil, pronto para ser revisado e adaptado pela pessoa que conduzirá a reunião.`,
         }],
       });
 
