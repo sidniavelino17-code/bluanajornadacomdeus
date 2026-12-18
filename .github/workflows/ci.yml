@@ -31,6 +31,7 @@ jobs:
           src/lib/setlist-ai.functions.ts
           src/lib/meeting-assistant.functions.ts
           src/routes/_authenticated/assistente.tsx
+          src/routes/_authenticated/dinamicas.tsx
           src/routes/__root.tsx
           src/routes/_authenticated/diario.tsx
           src/routes/_authenticated/route.tsx
