@@ -4,9 +4,9 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Brain, CalendarDays, Flame, Heart, Loader2,
   MessageCircleQuestion, PartyPopper, Sparkles, Smile, Trophy, Users,
-  UsersRound,
+  UsersRound, Lightbulb, CalendarClock,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +78,65 @@ function DynamicsPage() {
   const [notes, setNotes] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
+  const [quickPhrase, setQuickPhrase] = useState("");
+  const [quickAnswer, setQuickAnswer] = useState("");
+  const [quickError, setQuickError] = useState("");
+  const [dailyAnswer, setDailyAnswer] = useState("");
+  const [dailyError, setDailyError] = useState("");
+
+  const dailyDate = new Date().toLocaleDateString("en-CA");
+  const dailyCacheKey = `bluana-dynamics-daily-${dailyDate}`;
+
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem(dailyCacheKey);
+      if (cached) setDailyAnswer(cached);
+    } catch {
+      // The daily idea still works when browser storage is unavailable.
+    }
+  }, [dailyCacheKey]);
+
+  const quickMutation = useMutation({
+    mutationFn: () => prepare({
+      data: {
+        task: "brincadeira",
+        theme: quickPhrase.trim(),
+        audience: audience.trim(),
+        duration: Number(duration),
+        notes: `MODO EXPRESSO: interprete a frase do usuário e resolva os detalhes que faltarem com escolhas simples e seguras. Não faça perguntas adicionais. Dê preferência a atividades fáceis de explicar, iniciar e concluir.\nPedido: ${quickPhrase.trim()}`,
+        groupSize: groupSize.trim(),
+        setting: setting.trim(),
+        materials: materials.trim() || "Preferir nenhum material ou itens comuns e fáceis de encontrar",
+      },
+    }),
+    onMutate: () => { setQuickAnswer(""); setQuickError(""); },
+    onSuccess: (result) => { if (result.error) setQuickError(result.error); else setQuickAnswer(result.answer); },
+    onError: () => setQuickError("Não foi possível conectar à Bluana IA. Tente novamente."),
+  });
+
+  const dailyMutation = useMutation({
+    mutationFn: () => prepare({
+      data: {
+        task: "brincadeira",
+        theme: `Sugestão de brincadeira do dia ${new Date().toLocaleDateString("pt-BR")}`,
+        audience: "Jovens e adultos, adaptável para outras idades",
+        duration: 10,
+        notes: `Crie UMA sugestão diária especial, original e muito fácil de aplicar. Data local: ${dailyDate}. Varie o tipo de dinâmica conforme o dia; priorize integração, alegria, cooperação e, quando combinar, uma reflexão cristã breve. Deve funcionar com pouca preparação e ter alternativa sem materiais. Explique em linguagem direta, com fala inicial pronta para o líder, regras simples, etapas, tempo e encerramento. Não dependa de espaço amplo nem de compras. Participação voluntária e inclusiva.`,
+        groupSize: "Adaptável a grupos pequenos ou grandes",
+        setting: "Sala ou salão comum",
+        materials: "Nenhum material; se necessário, oferecer alternativa sem materiais",
+      },
+    }),
+    onMutate: () => { setDailyAnswer(""); setDailyError(""); },
+    onSuccess: (result) => {
+      if (result.error) setDailyError(result.error);
+      else {
+        setDailyAnswer(result.answer);
+        try { localStorage.setItem(dailyCacheKey, result.answer); } catch { /* Cache is optional. */ }
+      }
+    },
+    onError: () => setDailyError("Não foi possível preparar a sugestão de hoje. Tente novamente."),
+  });
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -129,6 +188,27 @@ function DynamicsPage() {
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/85 sm:text-base">
           Escolha uma categoria e crie atividades prontas para conduzir, com objetivo, participantes, duração, materiais, passo a passo e dica para o líder.
         </p>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2" aria-label="Formas rápidas de encontrar brincadeiras">
+        <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-500/10 to-blue-500/5 p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2"><span className="inline-flex size-9 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300"><Lightbulb className="size-5" /></span><div><p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Mais fácil e rápido</p><h2 className="font-bold">Criar com uma frase</h2></div></div>
+          <p className="mb-3 text-sm text-muted-foreground">Escreva do seu jeito. A Bluana entende o pedido e completa os detalhes que faltarem.</p>
+          <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); if (quickPhrase.trim().length >= 3 && !quickMutation.isPending) quickMutation.mutate(); }}>
+            <Textarea value={quickPhrase} onChange={(event) => setQuickPhrase(event.target.value)} maxLength={240} rows={2} placeholder="Ex.: quero uma brincadeira divertida para 15 jovens, sem usar materiais..." aria-label="Descreva a brincadeira em uma frase" />
+            <Button type="submit" className="w-full" disabled={quickPhrase.trim().length < 3 || quickMutation.isPending}>{quickMutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />} {quickMutation.isPending ? "Preparando sua ideia..." : "Criar pela minha frase"}</Button>
+          </form>
+          {quickError && <p role="alert" className="mt-3 text-sm text-destructive">{quickError}</p>}
+          {quickAnswer && <div className="mt-4 rounded-xl border border-border bg-background/70 p-3"><div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-primary" /> Sua brincadeira</div><div className="whitespace-pre-wrap break-words text-sm leading-6">{quickAnswer}</div><Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => { void navigator.clipboard?.writeText(quickAnswer); }}>Copiar</Button></div>}
+        </div>
+
+        <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/10 to-orange-500/5 p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2"><span className="inline-flex size-9 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300"><CalendarClock className="size-5" /></span><div><p className="text-xs font-bold uppercase tracking-wider text-amber-300">Novidade diária</p><h2 className="font-bold">Brincadeira sugerida de hoje</h2></div></div>
+          <p className="mb-3 text-sm text-muted-foreground">Uma ideia simples preparada pela IA para você usar no encontro de hoje.</p>
+          <Button type="button" variant="outline" className="w-full" onClick={() => dailyMutation.mutate()} disabled={dailyMutation.isPending}>{dailyMutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />} {dailyMutation.isPending ? "Preparando sugestão..." : dailyAnswer ? "Gerar outra sugestão de hoje" : "Preparar sugestão de hoje"}</Button>
+          {dailyError && <p role="alert" className="mt-3 text-sm text-destructive">{dailyError}</p>}
+          {dailyAnswer && <div className="mt-4 rounded-xl border border-border bg-background/70 p-3"><div className="mb-2 flex items-center gap-2 font-semibold"><PartyPopper className="size-4 text-primary" /> Ideia do dia</div><div className="whitespace-pre-wrap break-words text-sm leading-6">{dailyAnswer}</div><Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => { void navigator.clipboard?.writeText(dailyAnswer); }}>Copiar</Button><p className="mt-2 text-xs text-muted-foreground">A sugestão fica guardada neste aparelho durante o dia.</p></div>}
+        </div>
       </section>
 
       <section className="space-y-3" aria-labelledby="categories-title">
