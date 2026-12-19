@@ -156,3 +156,18 @@
     letter-spacing: -0.01em;
   }
 }
+
+
+@keyframes bluana-mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.bluana-mascot-float {
+  animation: bluana-mascot-float 4.5s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bluana-mascot-float { animation: none; }
+}
