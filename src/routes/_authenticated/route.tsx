@@ -2,6 +2,7 @@ import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/
 import { BookOpen, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand";
+import mascotBase64 from "@/assets/mascote-bluana.webp.b64?raw";
 import { MiniPlayer } from "@/components/mini-player";
 import { supabase } from "@/integrations/supabase/client";
 import { RecorderProvider } from "@/lib/recorder";
@@ -40,7 +41,7 @@ function AppLayout() {
       <RecorderProvider>
         <div className="min-h-dvh bg-background">
           <header className={pulpit ? "hidden" : "sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl"}>
-            <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+            <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
               <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Bluana, início">
                 <Logo className="size-11 rounded-full ring-2 ring-primary/30" />
                 <span className="min-w-0">
@@ -60,10 +61,22 @@ function AppLayout() {
                   </Link>
                 ))}
               </nav>
-              <Link to="/ajustes" aria-label="Abrir ajustes"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary">
-                <Settings className="size-5" aria-hidden="true" />
-              </Link>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <div className="bluana-mascot-float relative flex h-14 w-11 items-end justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#071b45]/80 shadow-[0_0_18px_rgba(37,99,235,.22)] sm:h-[3.7rem] sm:w-12" aria-label="Mascote Bluana">
+                  <img
+                    src={`data:image/webp;base64,${mascotBase64.trim()}`}
+                    alt="Mascote Bluana"
+                    width="128"
+                    height="192"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <Link to="/ajustes" aria-label="Abrir ajustes"
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary">
+                  <Settings className="size-5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </header>
 
