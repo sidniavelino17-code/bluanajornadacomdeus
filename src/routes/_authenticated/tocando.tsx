@@ -202,8 +202,12 @@ function NowPlaying() {
               <Slider aria-label="Volume" min={0} max={100} step={1} value={[Math.round(p.volume * 100)]} onValueChange={(v) => p.setVolume((v[0] ?? 0) / 100)} />
             </div>
 
+          </>
+        )}
+
             <div className="mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Fila de reprodução</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Roteiro · fila de reprodução</h2>
+              {p.prayerBackground && <p role="status" className="mt-2 text-sm text-muted-foreground">Fundo rápido tocando. Sua sequência permanece aqui.</p>}
               <ol className="mt-2 grid max-h-64 gap-1 overflow-y-auto">
                 {p.queue.map((q, i) => (
                   <li key={`${q.id}-${i}`} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-1.5", i === p.index && "bg-primary/15")}>
@@ -222,8 +226,6 @@ function NowPlaying() {
                 ))}
               </ol>
             </div>
-          </>
-        )}
       </section>
 
       {!independent && <section aria-label="Letra" className="min-w-0 rounded-3xl border border-border bg-card p-5">
