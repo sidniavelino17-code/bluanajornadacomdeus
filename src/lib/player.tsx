@@ -141,7 +141,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         });
       }
     };
-    const onPlay = () => isReal(audio) && !stateRef.current.prayerBackground && update({ isPlaying: true });
+    const onPlay = () => isReal(audio) && update({ isPlaying: true });
     const onPause = () => isReal(audio) && update({ isPlaying: false });
     const onEnded = () => isReal(audio) && endedRef.current();
     audio.addEventListener("timeupdate", onTime);
@@ -471,11 +471,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     const s = stateRef.current;
     const song = s.queue[s.index];
-    if (!audio || !song) return;
+    if (!audio) return;
     if (s.prayerBackground) {
       void finishPrayerBackground(0, true);
       return;
     }
+    if (!song) return;
     update({ miniPlayerHidden: false });
     if (!isReal(audio)) {
       unlock();
