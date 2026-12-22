@@ -33,10 +33,12 @@ interface State {
   /** True while the volume is going down towards a pause. */
   fading: boolean;
   meetingId: string | null;
+  prayerBackground: Song | null;
 }
 
 interface PlayerValue extends State {
   current: Song | null;
+  playPrayerBackground: (song: Song) => void;
   playQueue: (
     songs: Song[],
     start: number,
@@ -92,6 +94,7 @@ const initial: State = {
   muted: false,
   fading: false,
   meetingId: null,
+  prayerBackground: null,
 };
 
 function isReal(audio: HTMLAudioElement) {
@@ -103,6 +106,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(initial);
   const [progress, setProgress] = useState<Progress>({ currentTime: 0, duration: 0 });
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const prayerAudioRef = useRef<HTMLAudioElement | null>(null);
+  const prayerSessionRef = useRef<{ song: Song; variant: Variant; position: number; wasPlaying: boolean } | null>(null);
   const stateRef = useRef(state);
   const tokenRef = useRef(0);
   const unlockedRef = useRef(false);
@@ -121,6 +126,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = new Audio();
     audio.preload = "auto";
     audioRef.current = audio;
+    const prayerAudio = new Audio();
+    prayerAudio.preload = "auto";
+    prayerAudioRef.current = prayerAudio;
     const onTime = () => {
       if (isReal(audio)) {
         setProgress({
@@ -137,11 +145,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
     audio.addEventListener("ended", onEnded);
+    const onPrayerEnded = () => { void finishPrayerBackground(0); };
+    prayerAudio.addEventListener("ended", onPrayerEnded);
     return () => {
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
       audioRef.current = null;
+      prayerAudio.pause();
+      prayerAudio.removeAttribute("src");
+      prayerAudio.load();
+      prayerAudioRef.current = null;
       clearPreparedAudio();
     };
   }, [update]);
@@ -244,6 +258,78 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [ramp, update],
   );
 
+  const finishPrayerBackground = useCallback(async (fadeMs = 0) => {
+    const prayerAudio = prayerAudioRef.current;
+    if (!prayerAudio) return;
+    if (fadeMs > 0 && !prayerAudio.paused) {
+      const from = prayerAudio.volume;
+      const startedAt = Date.now();
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          const elapsed = Date.now() - startedAt;
+          prayerAudio.volume = Math.max(0, from * (1 - Math.min(1, elapsed / fadeMs)));
+          if (elapsed >= fadeMs) return resolve();
+          setTimeout(tick, 40);
+        };
+        tick();
+      });
+    }
+    prayerAudio.pause();
+    prayerAudio.removeAttribute("src");
+    prayerAudio.load();
+    const session = prayerSessionRef.current;
+    prayerSessionRef.current = null;
+    update({ prayerBackground: null });
+    if (session) {
+      const mainAudio = audioRef.current;
+      if (mainAudio) {
+        mainAudio.currentTime = session.position;
+        mainAudio.volume = stateRef.current.volume;
+        mainAudio.muted = stateRef.current.muted;
+      }
+      if (session.wasPlaying) void load(session.song, session.variant, session.position, true, true);
+    }
+  }, [load, update]);
+
+  const playPrayerBackground = useCallback((song: Song) => {
+    const prayerAudio = prayerAudioRef.current;
+    const mainAudio = audioRef.current;
+    if (!prayerAudio || !mainAudio) return;
+    if (!prayerSessionRef.current) {
+      const current = stateRef.current.queue[stateRef.current.index];
+      if (current && isReal(mainAudio)) {
+        prayerSessionRef.current = {
+          song: current,
+          variant: stateRef.current.variant,
+          position: mainAudio.currentTime,
+          wasPlaying: !mainAudio.paused,
+        };
+      }
+    }
+    mainAudio.pause();
+    const token = ++tokenRef.current;
+    void (async () => {
+      try {
+        const path = audioPath(song, "fundo");
+        if (!path) throw new Error("Fundo sem arquivo.");
+        const url = preparedAudio(path) ?? await getSignedUrl(path);
+        if (token !== tokenRef.current) return;
+        prayerAudio.pause();
+        prayerAudio.src = url;
+        prayerAudio.currentTime = 0;
+        prayerAudio.volume = stateRef.current.volume;
+        prayerAudio.muted = stateRef.current.muted;
+        await prayerAudio.play();
+        update({ prayerBackground: song, isPlaying: false, fading: false, loading: false });
+      } catch {
+        if (token === tokenRef.current) {
+          toast.error("Não foi possível carregar o fundo rápido.");
+          await finishPrayerBackground(0);
+        }
+      }
+    })();
+  }, [finishPrayerBackground, update]);
+
   const start = useCallback(
     (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant, readyUrl?: string, fadeIn = false) => {
       const song = queue[index];
@@ -274,6 +360,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const playQueue = useCallback(
     (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
+      if (stateRef.current.prayerBackground) {
+        const prayerAudio = prayerAudioRef.current;
+        prayerAudio?.pause();
+        prayerAudio?.removeAttribute("src");
+        prayerAudio?.load();
+        prayerSessionRef.current = null;
+        update({ prayerBackground: null });
+      }
       const song = songs[startIndex];
       if (!song) return;
       unlock();
@@ -413,6 +507,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [cancelFade, fadeOutAndPause, load, ramp, unlock, update]);
 
   const pause = useCallback(() => {
+    if (stateRef.current.prayerBackground) {
+      const prayerAudio = prayerAudioRef.current;
+      prayerAudio?.pause();
+      prayerAudio?.removeAttribute("src");
+      prayerAudio?.load();
+      prayerSessionRef.current = null;
+      update({ prayerBackground: null });
+    }
     switchRef.current++;
     tokenRef.current++;
     switchingRef.current = false;
@@ -432,12 +534,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const stopWithFade = useCallback(() => {
+    if (stateRef.current.prayerBackground) {
+      void finishPrayerBackground(STOP_FADE_MS);
+      return;
+    }
     switchRef.current++;
     tokenRef.current++;
     switchingRef.current = false;
     update({ loading: false });
     void fadeOutAndPause(STOP_FADE_MS);
-  }, [fadeOutAndPause, update]);
+  }, [fadeOutAndPause, finishPrayerBackground, update]);
 
   const setVariant = useCallback(
     (variant: Variant) => {
@@ -526,6 +632,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audioRef.current.volume = v;
         if (v > 0) audioRef.current.muted = false;
       }
+      if (prayerAudioRef.current) {
+        prayerAudioRef.current.volume = v;
+        if (v > 0) prayerAudioRef.current.muted = false;
+      }
       update(v > 0 ? { volume: v, muted: false, fading: false } : { volume: v, fading: false });
     },
     [update],
@@ -534,6 +644,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleMute = useCallback(() => {
     const muted = !stateRef.current.muted;
     if (audioRef.current) audioRef.current.muted = muted;
+    if (prayerAudioRef.current) prayerAudioRef.current.muted = muted;
     update({ muted });
   }, [update]);
 
@@ -588,6 +699,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       ...state,
       current,
       playQueue,
+      playPrayerBackground,
       jumpTo,
       toggle,
       pause,
@@ -611,6 +723,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       state,
       current,
       playQueue,
+      playPrayerBackground,
       jumpTo,
       toggle,
       pause,
