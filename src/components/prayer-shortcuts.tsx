@@ -41,8 +41,8 @@ export function PrayerShortcuts({ live = false }: { meetingId: string | null; li
         return <Button key={kind} variant="outline"
           className={cn('group h-auto min-h-[108px] min-w-0 flex-col justify-center gap-2 rounded-[1.35rem] border border-blue-500/75 bg-gradient-to-b from-blue-950/95 via-[#071633] to-[#020817] px-1.5 py-3 text-center text-white shadow-[inset_0_1px_12px_rgba(0,105,255,.22),0_0_18px_-9px_rgba(0,145,255,.95)] transition-all hover:border-cyan-300 hover:shadow-[inset_0_1px_18px_rgba(0,130,255,.35),0_0_22px_-6px_rgba(0,190,255,.95)] focus-visible:ring-cyan-300 sm:min-h-[124px] sm:gap-2.5',
             live && 'min-h-[116px]')}
-          aria-pressed={active} aria-label={`${label}${background ? ', tocar fundo' : ', configurar áudio'}`}
-          onClick={() => background ? p.playPrayerBackground(prayerSong(background)) : setConfigure(true)}>
+          aria-pressed={active} aria-label={`${label}${active ? ', encerrar fundo' : background ? ', tocar fundo' : ', configurar áudio'}`}
+          type="button" onClick={() => background ? (active ? p.stopWithFade() : p.playPrayerBackground(prayerSong(background))) : setConfigure(true)}>
           <Icon className={cn('size-8 shrink-0 text-white transition-transform group-hover:scale-110 sm:size-9', active && 'text-cyan-200')} strokeWidth={1.8} />
           <span className="max-w-full text-[11px] font-semibold leading-tight sm:text-sm">{label}</span>
           {!background && <span className="text-[10px] font-normal text-blue-100/65 sm:text-xs">Enviar áudio</span>}
