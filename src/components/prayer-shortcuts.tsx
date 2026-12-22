@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 const shortcutIcons = { forte: Flame, clamor: ShieldPlus, buscar: HandHeart };
 
-export function PrayerShortcuts({ meetingId, live = false }: { meetingId: string | null; live?: boolean }) {
+export function PrayerShortcuts({ live = false }: { meetingId: string | null; live?: boolean }) {
   const { data: backgrounds } = useSuspenseQuery(prayerBackgroundsQuery);
   const p = usePlayer();
   const queryClient = useQueryClient();
@@ -50,10 +50,15 @@ export function PrayerShortcuts({ meetingId, live = false }: { meetingId: string
         </Button>;
       })}
     </div>
-    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Toque para trocar o fundo com transição suave.</p>
-    <Button variant="secondary" className="mt-3 min-h-12 w-full rounded-2xl border border-white/5 bg-slate-900/80 text-sm text-slate-200 hover:bg-slate-800"
+    <p role="status" className="mt-3 text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+      {p.prayerBackground && p.current
+        ? <>Roteiro em pausa · {p.index + 1} de {p.queue.length} · <strong className="text-foreground">{p.current.title}</strong></>
+        : 'Troque de fundo sem perder o ponto do roteiro.'}
+    </p>
+    <Button variant="secondary" className="mt-3 h-auto min-h-12 w-full whitespace-normal rounded-2xl border border-white/5 bg-slate-900/80 text-sm text-slate-200 hover:bg-slate-800"
       disabled={!p.isPlaying && !p.loading && !p.prayerBackground} onClick={p.fading ? p.cancelFade : p.stopWithFade}>
-      {p.fading ? 'Cancelar encerramento' : p.prayerBackground ? 'Encerrar fundo e voltar ao roteiro (4 s)' : 'Encerrar com fade (4 s)'}
+      {p.fading ? 'Cancelar encerramento' : p.prayerBackground && p.current
+        ? 'Encerrar fundo e voltar ao roteiro (4 s)' : 'Encerrar com fade (4 s)'}
     </Button>
     <Dialog open={configure} onOpenChange={setConfigure}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">

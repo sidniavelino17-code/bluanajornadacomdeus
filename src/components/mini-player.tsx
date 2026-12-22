@@ -32,7 +32,7 @@ export function MiniPlayer() {
         <Link to="/tocando" className="min-w-0 flex-1">
           <p className="whitespace-normal [overflow-wrap:anywhere] text-sm font-semibold">{p.current.title}</p>
           <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">
-            {p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
+            {p.prayerBackground ? `${p.prayerBackground.title} tocando · Roteiro em pausa` : p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : p.current.artist || "Com voz"}
           </p>
         </Link>
         <button
@@ -46,7 +46,7 @@ export function MiniPlayer() {
         </button>
         </div>
         <div className="flex shrink-0 items-center justify-end gap-1">
-          <VariantToggle size="sm" />
+          {!p.prayerBackground && <VariantToggle size="sm" />}
           <button type="button" className={`${round} hidden sm:inline-flex`} onClick={p.prev} aria-label="Música anterior">
             <SkipBack className="size-5" />
           </button>
@@ -54,7 +54,7 @@ export function MiniPlayer() {
             type="button"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
             onClick={p.toggle}
-            aria-label={p.isPlaying ? "Pausar" : "Tocar"}
+            aria-label={p.prayerBackground ? "Voltar ao roteiro" : p.isPlaying ? "Pausar" : "Tocar"}
           >
             {p.loading ? (
               <Loader2 className="size-5 animate-spin" />

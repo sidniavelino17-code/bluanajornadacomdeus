@@ -66,7 +66,7 @@ function NowPlaying() {
   if (!p.current) {
     return (
       <div className="mx-auto max-w-md py-6 text-center">
-        <h1 className="text-2xl font-bold">Nada tocando agora</h1>
+        <h1 className="text-2xl font-bold">{p.prayerBackground?.title ?? "Nada tocando agora"}</h1>
         <p className="mt-2 text-muted-foreground">Abra uma reunião e toque uma música para ela aparecer aqui.</p>
         <PrayerShortcuts meetingId={null} />
         <Button asChild className="mt-6 min-h-11">
@@ -111,7 +111,7 @@ function NowPlaying() {
           <button
             type="button"
             onClick={p.toggle}
-            aria-label={p.isPlaying ? "Pausar" : "Tocar"}
+            aria-label={p.prayerBackground ? "Voltar ao roteiro" : p.isPlaying ? "Pausar" : "Tocar"}
             className={cn(
               "inline-flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow transition-transform hover:scale-105",
               live ? "size-24" : "size-18",
@@ -144,11 +144,13 @@ function NowPlaying() {
           <SeekBar />
         </div>
 
-        <div className="mt-4">
-          <VariantToggle size="lg" />
-        </div>
+        {!p.prayerBackground && (
+          <div className="mt-4">
+            <VariantToggle size="lg" />
+          </div>
+        )}
 
-        {song.chorus_path && (
+        {!p.prayerBackground && song.chorus_path && (
           <div className="mt-3 rounded-xl border border-border bg-background/40 p-3">
             <p className="mb-2 text-xs font-semibold text-muted-foreground">Quando o refrão acabar</p>
             <div className="grid gap-2 sm:grid-cols-2">

@@ -15,7 +15,16 @@ vi.mock('../lib/library', () => ({
 
 let audioInstances: TestAudio[] = [];
 class TestAudio extends EventTarget {
-  src = '';
+  private source = '';
+  get src() { return this.source; }
+  set src(value: string) {
+    this.source = value;
+    this.currentTime = 0;
+    this.paused = true;
+    if (value) queueMicrotask(() => {
+      if (this.source === value) this.dispatchEvent(new Event('loadedmetadata'));
+    });
+  }
   volume = 1;
   muted = false;
   paused = true;
@@ -65,6 +74,10 @@ function Controls() {
     ))}
     <button onClick={p.stopWithFade}>Fade</button>
     <button onClick={p.pause}>Parar</button>
+    <button onClick={p.toggle}>Tocar</button>
+    <button onClick={p.cancelFade}>Cancelar</button>
+    <button onClick={p.next}>Avançar</button>
+    <output data-testid="position">{p.meetingId} / {p.index} / {p.variant}</output>
     <output>{p.current?.title} / fila: {p.queue.length} / fundo: {p.prayerBackground?.id ?? 'nenhum'}</output>
   </>;
 }
@@ -79,8 +92,24 @@ async function advance(ms: number) {
     await vi.advanceTimersByTimeAsync(ms);
   });
 }
-function mainAudio() { return audioInstances[0]!; }
-function prayerAudio() { return audioInstances[1]!; }
+function audio() { return audioInstances[0]!; }
+
+async function play(name: string) {
+  await click(name);
+  await advance(3200); // Allow both 1.5s ramps to finish, including the last timer tick.
+}
+
+async function startSetlist() {
+  await play('Música');
+  audio().currentTime = 23;
+}
+
+async function endTrack() {
+  await act(async () => {
+    audio().pause();
+    audio().dispatchEvent(new Event('ended'));
+  });
+}
 
 beforeEach(() => {
   audioInstances = [];
@@ -95,74 +124,133 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it('plays a quick background in a separate audio channel and preserves the music queue', async () => {
-  await click('Música');
-  await advance(0);
-  expect(mainAudio().src).toContain('music.wav');
-  mainAudio().currentTime = 23;
+it('keeps the queue, meeting and current song while the shortcut plays on the same player', async () => {
+  await startSetlist();
+  await play('forte');
 
-  await click('forte');
-  await advance(0);
-
-  expect(mainAudio().paused).toBe(true);
-  expect(prayerAudio().src).toContain('forte.wav');
-  expect(prayerAudio().paused).toBe(false);
+  expect(audioInstances).toHaveLength(1);
+  expect(audio().src).toContain('forte.wav');
+  expect(audio().paused).toBe(false);
   expect(screen.getByText('Música do roteiro / fila: 2 / fundo: prayer:forte')).toBeInTheDocument();
+  expect(screen.getByTestId('position')).toHaveTextContent('meeting-1 / 0 / voz');
+  expect(logPlay).toHaveBeenCalledTimes(1);
 });
 
-it('fades the quick background over four seconds and resumes the previous music', async () => {
-  await click('Música');
-  await advance(0);
-  expect(mainAudio().src).toContain('music.wav');
-  mainAudio().currentTime = 23;
-
-  await click('forte');
-  await advance(0);
+it('fades the background over four seconds and resumes at the exact saved position', async () => {
+  await startSetlist();
+  await play('forte');
+  audio().currentTime = 7;
   await click('Fade');
   await advance(2000);
-
-  expect(prayerAudio().volume).toBeCloseTo(0.5, 1);
-  expect(prayerAudio().paused).toBe(false);
-
+  expect(audio().volume).toBeCloseTo(0.5, 1);
+  expect(audio().src).toContain('forte.wav');
   await advance(2000);
-  expect(mainAudio().paused).toBe(false);
-  expect(prayerAudio().paused).toBe(true);
+  expect(audio().src).toContain('music.wav');
+  expect(audio().currentTime).toBe(23);
+  expect(audio().paused).toBe(false);
   expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
+  expect(logPlay).toHaveBeenCalledTimes(1);
 });
 
-it('immediate pause stops the quick background without replacing the saved queue', async () => {
-  await click('Música');
-  await advance(0);
-  expect(mainAudio().src).toContain('music.wav');
-
-  await click('clamor');
-  await advance(0);
+it('stops immediately without losing the saved queue or automatically restarting music', async () => {
+  await startSetlist();
+  await play('clamor');
   await click('Parar');
-
-  expect(prayerAudio().paused).toBe(true);
-  expect(mainAudio().paused).toBe(true);
+  expect(audio().paused).toBe(true);
+  expect(audio().src).toContain('music.wav');
+  expect(audio().currentTime).toBe(23);
   expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
 });
 
-it('the latest shortcut wins when buttons are tapped rapidly', async () => {
-  await click('forte');
-  await click('clamor');
-  await click('buscar');
-  await advance(0);
-
-  expect(prayerAudio().src).toContain('buscar.wav');
-  expect(prayerAudio().paused).toBe(false);
+it('keeps an already paused song paused after a natural ending', async () => {
+  await startSetlist();
+  await click('Parar');
+  await play('buscar');
+  await endTrack();
+  expect(audio().paused).toBe(true);
+  expect(audio().src).toContain('music.wav');
+  expect(audio().currentTime).toBe(23);
 });
 
-it('keeps the current quick background if the next file cannot be loaded', async () => {
+it('keeps the original position across consecutive background changes and natural ending', async () => {
+  await startSetlist();
+  await play('forte');
+  audio().currentTime = 12;
+  await play('clamor');
+  await endTrack();
+  expect(audio().src).toContain('music.wav');
+  expect(audio().paused).toBe(false);
+  expect(audio().currentTime).toBe(23);
+  expect(screen.getByTestId('position')).toHaveTextContent('meeting-1 / 0 / voz');
+});
+
+it('returns to the setlist using play without overlapping audio', async () => {
+  await startSetlist();
+  await play('buscar');
+  await click('Tocar');
+  expect(audio().currentTime).toBe(23);
+  expect(audio().src).toContain('music.wav');
+  expect(audio().paused).toBe(false);
+  expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
+});
+
+it('cancels a background fade without restoring the song prematurely', async () => {
+  await startSetlist();
+  await play('forte');
+  await click('Fade');
+  await advance(1000);
+  await click('Cancelar');
+  await advance(5000);
+  expect(audio().src).toContain('forte.wav');
+  expect(audio().volume).toBe(1);
+  expect(audio().paused).toBe(false);
+});
+
+it('does not restore an old song after advancing during a fade', async () => {
+  await startSetlist();
+  await play('forte');
+  await click('Fade');
+  await advance(500);
+  await click('Avançar');
+  await advance(5000);
+  expect(screen.getByText('Próxima música / fila: 2 / fundo: nenhum')).toBeInTheDocument();
+  expect(audio().currentTime).toBe(0);
+  expect(audio().paused).toBe(false);
+});
+
+it('plays only the last shortcut on rapid taps and can finish without a setlist', async () => {
   await click('forte');
-  await advance(0);
-  expect(prayerAudio().src).toContain('forte.wav');
-
-  vi.mocked(getSignedUrl).mockRejectedValueOnce(new Error('offline'));
   await click('clamor');
-  await advance(0);
+  await play('buscar');
+  expect(audio().src).toContain('buscar.wav');
+  expect(audio().paused).toBe(false);
+  await endTrack();
+  expect(audio().paused).toBe(true);
+  expect(audio().src).toBe('');
+  expect(logPlay).not.toHaveBeenCalled();
+});
 
-  expect(prayerAudio().src).toBe('');
-  expect(prayerAudio().paused).toBe(true);
+it('keeps the active background when the next URL cannot be resolved', async () => {
+  await startSetlist();
+  await play('forte');
+  vi.mocked(getSignedUrl).mockRejectedValueOnce(new Error('offline'));
+  await play('clamor');
+  expect(audio().src).toContain('forte.wav');
+  expect(audio().paused).toBe(false);
+  expect(screen.getByText('Música do roteiro / fila: 2 / fundo: prayer:forte')).toBeInTheDocument();
+  await endTrack();
+  expect(audio().currentTime).toBe(23);
+});
+
+it('does not restart a delayed shortcut after an immediate stop', async () => {
+  await startSetlist();
+  let resolveUrl!: (url: string) => void;
+  vi.mocked(getSignedUrl).mockReturnValueOnce(new Promise<string>((resolve) => { resolveUrl = resolve; }));
+  await click('clamor');
+  await click('Parar');
+  await act(async () => { resolveUrl('https://example.com/clamor.wav'); });
+  await advance(5000);
+  expect(audio().src).toContain('music.wav');
+  expect(audio().paused).toBe(true);
+  expect(audio().currentTime).toBe(23);
 });
