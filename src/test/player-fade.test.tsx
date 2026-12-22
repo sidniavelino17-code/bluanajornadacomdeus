@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PlayerProvider, usePlayer } from '../lib/player';
 import { prayerSong, type PrayerKind } from '../lib/prayer-backgrounds';
@@ -98,7 +98,7 @@ afterEach(() => {
 it('plays a quick background in a separate audio channel and preserves the music queue', async () => {
   await click('Música');
   await advance(0);
-  await waitFor(() => expect(mainAudio().src).toContain('music.wav'));
+  expect(mainAudio().src).toContain('music.wav');
   mainAudio().currentTime = 23;
 
   await click('forte');
@@ -113,7 +113,7 @@ it('plays a quick background in a separate audio channel and preserves the music
 it('fades the quick background over four seconds and resumes the previous music', async () => {
   await click('Música');
   await advance(0);
-  await waitFor(() => expect(mainAudio().src).toContain('music.wav'));
+  expect(mainAudio().src).toContain('music.wav');
   mainAudio().currentTime = 23;
 
   await click('forte');
@@ -125,7 +125,7 @@ it('fades the quick background over four seconds and resumes the previous music'
   expect(prayerAudio().paused).toBe(false);
 
   await advance(2000);
-  await waitFor(() => expect(mainAudio().paused).toBe(false));
+  expect(mainAudio().paused).toBe(false);
   expect(prayerAudio().paused).toBe(true);
   expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
 });
@@ -133,7 +133,7 @@ it('fades the quick background over four seconds and resumes the previous music'
 it('immediate pause stops the quick background without replacing the saved queue', async () => {
   await click('Música');
   await advance(0);
-  await waitFor(() => expect(mainAudio().src).toContain('music.wav'));
+  expect(mainAudio().src).toContain('music.wav');
 
   await click('clamor');
   await advance(0);
@@ -157,7 +157,7 @@ it('the latest shortcut wins when buttons are tapped rapidly', async () => {
 it('keeps the current quick background if the next file cannot be loaded', async () => {
   await click('forte');
   await advance(0);
-  await waitFor(() => expect(prayerAudio().src).toContain('forte.wav'));
+  expect(prayerAudio().src).toContain('forte.wav');
 
   vi.mocked(getSignedUrl).mockRejectedValueOnce(new Error('offline'));
   await click('clamor');
