@@ -122,6 +122,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState(stateRef.current);
   }, []);
 
+  const cancelPendingAudio = useCallback(() => {
+    switchRef.current++;
+    tokenRef.current++;
+    fadeRef.current++;
+    switchingRef.current = false;
+  }, []);
+
   useEffect(() => {
     const audio = new Audio();
     audio.preload = "auto";
@@ -143,9 +150,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("pause", onPause);
     audio.addEventListener("ended", onEnded);
     return () => {
-      tokenRef.current++;
-      switchRef.current++;
-      fadeRef.current++;
+      cancelPendingAudio();
       audio.removeEventListener("timeupdate", onTime);
       audio.removeEventListener("durationchange", onTime);
       audio.removeEventListener("play", onPlay);
@@ -157,7 +162,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audioRef.current = null;
       clearPreparedAudio();
     };
-  }, [update]);
+  }, [cancelPendingAudio, update]);
 
   /** Moves the volume between two levels; resolves false when another action took over. */
   const ramp = useCallback((from: number, to: number, ms: number) => {
@@ -263,10 +268,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     const session = prayerSessionRef.current;
     if (!audio || !session) return;
-    const id = ++switchRef.current;
-    switchingRef.current = false;
-    tokenRef.current++;
-    fadeRef.current++;
+    cancelPendingAudio();
+    const id = switchRef.current;
     update({ loading: false });
     if (fadeMs && !audio.paused) {
       update({ fading: true });
@@ -281,7 +284,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const { queue, index, variant } = stateRef.current;
     const song = queue[index];
     if (song) void load(song, variant, session.position, resume ?? session.wasPlaying, true);
-  }, [load, ramp, update]);
+  }, [cancelPendingAudio, load, ramp, update]);
 
   const start = useCallback(
     (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant, readyUrl?: string, fadeIn = false) => {
@@ -499,13 +502,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       void finishPrayerBackground(0, false);
       return;
     }
-    switchRef.current++;
-    tokenRef.current++;
-    switchingRef.current = false;
+    cancelPendingAudio();
     update({ loading: false });
     cancelFade();
     audioRef.current?.pause();
-  }, [cancelFade, finishPrayerBackground, update]);
+  }, [cancelFade, cancelPendingAudio, finishPrayerBackground, update]);
 
   const closeMiniPlayer = useCallback(() => {
     pause();
@@ -525,12 +526,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       void finishPrayerBackground(STOP_FADE_MS);
       return;
     }
-    switchRef.current++;
-    tokenRef.current++;
-    switchingRef.current = false;
+    cancelPendingAudio();
     update({ loading: false });
     void fadeOutAndPause(STOP_FADE_MS);
-  }, [fadeOutAndPause, finishPrayerBackground, update]);
+  }, [cancelPendingAudio, fadeOutAndPause, finishPrayerBackground, update]);
 
   const setVariant = useCallback(
     (variant: Variant) => {

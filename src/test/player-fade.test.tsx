@@ -254,3 +254,23 @@ it('does not restart a delayed shortcut after an immediate stop', async () => {
   expect(audio().paused).toBe(true);
   expect(audio().currentTime).toBe(23);
 });
+
+it('keeps playing the same music if the first background URL is unavailable', async () => {
+  await startSetlist();
+  vi.mocked(getSignedUrl).mockRejectedValueOnce(new Error('offline'));
+  await play('buscar');
+  expect(audio().src).toContain('music.wav');
+  expect(audio().currentTime).toBe(23);
+  expect(audio().paused).toBe(false);
+  expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
+});
+
+it('restores the song if the background file cannot play after its URL is loaded', async () => {
+  await startSetlist();
+  vi.spyOn(audio(), 'play').mockRejectedValueOnce(new Error('invalid audio'));
+  await play('forte');
+  expect(audio().src).toContain('music.wav');
+  expect(audio().currentTime).toBe(23);
+  expect(audio().paused).toBe(false);
+  expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
+});
