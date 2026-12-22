@@ -360,6 +360,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const playQueue = useCallback(
     (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
+      if (stateRef.current.prayerBackground) {
+        const prayerAudio = prayerAudioRef.current;
+        prayerAudio?.pause();
+        prayerAudio?.removeAttribute("src");
+        prayerAudio?.load();
+        prayerSessionRef.current = null;
+        update({ prayerBackground: null });
+      }
       const song = songs[startIndex];
       if (!song) return;
       unlock();
