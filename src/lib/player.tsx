@@ -507,6 +507,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [cancelFade, fadeOutAndPause, load, ramp, unlock, update]);
 
   const pause = useCallback(() => {
+    if (stateRef.current.prayerBackground) {
+      const prayerAudio = prayerAudioRef.current;
+      prayerAudio?.pause();
+      prayerAudio?.removeAttribute("src");
+      prayerAudio?.load();
+      prayerSessionRef.current = null;
+      update({ prayerBackground: null });
+    }
     switchRef.current++;
     tokenRef.current++;
     switchingRef.current = false;
@@ -624,6 +632,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audioRef.current.volume = v;
         if (v > 0) audioRef.current.muted = false;
       }
+      if (prayerAudioRef.current) {
+        prayerAudioRef.current.volume = v;
+        if (v > 0) prayerAudioRef.current.muted = false;
+      }
       update(v > 0 ? { volume: v, muted: false, fading: false } : { volume: v, fading: false });
     },
     [update],
@@ -632,6 +644,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleMute = useCallback(() => {
     const muted = !stateRef.current.muted;
     if (audioRef.current) audioRef.current.muted = muted;
+    if (prayerAudioRef.current) prayerAudioRef.current.muted = muted;
     update({ muted });
   }, [update]);
 
