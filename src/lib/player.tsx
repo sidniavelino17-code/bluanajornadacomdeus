@@ -106,8 +106,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(initial);
   const [progress, setProgress] = useState<Progress>({ currentTime: 0, duration: 0 });
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const prayerAudioRef = useRef<HTMLAudioElement | null>(null);
-  const prayerSessionRef = useRef<{ song: Song; variant: Variant; position: number; wasPlaying: boolean } | null>(null);
+  // Keep the queue, index and variant intact while the same audio element plays a shortcut.
+  const prayerSessionRef = useRef<{ position: number; wasPlaying: boolean } | null>(null);
   const stateRef = useRef(state);
   const tokenRef = useRef(0);
   const unlockedRef = useRef(false);
@@ -122,22 +122,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState(stateRef.current);
   }, []);
 
+  const cancelPendingAudio = useCallback(() => {
+    switchRef.current++;
+    tokenRef.current++;
+    fadeRef.current++;
+    switchingRef.current = false;
+  }, []);
+
   useEffect(() => {
     const audio = new Audio();
     audio.preload = "auto";
     audioRef.current = audio;
-    const prayerAudio = new Audio();
-    prayerAudio.preload = "auto";
-    prayerAudioRef.current = prayerAudio;
     const onTime = () => {
-      if (isReal(audio)) {
+      if (isReal(audio) && !stateRef.current.prayerBackground) {
         setProgress({
           currentTime: audio.currentTime,
           duration: Number.isFinite(audio.duration) ? audio.duration : 0,
         });
       }
     };
-    const onPlay = () => isReal(audio) && update({ isPlaying: true });
+    const onPlay = () => isReal(audio) && !stateRef.current.prayerBackground && update({ isPlaying: true });
     const onPause = () => isReal(audio) && update({ isPlaying: false });
     const onEnded = () => isReal(audio) && endedRef.current();
     audio.addEventListener("timeupdate", onTime);
@@ -145,20 +149,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
     audio.addEventListener("ended", onEnded);
-    const onPrayerEnded = () => { void finishPrayerBackground(0); };
-    prayerAudio.addEventListener("ended", onPrayerEnded);
     return () => {
+      cancelPendingAudio();
+      audio.removeEventListener("timeupdate", onTime);
+      audio.removeEventListener("durationchange", onTime);
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("ended", onEnded);
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
       audioRef.current = null;
-      prayerAudio.pause();
-      prayerAudio.removeAttribute("src");
-      prayerAudio.load();
-      prayerAudioRef.current = null;
       clearPreparedAudio();
     };
-  }, [update]);
+  }, [cancelPendingAudio, update]);
 
   /** Moves the volume between two levels; resolves false when another action took over. */
   const ramp = useCallback((from: number, to: number, ms: number) => {
@@ -227,7 +231,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const url = readyUrl ?? preparedAudio(path) ?? (await getSignedUrl(path));
         if (token !== tokenRef.current) return;
         audio.src = url;
-        setProgress({ currentTime: position, duration: 0 });
+        if (!stateRef.current.prayerBackground) setProgress({ currentTime: position, duration: 0 });
         audio.volume = fadeIn && autoplay ? 0 : stateRef.current.volume;
         audio.muted = stateRef.current.muted;
         if (position > 0) {
@@ -247,10 +251,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (fadeIn && autoplay && token === tokenRef.current) {
           void ramp(0, stateRef.current.volume, fadeMs);
         }
+        return true;
       } catch (error) {
         if (token !== tokenRef.current) return;
         if (error instanceof DOMException && error.name === "AbortError") return;
         toast.error(`Não foi possível tocar "${song.title}".`);
+        return false;
       } finally {
         if (token === tokenRef.current) update({ loading: false });
       }
@@ -258,77 +264,27 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [ramp, update],
   );
 
-  const finishPrayerBackground = useCallback(async (fadeMs = 0) => {
-    const prayerAudio = prayerAudioRef.current;
-    if (!prayerAudio) return;
-    if (fadeMs > 0 && !prayerAudio.paused) {
-      const from = prayerAudio.volume;
-      const startedAt = Date.now();
-      await new Promise<void>((resolve) => {
-        const tick = () => {
-          const elapsed = Date.now() - startedAt;
-          prayerAudio.volume = Math.max(0, from * (1 - Math.min(1, elapsed / fadeMs)));
-          if (elapsed >= fadeMs) return resolve();
-          setTimeout(tick, 40);
-        };
-        tick();
-      });
-    }
-    prayerAudio.pause();
-    prayerAudio.removeAttribute("src");
-    prayerAudio.load();
+  const finishPrayerBackground = useCallback(async (fadeMs = 0, resume?: boolean) => {
+    const audio = audioRef.current;
     const session = prayerSessionRef.current;
+    if (!audio || !session) return;
+    cancelPendingAudio();
+    const id = switchRef.current;
+    update({ loading: false });
+    if (fadeMs && !audio.paused) {
+      update({ fading: true });
+      const done = await ramp(audio.volume, 0, fadeMs);
+      if (!done || id !== switchRef.current) return;
+    }
     prayerSessionRef.current = null;
-    update({ prayerBackground: null });
-    if (session) {
-      const mainAudio = audioRef.current;
-      if (mainAudio) {
-        mainAudio.currentTime = session.position;
-        mainAudio.volume = stateRef.current.volume;
-        mainAudio.muted = stateRef.current.muted;
-      }
-      if (session.wasPlaying) void load(session.song, session.variant, session.position, true, true);
-    }
-  }, [load, update]);
-
-  const playPrayerBackground = useCallback((song: Song) => {
-    const prayerAudio = prayerAudioRef.current;
-    const mainAudio = audioRef.current;
-    if (!prayerAudio || !mainAudio) return;
-    if (!prayerSessionRef.current) {
-      const current = stateRef.current.queue[stateRef.current.index];
-      if (current && isReal(mainAudio)) {
-        prayerSessionRef.current = {
-          song: current,
-          variant: stateRef.current.variant,
-          position: mainAudio.currentTime,
-          wasPlaying: !mainAudio.paused,
-        };
-      }
-    }
-    mainAudio.pause();
-    const token = ++tokenRef.current;
-    void (async () => {
-      try {
-        const path = audioPath(song, "fundo");
-        if (!path) throw new Error("Fundo sem arquivo.");
-        const url = preparedAudio(path) ?? await getSignedUrl(path);
-        if (token !== tokenRef.current) return;
-        prayerAudio.pause();
-        prayerAudio.src = url;
-        prayerAudio.currentTime = 0;
-        prayerAudio.volume = stateRef.current.volume;
-        prayerAudio.muted = stateRef.current.muted;
-        await prayerAudio.play();
-        update({ prayerBackground: song, isPlaying: false, fading: false, loading: false });
-      } catch {
-        if (token === tokenRef.current) {
-          toast.error("Não foi possível carregar o fundo rápido.");
-          await finishPrayerBackground(0);
-        }
-      }
-    })();
-  }, [finishPrayerBackground, update]);
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    update({ prayerBackground: null, fading: false, isPlaying: false });
+    const { queue, index, variant } = stateRef.current;
+    const song = queue[index];
+    if (song) void load(song, variant, session.position, resume ?? session.wasPlaying, true);
+  }, [cancelPendingAudio, load, ramp, update]);
 
   const start = useCallback(
     (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant, readyUrl?: string, fadeIn = false) => {
@@ -346,7 +302,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       switchRef.current++;
       switchingRef.current = false;
       beforeChorusRef.current = 0;
-      update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false });
+      prayerSessionRef.current = null;
+      update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true, fadeIn, readyUrl, SWITCH_FADE_MS);
       if (!isPrayerSong(song)) void logPlay(song, meetingId, variant)
@@ -358,50 +315,76 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [load, queryClient, update],
   );
 
-  const playQueue = useCallback(
-    (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
-      if (stateRef.current.prayerBackground) {
-        const prayerAudio = prayerAudioRef.current;
-        prayerAudio?.pause();
-        prayerAudio?.removeAttribute("src");
-        prayerAudio?.load();
-        prayerSessionRef.current = null;
-        update({ prayerBackground: null });
-      }
-      const song = songs[startIndex];
-      if (!song) return;
+  /** Resolve the new file before interrupting the current audio. Only the last tap can switch it. */
+  const switchAudio = useCallback(
+    (path: string, onReady: (url: string) => void) => {
       unlock();
-      const audio = audioRef.current;
-      const wasPlaying = !!audio && isReal(audio) && !audio.paused;
-      if (!wasPlaying) { start(songs, startIndex, meetingId, preferredVariant, undefined, true); return; }
-      const variant = preferredVariant && audioPath(song, preferredVariant) ? preferredVariant
-        : song.audio_path ? 'voz' : song.backing_path ? 'fundo' : 'refrao';
-      const path = audioPath(song, variant);
-      if (!path) { toast.error('Este áudio ainda não foi enviado.'); return; }
       const switchId = ++switchRef.current;
       tokenRef.current++;
-      fadeRef.current++;
+      if (switchingRef.current || stateRef.current.fading) cancelFade();
       switchingRef.current = true;
       update({ loading: true, fading: false });
       void (async () => {
         try {
-          // Resolve first: a connection error must not stop the sound already on air.
           const url = preparedAudio(path) ?? await getSignedUrl(path);
           if (switchId !== switchRef.current) return;
-          if (audio && !audio.paused && !(await ramp(audio.volume, 0, SWITCH_FADE_MS))) return;
+          const audio = audioRef.current;
+          if (audio && isReal(audio) && !audio.paused && !(await ramp(audio.volume, 0, SWITCH_FADE_MS))) return;
           if (switchId !== switchRef.current) return;
-          start(songs, startIndex, meetingId, variant, url, true);
+          switchingRef.current = false;
+          onReady(url);
         } catch {
-          if (switchId === switchRef.current) toast.error('Não foi possível carregar o próximo áudio. O som atual foi mantido.');
+          if (switchId === switchRef.current) toast.error("Não foi possível carregar o próximo áudio. O som atual foi mantido.");
         } finally {
-          if (switchId === switchRef.current) {
+          if (switchId === switchRef.current && switchingRef.current) {
             switchingRef.current = false;
             update({ loading: false });
           }
         }
       })();
     },
-    [start, unlock, ramp, update],
+    [cancelFade, unlock, ramp, update],
+  );
+
+  const playPrayerBackground = useCallback((song: Song) => {
+    const path = audioPath(song, "fundo");
+    if (!path) {
+      toast.error("Fundo sem arquivo.");
+      return;
+    }
+    switchAudio(path, (url) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      // A second shortcut must keep the original song's timestamp and play/pause state.
+      prayerSessionRef.current ??= {
+        position: isReal(audio) ? audio.currentTime : 0,
+        wasPlaying: isReal(audio) && !audio.paused,
+      };
+      audio.pause();
+      update({ prayerBackground: song, isPlaying: false, miniPlayerHidden: false });
+      void load(song, "fundo", 0, true, true, url, SWITCH_FADE_MS).then((ok) => {
+        if (ok === false && stateRef.current.prayerBackground === song) void finishPrayerBackground();
+      });
+    });
+  }, [finishPrayerBackground, load, switchAudio, update]);
+
+  const playQueue = useCallback(
+    (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
+      const song = songs[startIndex];
+      if (!song) return;
+      const audio = audioRef.current;
+      if (!audio || !isReal(audio) || audio.paused) {
+        unlock();
+        start(songs, startIndex, meetingId, preferredVariant, undefined, true);
+        return;
+      }
+      const variant = preferredVariant && audioPath(song, preferredVariant) ? preferredVariant
+        : song.audio_path ? "voz" : song.backing_path ? "fundo" : "refrao";
+      const path = audioPath(song, variant);
+      if (!path) { toast.error("Este áudio ainda não foi enviado."); return; }
+      switchAudio(path, (url) => start(songs, startIndex, meetingId, variant, url, true));
+    },
+    [start, unlock, switchAudio],
   );
 
   const jumpTo = useCallback(
@@ -431,7 +414,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const prev = useCallback(() => {
     const s = stateRef.current;
     const audio = audioRef.current;
-    if (audio && audio.currentTime > 3) {
+    if (audio && !s.prayerBackground && audio.currentTime > 3) {
       audio.currentTime = 0;
       return;
     }
@@ -448,6 +431,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const s = stateRef.current;
     const audio = audioRef.current;
     if (!audio || switchingRef.current) return;
+    if (s.prayerBackground) {
+      void finishPrayerBackground();
+      return;
+    }
     const song = s.queue[s.index];
     const action = chorusEndAction(s.variant, s.chorusEndMode, !!song?.backing_path);
     if (action === "stop") {
@@ -485,6 +472,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const s = stateRef.current;
     const song = s.queue[s.index];
     if (!audio || !song) return;
+    if (s.prayerBackground) {
+      void finishPrayerBackground(0, true);
+      return;
+    }
     update({ miniPlayerHidden: false });
     if (!isReal(audio)) {
       unlock();
@@ -504,24 +495,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } else {
       void fadeOutAndPause(FADE_MS);
     }
-  }, [cancelFade, fadeOutAndPause, load, ramp, unlock, update]);
+  }, [cancelFade, fadeOutAndPause, finishPrayerBackground, load, ramp, unlock, update]);
 
   const pause = useCallback(() => {
     if (stateRef.current.prayerBackground) {
-      const prayerAudio = prayerAudioRef.current;
-      prayerAudio?.pause();
-      prayerAudio?.removeAttribute("src");
-      prayerAudio?.load();
-      prayerSessionRef.current = null;
-      update({ prayerBackground: null });
+      void finishPrayerBackground(0, false);
+      return;
     }
-    switchRef.current++;
-    tokenRef.current++;
-    switchingRef.current = false;
+    cancelPendingAudio();
     update({ loading: false });
     cancelFade();
     audioRef.current?.pause();
-  }, [cancelFade, update]);
+  }, [cancelFade, cancelPendingAudio, finishPrayerBackground, update]);
 
   const closeMiniPlayer = useCallback(() => {
     pause();
@@ -529,8 +514,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [pause, update]);
 
   const fadeOutForPrayer = useCallback(
-    () => void fadeOutAndPause(PRAYER_FADE_MS),
-    [fadeOutAndPause],
+    () => {
+      if (stateRef.current.prayerBackground) void finishPrayerBackground(PRAYER_FADE_MS, false);
+      else void fadeOutAndPause(PRAYER_FADE_MS);
+    },
+    [fadeOutAndPause, finishPrayerBackground],
   );
 
   const stopWithFade = useCallback(() => {
@@ -538,19 +526,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       void finishPrayerBackground(STOP_FADE_MS);
       return;
     }
-    switchRef.current++;
-    tokenRef.current++;
-    switchingRef.current = false;
+    cancelPendingAudio();
     update({ loading: false });
     void fadeOutAndPause(STOP_FADE_MS);
-  }, [fadeOutAndPause, finishPrayerBackground, update]);
+  }, [cancelPendingAudio, fadeOutAndPause, finishPrayerBackground, update]);
 
   const setVariant = useCallback(
     (variant: Variant) => {
       const audio = audioRef.current;
       const s = stateRef.current;
       const song = s.queue[s.index];
-      if (!audio || !song || variant === s.variant || s.loading || switchingRef.current) return;
+      if (!audio || !song || s.prayerBackground || variant === s.variant || s.loading || switchingRef.current) return;
       const path = audioPath(song, variant);
       if (!path) {
         toast.error(
@@ -632,10 +618,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audioRef.current.volume = v;
         if (v > 0) audioRef.current.muted = false;
       }
-      if (prayerAudioRef.current) {
-        prayerAudioRef.current.volume = v;
-        if (v > 0) prayerAudioRef.current.muted = false;
-      }
       update(v > 0 ? { volume: v, muted: false, fading: false } : { volume: v, fading: false });
     },
     [update],
@@ -644,14 +626,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleMute = useCallback(() => {
     const muted = !stateRef.current.muted;
     if (audioRef.current) audioRef.current.muted = muted;
-    if (prayerAudioRef.current) prayerAudioRef.current.muted = muted;
     update({ muted });
   }, [update]);
 
   const seek = useCallback((seconds: number) => {
     const audio = audioRef.current;
     if (!audio || !isReal(audio)) return;
-    audio.currentTime = seconds;
+    if (prayerSessionRef.current) prayerSessionRef.current.position = seconds;
+    else audio.currentTime = seconds;
     setProgress((p) => ({ ...p, currentTime: seconds }));
   }, []);
 
@@ -678,21 +660,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const current = state.queue[state.index] ?? null;
+  const audible = state.prayerBackground ?? current;
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-    if (current) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: current.title,
-        artist: current.artist,
-        album: "Bluana",
-      });
-    }
+    navigator.mediaSession.metadata = audible
+      ? new MediaMetadata({ title: audible.title, artist: audible.artist, album: "Bluana" })
+      : null;
     navigator.mediaSession.setActionHandler("play", toggle);
     navigator.mediaSession.setActionHandler("pause", pause);
     navigator.mediaSession.setActionHandler("nexttrack", next);
     navigator.mediaSession.setActionHandler("previoustrack", prev);
-  }, [current, toggle, pause, next, prev]);
+  }, [audible, toggle, pause, next, prev]);
 
   const value = useMemo<PlayerValue>(
     () => ({
