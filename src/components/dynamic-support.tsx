@@ -1,3 +1,4 @@
+import { jokeModes } from "@/lib/biblical-rounds";
 import { useEffect, useState } from "react";
 import { Sparkles, Heart, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,8 +77,28 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
     }catch{return new Set<number>()}
   });
   const [failed,fail]=useState(false);
-  function remaining(n:number){
-    return shuffle(all.filter((c,index)=>(!n||c.level===n)&&!seen.has(index)));
+  const [mode,setMode]=useState(-1);
+  const matches=(c:Entry,n:number,m:number)=>
+    (!n||c.level===n)&&(m<0||(c.mode??0)===m);
+  function separate(list:Entry[],index:number){
+    const recent=new Set(list.slice(Math.max(0,index-6),index).flatMap(c=>c.scenes??[]));
+    for(let j=index;j<Math.min(index+32,list.length);j++){
+      if(!list[j].scenes?.some(name=>recent.has(name))){
+        [list[index],list[j]]=[list[j],list[index]];
+        break;
+      }
+    }
+  }
+  function remaining(n:number,m=-1){
+    const list=shuffle(all.filter((c,index)=>matches(c,n,m)&&!seen.has(index)));
+    if(group===23){
+      if(m===-1){
+        const first=list.findIndex(c=>!c.generated);
+        if(first>0) [list[0],list[first]]=[list[first],list[0]];
+      }
+      for(let j=1;j<list.length;j++)separate(list,j);
+    }
+    return list;
   }
   const [deck,reset]=useState(()=>remaining(0));
   const [i,go]=useState(0);
@@ -93,22 +114,31 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
     seen.add(index);
     try{localStorage.setItem(storage,JSON.stringify([...seen]))}catch{fail(true)}
   },[item,seen,positions,storage,group,deck]);
-  function change(n:number,restart=false){
-    if(restart)all.forEach((card,index)=>{if(!n||n===card.level)seen.delete(index)});
-    setLevel(n);reset(remaining(n));go(0);visited(0);
+  function change(n:number,restart=false,m=mode){
+    if(restart)all.forEach((card,index)=>{if(matches(card,n,m))seen.delete(index)});
+    setMode(m);setLevel(n);reset(remaining(n,m));go(0);visited(0);
   }
   function draw(){
     if(i<last){go(last);return}
     const copy=deck.slice();
     const pick=i+1+Math.floor(Math.random()*(deck.length-i-1));
     [copy[i+1],copy[pick]]=[copy[pick],copy[i+1]];
+    if(group===23)separate(copy,i+1);
     reset(copy);advance();
   }
   return <div className="space-y-3">
+    {group===23&&<div className="space-y-1">
+      <select value={mode} className="h-11 w-full rounded-xl border bg-card px-2" aria-label="Estilo da pegadinha"
+        onChange={e=>change(0,false,+e.target.value)}>
+        <option value={-1}>Misturar todos os estilos</option>
+        {jokeModes.map((label,m)=><option key={label} value={m}>{label} · {all.filter(c=>(c.mode??0)===m).length}</option>)}
+      </select>
+      <p className="text-xs text-muted-foreground">As falas são inventadas para a brincadeira. Confira a passagem ao revelar a resposta.</p>
+    </div>}
     <div className="flex flex-wrap items-center justify-between gap-2">
       <strong>{groups[group]||"Favoritos"} · {item?i+1:0}/{deck.length}</strong>
       <select aria-label="Dificuldade" className="rounded-lg border bg-card p-2" value={level} onChange={e=>change(+e.target.value)}>
-        {["Todos","Fácil","Médio","Difícil"].map((s,n)=>(!n||all.some(c=>c.level===n))&&<option key={s} value={n}>{s}</option>)}
+        {["Todos","Fácil","Médio","Difícil"].map((s,n)=>(!n||all.some(c=>matches(c,n,mode)))&&<option key={s} value={n}>{s}</option>)}
       </select>
     </div>
     {failed&&<p>Histórico disponível só nesta sessão.</p>}
@@ -131,8 +161,9 @@ function Face({card,options,timed}:{card:Entry;options:boolean;timed:boolean}){
   const [choices]=useState(()=>shuffle(card.options));
   return <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
     <p className="text-xs font-semibold text-primary">{groups[card.group]} · {["","Fácil","Médio","Difícil"][card.level]}</p>
+    {card.group===23 && card.generated && <p className="text-xs text-muted-foreground">Desafio com duas cenas • humor fictício</p>}
     {card.kind && <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{card.kind}</span>}
-    <p className="text-xl font-bold">{card.q}</p>
+    <p className={card.scenes?.length===2?"whitespace-pre-line text-lg font-semibold leading-snug":"text-xl font-bold"}>{card.q}</p>
     {options&&choices.map(a=><button key={a} className="block w-full rounded-xl border bg-card p-3 text-left" disabled={!!answer} onClick={()=>reveal(a)}>{a}</button>)}
     {card.a&&(answer?<p role="status" className="font-bold">{answer===card.a?"Acertou! ":answer===" "?"Resposta: ":"A resposta correta é "}{card.a}</p>:<Button onClick={()=>reveal(" ")}>Mostrar resposta</Button>)}
     {answer && card.note && <div className="space-y-1 rounded-xl border bg-card p-3 text-sm">

@@ -1,8 +1,9 @@
+import { appendBibleRounds } from "./biblical-rounds";
 import extras from "@/data/dynamic-extras.json";
 export const groups = ["Quiz bíblico","Conhecimentos gerais","Pegadinhas","Trava-línguas","Mímica","Você prefere?","Para se conhecer","Quem sou eu?","Charadas","Verdadeiro ou falso","Palavras secretas","Complete a frase","Complete o versículo","Desafios","Reflexão","Debates","Cálculo rápido","Palavras embaralhadas","Raciocínio lógico","História relâmpago","Metáforas em equipe","Improviso em dupla","Busca na Bíblia","Pegadinhas bíblicas"];
 // Cached for the category menu. The catalog test verifies each count against build().
-export const sizes = [310,240,294,762,3150,4950,1000,206,216,474,8385,2400,210,1800,2400,1770,2115,479,3780,11700,7800,4000,2112,200];
-export type Card = { q:string; a:string; level:number; options:string[]; generated:boolean; kind?: string; note?: string; ref?: string };
+export const sizes = [310,240,294,762,3150,4950,1000,206,216,474,8385,2400,210,1800,2400,1770,2115,479,3780,11700,7800,4000,2112,5250];
+export type Card = { q:string; a:string; level:number; options:string[]; generated:boolean; mode?: number; scenes?: string[]; kind?: string; note?: string; ref?: string };
 const split = (s:string) => s.split("|");
 export function build(g:number) {
   const cards:Card[]=[];
@@ -173,6 +174,7 @@ export function build(g:number) {
         cards.push({q,a,kind:kinds[i],ref,note,options:[],level:[1,2,1,3][i],generated:false});
       });
     }
+    appendBibleRounds(cards);
   }
   return cards;
 }

@@ -1,0 +1,902 @@
+[
+  {
+    "name": "Adão",
+    "ref": "Gênesis 2:19-20",
+    "fact": "deu nomes aos animais",
+    "clue": "a lista dos nomes dos animais",
+    "line": "Ainda faltam quantas espécies? Estou quase chamando a próxima de “outro bicho”.",
+    "q": "Quem podia chamar qualquer animal pelo nome sem medo de errar na primeira tentativa?",
+    "a": "Adão. Se ele chamou assim, ficou decidido!"
+  },
+  {
+    "name": "Noé",
+    "ref": "Gênesis 8:6-12",
+    "fact": "soltou aves pela janela da arca",
+    "clue": "a folha de oliveira trazida pela pomba",
+    "line": "Pedi notícias da terra e recebi uma folha. Pelo menos veio verde!",
+    "q": "A pomba de Noé fez três viagens. Quantas vezes o anfitrião precisou abrir a janela para ela voltar na terceira?",
+    "a": "Nenhuma. Na terceira saída ela não voltou!"
+  },
+  {
+    "name": "Abraão",
+    "ref": "Gênesis 15:5-6",
+    "fact": "foi convidado a contar as estrelas",
+    "clue": "o céu estrelado da promessa",
+    "line": "Perdi a conta de novo. Alguém pode apagar as que já contei?",
+    "q": "Qual patriarca ganhou uma tarefa de matemática que só dava para fazer à noite?",
+    "a": "Abraão. E nem assim dava para terminar de contar!"
+  },
+  {
+    "name": "Sara",
+    "ref": "Gênesis 21:1-7",
+    "fact": "deu à luz Isaque na velhice",
+    "clue": "o bebê Isaque",
+    "line": "Avisei que ia chegar alguém novo à família. Todo mundo entendeu “neto”.",
+    "q": "Quem tinha idade de bisavó e acabou de licença-maternidade?",
+    "a": "Sara, quando nasceu Isaque!"
+  },
+  {
+    "name": "Ló",
+    "ref": "Gênesis 19:15-22",
+    "fact": "pediu para fugir para uma pequena cidade em vez de subir ao monte",
+    "clue": "a rota de fuga para Zoar",
+    "line": "O GPS sugeriu montanha. Apertei “evitar subidas” e pedi uma cidade pequena.",
+    "q": "Quem negociou o destino no meio de uma ordem de evacuação?",
+    "a": "Ló. Queria fugir, mas tinha preferência de endereço!"
+  },
+  {
+    "name": "Isaque",
+    "ref": "Gênesis 26:18-22",
+    "fact": "cavou poços e deu o nome de Reobote a um deles",
+    "clue": "o poço de Reobote",
+    "line": "Dessa vez ninguém brigou pelo poço. Finalmente um pouco de espaço!",
+    "q": "Quem procurava água e, por duas vezes, também encontrou discussão?",
+    "a": "Isaque. Até que cavou um poço pelo qual ninguém brigou."
+  },
+  {
+    "name": "Rebeca",
+    "ref": "Gênesis 24:18-20",
+    "fact": "levou água também para os camelos do viajante",
+    "clue": "o cântaro junto ao bebedouro dos camelos",
+    "line": "Quando ofereci a segunda rodada de água, percebi que os clientes tinham quatro patas.",
+    "q": "Na parada dos camelos, quem correu de volta ao poço, o viajante com sede ou quem tinha oferecido água?",
+    "a": "Rebeca correu. O cliente descansou e quem serviu fez o exercício!"
+  },
+  {
+    "name": "Esaú",
+    "ref": "Gênesis 25:29-34",
+    "fact": "trocou a primogenitura por uma refeição",
+    "clue": "o ensopado de lentilhas",
+    "line": "Tem como cancelar o pedido? Já comi, mas só agora vi quanto custou.",
+    "q": "O que Esaú fez depois de comer e beber? Pediu a sobremesa ou a primogenitura de volta?",
+    "a": "Nenhum dos dois. Levantou-se e foi embora."
+  },
+  {
+    "name": "Jacó",
+    "ref": "Gênesis 32:24-31",
+    "fact": "lutou até o amanhecer e recebeu o nome de Israel",
+    "clue": "a luta noturna junto ao Jaboque",
+    "line": "Entrei na luta com um nome e saí com outro. Vou ter de atualizar os documentos.",
+    "q": "Quem saiu de uma luta matinal mancando e precisando trocar o crachá?",
+    "a": "Jacó, que recebeu o nome de Israel."
+  },
+  {
+    "name": "Raquel",
+    "ref": "Gênesis 31:34-35",
+    "fact": "escondeu os ídolos domésticos de Labão na sela de um camelo",
+    "clue": "a sela que escondia os ídolos",
+    "line": "Meu pai revirou a tenda toda. Ainda bem que não pediu meu assento emprestado.",
+    "q": "Quem resolveu um problema de esconderijo ficando sentada em cima da resposta?",
+    "a": "Raquel, na sela do camelo."
+  },
+  {
+    "name": "Lia",
+    "ref": "Gênesis 30:14-16",
+    "fact": "combinou com Raquel uma troca envolvendo as mandrágoras de Rúben",
+    "clue": "as mandrágoras usadas no acordo",
+    "line": "Meu filho trouxe plantas do campo e eu já tinha negócio fechado antes de escurecer.",
+    "q": "Quem saiu para avisar Jacó que a agenda daquela noite já tinha sido negociada?",
+    "a": "Lia. E a negociação envolvia mandrágoras!"
+  },
+  {
+    "name": "José do Egito",
+    "ref": "Gênesis 44:1-12",
+    "fact": "mandou pôr seu copo de prata no saco de Benjamim",
+    "clue": "o copo de prata escondido na bagagem",
+    "line": "Por favor, confiram a bagagem. Principalmente o volume em que eu mandei pôr o copo.",
+    "q": "Quem organizou uma busca por um copo sabendo direitinho onde ele estava?",
+    "a": "José do Egito. Era um teste para os irmãos!"
+  },
+  {
+    "name": "Rúben",
+    "ref": "Gênesis 37:21-22,29-30",
+    "fact": "voltou à cisterna e percebeu que José não estava lá",
+    "clue": "a cisterna em que José desapareceu de vista",
+    "line": "Eu tinha um plano de resgate. Só faltou o detalhe de a pessoa ainda estar lá.",
+    "q": "Qual irmão chegou para resgatar José e achou só o endereço?",
+    "a": "Rúben. A cisterna já estava vazia."
+  },
+  {
+    "name": "Judá",
+    "ref": "Gênesis 44:32-34",
+    "fact": "ofereceu ficar como escravo no lugar de Benjamim",
+    "clue": "a proposta de substituição por Benjamim",
+    "line": "Prometi devolver meu irmão ao nosso pai. Se alguém precisar ficar, troquem o nome da reserva.",
+    "q": "Quem ofereceu trocar de lugar com o irmão mais novo sem estar brincando de dança das cadeiras?",
+    "a": "Judá. Ele se ofereceu para ficar no lugar de Benjamim."
+  },
+  {
+    "name": "O faraó do tempo de José",
+    "ref": "Gênesis 41:17-24",
+    "fact": "viu em sonho vacas magras devorarem vacas gordas sem mudar de aparência",
+    "clue": "as sete vacas magras do sonho",
+    "line": "Comeram sete vacas e continuaram do mesmo tamanho. Nem a balança vai acreditar.",
+    "q": "Quem viu a primeira dieta em que sete vacas inteiras não fizeram diferença no peso aparente?",
+    "a": "O faraó, num sonho que José interpretou."
+  },
+  {
+    "name": "A filha do faraó",
+    "ref": "Êxodo 2:5-10",
+    "fact": "encontrou o bebê Moisés num cesto entre os juncos",
+    "clue": "o cesto encontrado no Nilo",
+    "line": "Fui tomar banho no rio. Voltei com despesas de criação de um menino.",
+    "q": "Quem saiu para um banho e acabou escolhendo nome de bebê?",
+    "a": "A filha do faraó. Ela deu ao menino o nome de Moisés."
+  },
+  {
+    "name": "Miriã",
+    "ref": "Êxodo 15:20-21",
+    "fact": "conduziu mulheres com tamborins e danças depois da travessia",
+    "clue": "o tamborim da celebração à beira-mar",
+    "line": "Todo mundo trouxe bagagem para a viagem. Eu trouxe a percussão.",
+    "q": "Quem tinha um instrumento à mão para a comemoração assim que o povo passou pelo mar?",
+    "a": "Miriã. Já havia trilha sonora para o outro lado!"
+  },
+  {
+    "name": "Moisés",
+    "ref": "Êxodo 17:10-12",
+    "fact": "teve as mãos sustentadas por Arão e Hur durante a batalha",
+    "clue": "a pedra usada como assento durante a batalha",
+    "line": "Pedi apoio à equipe e ganhei um colega em cada braço.",
+    "q": "Quem teve dois braços direitos no trabalho, mas um deles ficou do lado esquerdo?",
+    "a": "Moisés. Arão e Hur deram apoio, um de cada lado!"
+  },
+  {
+    "name": "Arão",
+    "ref": "Êxodo 32:2-4,21-24",
+    "fact": "recolheu brincos de ouro e fez um bezerro",
+    "clue": "os brincos de ouro usados no bezerro",
+    "line": "Coloquei ouro no fogo e, na minha versão da história, o bezerro saiu praticamente sozinho.",
+    "q": "Quem deu a Moisés uma explicação que parecia receita instantânea de bezerro?",
+    "a": "Arão. A versão dele para Moisés está no versículo 24."
+  },
+  {
+    "name": "Jetro",
+    "ref": "Êxodo 18:13-24",
+    "fact": "aconselhou Moisés a dividir o trabalho de julgar o povo",
+    "clue": "a proposta de delegar os julgamentos",
+    "line": "Essa fila vai do café da manhã ao jantar. Já pensou em abrir mais guichês?",
+    "q": "Qual sogro fez consultoria de gestão ao visitar o genro?",
+    "a": "Jetro. Viu a fila e recomendou dividir o trabalho."
+  },
+  {
+    "name": "Balaão",
+    "ref": "Números 22:27-33",
+    "fact": "respondeu à jumenta que lhe perguntou por que tinha apanhado",
+    "clue": "a jumenta que falou no caminho",
+    "line": "Meu transporte abriu uma reclamação e, em vez de me espantar, fui discutir com ele.",
+    "q": "Na conversa de Balaão com a jumenta, quem foi o primeiro a fazer uma pergunta, o dono ou o transporte?",
+    "a": "O transporte! A jumenta perguntou por que tinha apanhado."
+  },
+  {
+    "name": "Calebe",
+    "ref": "Josué 14:10-14",
+    "fact": "pediu a região montanhosa de Hebrom aos 85 anos",
+    "clue": "o pedido pela região de Hebrom",
+    "line": "Oitenta e cinco anos. Se alguém pensou em me dar uma rede, eu prefiro uma montanha.",
+    "q": "Quem chegou aos 85 pedindo uma subida em vez de um lugar para descansar?",
+    "a": "Calebe. Ele pediu a região montanhosa!"
+  },
+  {
+    "name": "Josué",
+    "ref": "Josué 10:12-14",
+    "fact": "pediu que o sol parasse sobre Gibeão e a lua sobre o vale de Aijalom",
+    "clue": "o sol parado sobre Gibeão",
+    "line": "Tentei esticar o expediente. Acho que levei a expressão ao pé da letra.",
+    "q": "Quem pediu mais tempo e mexeu logo com o relógio do céu?",
+    "a": "Josué. O pedido envolveu o sol e a lua!"
+  },
+  {
+    "name": "Raabe",
+    "ref": "Josué 2:4-6,15-21",
+    "fact": "escondeu os espias sob talos de linho e pôs um cordão vermelho na janela",
+    "clue": "o cordão vermelho na janela de Jericó",
+    "line": "Não precisa anotar o número da casa. É a janela com o cordão vermelho.",
+    "q": "Quem combinou um ponto de referência na janela muito antes de existir localização compartilhada?",
+    "a": "Raabe, em Jericó."
+  },
+  {
+    "name": "Acsa",
+    "ref": "Josué 15:18-19",
+    "fact": "pediu ao pai fontes de água além das terras que recebera",
+    "clue": "as fontes superiores e inferiores",
+    "line": "Gostei do terreno, pai. Só fiquei com uma dúvida sobre o abastecimento de água.",
+    "q": "Quem ganhou terra e voltou ao balcão do pai para pedir a parte hidráulica?",
+    "a": "Acsa. Calebe lhe deu fontes de água."
+  },
+  {
+    "name": "Débora",
+    "ref": "Juízes 4:4-5",
+    "fact": "julgava Israel sob uma palmeira entre Ramá e Betel",
+    "clue": "a palmeira onde se julgavam as causas",
+    "line": "O tribunal funciona à sombra. Se o sol mudar, a sala de espera muda junto.",
+    "q": "Qual juíza tinha um escritório cujo teto dava folhas?",
+    "a": "Débora, debaixo da palmeira."
+  },
+  {
+    "name": "Gideão",
+    "ref": "Juízes 7:4-7",
+    "fact": "ficou com trezentos homens depois da prova da água",
+    "clue": "a seleção dos trezentos junto à água",
+    "line": "Atenção, candidatos. A entrevista começou quando vocês foram beber água.",
+    "q": "Quem fez uma seleção em que a pausa para beber água era justamente a prova?",
+    "a": "Gideão. A maneira de beber separou os grupos."
+  },
+  {
+    "name": "Sansão",
+    "ref": "Juízes 14:12-18",
+    "fact": "propôs uma adivinha aos convidados e ofereceu roupas como prêmio",
+    "clue": "a adivinha do leão e do mel",
+    "line": "Se acertarem a charada, lá se vão trinta conjuntos de roupa. Devia ter oferecido um chaveiro.",
+    "q": "Quem organizou um quiz de casamento com premiação de loja de roupas?",
+    "a": "Sansão, com sua adivinha sobre o leão e o mel."
+  },
+  {
+    "name": "Dalila",
+    "ref": "Juízes 16:10-14",
+    "fact": "teceu as tranças de Sansão depois de ouvir uma pista falsa",
+    "clue": "as tranças presas ao tear",
+    "line": "Pedi o segredo da força e já estou na terceira tentativa. Agora até o tear entrou na conversa.",
+    "q": "Quem tentou resolver um mistério de força bruta com equipamento de tecelagem?",
+    "a": "Dalila. A pista do tear também era falsa."
+  },
+  {
+    "name": "Rute",
+    "ref": "Rute 2:14-18",
+    "fact": "guardou parte da refeição no campo e levou o que sobrou para a sogra",
+    "clue": "a porção de comida levada para Noemi",
+    "line": "O almoço estava ótimo. Separei uma parte para a minha sogra antes de ir embora.",
+    "q": "Quem voltou do expediente com cevada e ainda levou uma quentinha para a sogra?",
+    "a": "Rute. Noemi recebeu parte da refeição."
+  },
+  {
+    "name": "Boaz",
+    "ref": "Rute 4:7-10",
+    "fact": "confirmou na presença dos anciãos um negócio em que o outro resgatador tirou a sandália",
+    "clue": "a sandália da negociação no portão",
+    "line": "Vieram dez testemunhas. Em vez de reconhecer firma, o outro homem tirou o calçado.",
+    "q": "Quem fechou negócio no portão e viu o outro participante sair com uma sandália a menos?",
+    "a": "Boaz. Era o costume descrito nessa negociação."
+  },
+  {
+    "name": "Ana, mãe de Samuel",
+    "ref": "1 Samuel 1:12-17",
+    "fact": "orou movendo os lábios sem emitir voz e foi mal interpretada por Eli",
+    "clue": "a oração silenciosa no santuário",
+    "line": "O microfone estava desligado de propósito. Mesmo assim o sacerdote tirou conclusões sobre o áudio.",
+    "q": "Quem precisou explicar uma oração que o sacerdote nem tinha escutado?",
+    "a": "Ana. Eli viu os lábios se moverem, mas não ouviu a voz."
+  },
+  {
+    "name": "Eli",
+    "ref": "1 Samuel 3:6-9",
+    "fact": "percebeu que o Senhor chamava Samuel e ensinou o menino a responder",
+    "clue": "a orientação dada a Samuel de madrugada",
+    "line": "Na terceira visita do menino descobri que eu não era o destinatário da ligação.",
+    "q": "Que sacerdote passou a madrugada dizendo “não fui eu” até descobrir quem estava chamando?",
+    "a": "Eli, quando Samuel foi procurá-lo."
+  },
+  {
+    "name": "Samuel",
+    "ref": "1 Samuel 16:6-13",
+    "fact": "viu os filhos de Jessé e ungiu o mais novo, que estava com as ovelhas",
+    "clue": "o recipiente de óleo levado à casa de Jessé",
+    "line": "A entrevista parecia encerrada. Perguntei se não faltava ninguém e apareceu o futuro rei.",
+    "q": "Quem pediu para conferir a lista de presença antes de escolher o rei?",
+    "a": "Samuel. Ainda faltava Davi."
+  },
+  {
+    "name": "Saul",
+    "ref": "1 Samuel 10:20-24",
+    "fact": "escondeu-se entre as bagagens quando foi escolhido rei",
+    "clue": "a bagagem que escondia o rei",
+    "line": "Se perguntarem por mim na cerimônia, procurem no setor de malas.",
+    "q": "Qual rei precisou ser localizado no setor de achados e perdidos antes da apresentação ao povo?",
+    "a": "Saul. Ele estava escondido entre as bagagens!"
+  },
+  {
+    "name": "Jônatas",
+    "ref": "1 Samuel 20:35-40",
+    "fact": "usou flechas para comunicar a Davi que ele devia ir embora",
+    "clue": "as flechas do aviso secreto",
+    "line": "O menino pensa que é treino de pontaria. Meu amigo sabe que é uma mensagem.",
+    "q": "Quem enviou uma mensagem para Davi que precisava de arco, mas não de envelope?",
+    "a": "Jônatas. A posição das flechas fazia parte do combinado."
+  },
+  {
+    "name": "Davi",
+    "ref": "1 Samuel 21:10-15",
+    "fact": "fingiu estar louco diante de Aquis e fez marcas nas portas",
+    "clue": "as marcas nas portas de Gate",
+    "line": "Fiz um teste de atuação no portão. O rei não quis me contratar, exatamente como eu esperava.",
+    "q": "Qual futuro rei fez uma atuação tão convincente que o outro rei já tinha visto o bastante?",
+    "a": "Davi, diante de Aquis."
+  },
+  {
+    "name": "Abigail",
+    "ref": "1 Samuel 25:18-19,23-35",
+    "fact": "levou mantimentos a Davi e o convenceu a não se vingar",
+    "clue": "os duzentos pães levados a Davi",
+    "line": "A conversa é delicada. Vou levar duzentos pães só para começar.",
+    "q": "Quem chegou para uma negociação de paz com provisões de bufê?",
+    "a": "Abigail. Entre os presentes estavam duzentos pães."
+  },
+  {
+    "name": "Natã",
+    "ref": "2 Samuel 12:1-7",
+    "fact": "contou a Davi a história da cordeirinha e revelou que o rei era o homem em questão",
+    "clue": "a história da única cordeirinha do pobre",
+    "line": "O rei já deu o parecer sobre a história. Falta contar que o personagem é ele.",
+    "q": "Qual profeta esperou o rei comentar a história para revelar que era o protagonista?",
+    "a": "Natã. A conversa teve uma reviravolta para Davi!"
+  },
+  {
+    "name": "Absalão",
+    "ref": "2 Samuel 14:25-26",
+    "fact": "mandava pesar o cabelo que cortava quando ele ficava pesado",
+    "clue": "o cabelo pesado depois do corte",
+    "line": "O barbeiro perguntou se eu queria espelho. Pedi uma balança.",
+    "q": "Quem podia sair do cabeleireiro sabendo quanto pesava o corte?",
+    "a": "Absalão. O texto registra até o peso do cabelo."
+  },
+  {
+    "name": "Salomão",
+    "ref": "1 Reis 4:32-33",
+    "fact": "compôs mil e cinco cânticos e falou sobre plantas e animais",
+    "clue": "os mil e cinco cânticos",
+    "line": "Se eu cantar uma composição minha por dia, daqui a dois anos ainda tenho repertório.",
+    "q": "Que rei podia montar uma playlist com mais de mil músicas sem repetir uma composição própria?",
+    "a": "Salomão. São mencionados 1.005 cânticos."
+  },
+  {
+    "name": "A rainha de Sabá",
+    "ref": "1 Reis 10:1-7",
+    "fact": "viajou com uma grande comitiva para provar Salomão com perguntas difíceis",
+    "clue": "as perguntas difíceis levadas a Jerusalém",
+    "line": "Vim com camelos carregados e uma lista de perguntas. Quero ver se a fama procede.",
+    "q": "Quem viajou até Jerusalém para fazer um quiz presencial com o rei?",
+    "a": "A rainha de Sabá. Salomão respondeu às perguntas."
+  },
+  {
+    "name": "Roboão",
+    "ref": "1 Reis 12:6-14",
+    "fact": "deixou de lado o conselho dos anciãos e seguiu o dos jovens com quem crescera",
+    "clue": "a resposta sobre tornar o jugo mais pesado",
+    "line": "Abri duas enquetes. Resolvi ficar com a resposta dos amigos de infância.",
+    "q": "Que rei pediu uma segunda opinião e acabou prometendo mais trabalho para quem queria alívio?",
+    "a": "Roboão, filho de Salomão."
+  },
+  {
+    "name": "Elias",
+    "ref": "1 Reis 19:4-8",
+    "fact": "dormiu sob uma árvore e foi acordado duas vezes por um anjo para comer",
+    "clue": "o pão assado e a água junto à cabeça do profeta",
+    "line": "Meu despertador disse para comer. Voltei a dormir e ele trouxe a mesma orientação de novo.",
+    "q": "O que Elias fez entre a primeira e a segunda chamada do anjo? Começou a caminhada ou lavou a louça?",
+    "a": "Nenhuma das duas. Comeu, bebeu e voltou a dormir!"
+  },
+  {
+    "name": "Eliseu",
+    "ref": "2 Reis 4:42-44",
+    "fact": "mandou servir vinte pães de cevada a cem homens e houve sobras",
+    "clue": "os vinte pães de cevada para cem pessoas",
+    "line": "O ajudante dividiu vinte por cem e ficou preocupado. No fim ainda precisou guardar sobras.",
+    "q": "Quem alimentou cem pessoas com vinte pães, muito antes da multidão dos cinco mil?",
+    "a": "Eliseu. A pegadinha está nos números!"
+  },
+  {
+    "name": "Naamã",
+    "ref": "2 Reis 5:17",
+    "fact": "pediu terra de Israel suficiente para carregar duas mulas",
+    "clue": "as duas cargas de terra pedidas a Eliseu",
+    "line": "Depois dos mergulhos, escolhi minha lembrança de viagem. Duas mulas vão ter trabalho.",
+    "q": "Quem pediu terra como lembrança depois de viajar para mergulhar no Jordão?",
+    "a": "Naamã. O pedido foi de duas cargas de mula."
+  },
+  {
+    "name": "Ezequias",
+    "ref": "2 Reis 20:8-11",
+    "fact": "escolheu como sinal que a sombra recuasse dez degraus",
+    "clue": "a sombra que voltou dez degraus",
+    "line": "Adiantar a sombra parece fácil. Quero ver fazer o relógio andar para trás.",
+    "q": "Qual rei escolheu o sinal que deixaria um relógio de sol precisando de explicação?",
+    "a": "Ezequias. A sombra voltou dez degraus."
+  },
+  {
+    "name": "Josias",
+    "ref": "2 Reis 22:1-2",
+    "fact": "começou a reinar em Jerusalém aos oito anos",
+    "clue": "o trono ocupado aos oito anos",
+    "line": "Na minha idade, muita gente aprende a fazer conta. Eu já tinha de cuidar de um reino.",
+    "q": "Quem podia ter reunião de governo na idade de frequentar os primeiros anos da escola?",
+    "a": "Josias. Começou a reinar aos oito anos."
+  },
+  {
+    "name": "Esdras",
+    "ref": "Neemias 8:2-5",
+    "fact": "leu a Lei desde o amanhecer até o meio-dia sobre um estrado de madeira",
+    "clue": "o estrado de madeira da leitura pública",
+    "line": "Só vou ler um trecho, pessoal. Quem trouxe lanche para até o meio-dia?",
+    "q": "Quem fez uma leitura pública que durou a manhã inteira e ainda teve a atenção do povo?",
+    "a": "Esdras, na praça diante da Porta das Águas."
+  },
+  {
+    "name": "Neemias",
+    "ref": "Neemias 2:11-16",
+    "fact": "inspecionou à noite os muros de Jerusalém sem revelar de início seus planos",
+    "clue": "a vistoria noturna das muralhas",
+    "line": "Fui fazer orçamento depois de escurecer. Em certo ponto nem meu animal conseguiu passar.",
+    "q": "Quem fez uma vistoria de obra sem avisar a diretoria e ainda escolheu o turno da noite?",
+    "a": "Neemias, antes da reconstrução dos muros."
+  },
+  {
+    "name": "Ester",
+    "ref": "Ester 5:4-8",
+    "fact": "convidou o rei e Hamã para um segundo banquete antes de apresentar seu pedido",
+    "clue": "o convite para o segundo banquete",
+    "line": "Já que todos vieram jantar para ouvir meu pedido, meu pedido de hoje é que voltem para jantar amanhã.",
+    "q": "Quem fez um jantar para anunciar outro jantar?",
+    "a": "Ester. O pedido decisivo ficou para o segundo banquete."
+  },
+  {
+    "name": "Mordecai",
+    "ref": "Ester 2:21-23",
+    "fact": "descobriu uma conspiração contra Assuero e fez a notícia chegar ao rei por Ester",
+    "clue": "a denúncia registrada nas crônicas reais",
+    "line": "Salvei o rei e meu reconhecimento ficou arquivado. Literalmente.",
+    "q": "Quem descobriu uma conspiração na porta do palácio e acabou no livro do reino, sem precisar ser escritor?",
+    "a": "Mordecai. A notícia chegou ao rei por Ester."
+  },
+  {
+    "name": "Hamã",
+    "ref": "Ester 6:6-11",
+    "fact": "recomendou honras pensando em si e teve de conduzir Mordecai pela cidade",
+    "clue": "o cavalo do desfile de honra",
+    "line": "Montei o pacote de luxo. Agora avisaram que sou o acompanhante da excursão.",
+    "q": "Quem escolheu roupa e cavalo para um desfile e descobriu que o cargo dele era puxar o cavalo?",
+    "a": "Hamã. A homenagem era para Mordecai."
+  },
+  {
+    "name": "Jó",
+    "ref": "Jó 2:11-13",
+    "fact": "recebeu três amigos que ficaram sete dias e sete noites sem lhe dirigir palavra",
+    "clue": "os sete dias de silêncio dos visitantes",
+    "line": "Vieram três amigos. Uma semana depois, a conversa ainda estava no mudo.",
+    "q": "Os amigos de Jó fizeram um longo discurso logo na chegada? Quantos dias durou a primeira pausa?",
+    "a": "Sete dias e sete noites. Ficaram sentados em silêncio com Jó."
+  },
+  {
+    "name": "Isaías",
+    "ref": "Isaías 20:2",
+    "fact": "recebeu ordem de tirar o pano de saco e as sandálias e passou a andar descalço",
+    "clue": "as sandálias retiradas pelo profeta",
+    "line": "Recebi uma missão com orientação sobre o calçado. Era para deixar em casa.",
+    "q": "Quem recebeu uma ordem que dispensava até o trabalho de amarrar as sandálias?",
+    "a": "Isaías, no sinal descrito no capítulo 20."
+  },
+  {
+    "name": "Jeremias",
+    "ref": "Jeremias 32:6-15",
+    "fact": "comprou um campo em Anatote e mandou guardar os documentos num vaso de barro",
+    "clue": "as escrituras do campo guardadas em barro",
+    "line": "Comprei um terreno e guardei o contrato no vaso. Não é planta de jardim, é documento!",
+    "q": "Quem usou um vaso como arquivo de documentos imobiliários?",
+    "a": "Jeremias. As escrituras deviam durar muito tempo."
+  },
+  {
+    "name": "Baruque",
+    "ref": "Jeremias 36:27-32",
+    "fact": "escreveu novamente as palavras ditadas por Jeremias depois que o primeiro rolo foi queimado",
+    "clue": "o segundo rolo escrito sob ditado",
+    "line": "O rei apagou o arquivo. Tive de digitar tudo de novo à mão, com material extra.",
+    "q": "Qual escriba fez uma segunda edição porque o rei queimou a primeira?",
+    "a": "Baruque. Jeremias ditou novamente e ainda houve acréscimos."
+  },
+  {
+    "name": "Ezequiel",
+    "ref": "Ezequiel 3:1-3",
+    "fact": "comeu um rolo que em sua boca foi doce como mel",
+    "clue": "o rolo com gosto de mel",
+    "line": "Terminei a leitura de um jeito diferente. O conteúdo desceu bem e tinha gosto de mel.",
+    "q": "Qual profeta levou a expressão “devorar um livro” bem ao pé da letra na visão?",
+    "a": "Ezequiel, que comeu o rolo."
+  },
+  {
+    "name": "Daniel",
+    "ref": "Daniel 1:11-16",
+    "fact": "propôs uma experiência de dez dias com legumes e água",
+    "clue": "o cardápio de dez dias na Babilônia",
+    "line": "Pode cancelar o prato real para quatro pessoas? Vamos testar o cardápio de legumes.",
+    "q": "Quem pediu um teste de dez dias antes de o responsável decidir o cardápio?",
+    "a": "Daniel, em favor dele e dos três companheiros."
+  },
+  {
+    "name": "Nabucodonosor",
+    "ref": "Daniel 2:1-6",
+    "fact": "exigiu que os sábios revelassem tanto o sonho quanto a interpretação",
+    "clue": "a exigência de descobrir o sonho do rei",
+    "line": "Quero que expliquem o meu sonho. Primeiro, me digam qual foi.",
+    "q": "Qual rei entregou uma prova em que os candidatos tinham de descobrir até a pergunta?",
+    "a": "Nabucodonosor. Exigiu o sonho e a interpretação."
+  },
+  {
+    "name": "Belsazar",
+    "ref": "Daniel 5:5-7",
+    "fact": "prometeu roupa de púrpura e uma corrente de ouro a quem explicasse a escrita na parede",
+    "clue": "a corrente de ouro oferecida pela leitura da parede",
+    "line": "Pago em ouro a quem conseguir ler meu mural. E olha que a mensagem nem é longa.",
+    "q": "Qual rei ofereceu joia, roupa e cargo para quem resolvesse um problema de leitura?",
+    "a": "Belsazar. O texto estava na parede do palácio."
+  },
+  {
+    "name": "Dario",
+    "ref": "Daniel 6:14-20",
+    "fact": "passou a noite sem dormir e foi cedo à cova chamar Daniel",
+    "clue": "a noite sem sono no palácio",
+    "line": "Daniel ficou com os leões. Quem passou a noite em claro no palácio fui eu.",
+    "q": "Quem correu de manhã para conferir uma hospedagem que ele mesmo tinha autorizado a contragosto?",
+    "a": "O rei Dario, preocupado com Daniel."
+  },
+  {
+    "name": "Amós",
+    "ref": "Amós 7:14-15",
+    "fact": "contou que trabalhava com rebanhos e sicômoros antes de ser chamado a profetizar",
+    "clue": "os sicômoros do trabalhador chamado a profetizar",
+    "line": "Meu currículo começa com gado e árvores. A vaga de profeta veio depois.",
+    "q": "Quem apresentou um currículo rural quando questionado sobre seu trabalho de profeta?",
+    "a": "Amós. Ele falou de rebanhos e sicômoros."
+  },
+  {
+    "name": "Jonas",
+    "ref": "Jonas 4:5-9",
+    "fact": "ficou feliz com uma planta que fazia sombra e depois se irritou quando ela secou",
+    "clue": "a planta de sombra atacada por um verme",
+    "line": "Meu guarda-sol cresceu sozinho e um verme cancelou a garantia.",
+    "q": "Qual profeta perdeu a sombra por causa de um funcionário de manutenção de tamanho minúsculo?",
+    "a": "Jonas. Um verme atacou a planta."
+  },
+  {
+    "name": "Habacuque",
+    "ref": "Habacuque 2:1-2",
+    "fact": "se pôs de vigia para aguardar a resposta e recebeu ordem de escrever a visão em tábuas",
+    "clue": "as tábuas para registrar a visão do vigia",
+    "line": "Fui esperar uma resposta no posto de vigia e saí com serviço de redação.",
+    "q": "Quem subiu ao posto de observação para ouvir uma resposta e ganhou uma tarefa de escrita?",
+    "a": "Habacuque. A visão devia ficar bem legível."
+  },
+  {
+    "name": "Zacarias, pai de João",
+    "ref": "Lucas 1:59-64",
+    "fact": "pediu uma tabuinha, escreveu o nome João e recuperou a fala",
+    "clue": "a tabuinha com o nome do recém-nascido",
+    "line": "A família queria votar no nome do menino. Resolvi a enquete por escrito.",
+    "q": "Quem publicou o nome do filho numa tabuinha antes de conseguir anunciá-lo em voz alta?",
+    "a": "Zacarias. Depois de escrever, voltou a falar."
+  },
+  {
+    "name": "Isabel",
+    "ref": "Lucas 1:39-44",
+    "fact": "ouviu a saudação de Maria e sentiu o bebê saltar em seu ventre",
+    "clue": "a saudação que fez o bebê saltar",
+    "line": "A visita só disse oi e o bebê já fez a festa antes de nascer.",
+    "q": "Quem recebeu uma visita e percebeu que o bebê tinha sido o primeiro a comemorar?",
+    "a": "Isabel, ao ouvir Maria."
+  },
+  {
+    "name": "Maria, mãe de Jesus",
+    "ref": "Lucas 2:6-7",
+    "fact": "envolveu o filho em panos e o deitou numa manjedoura",
+    "clue": "a manjedoura usada como berço",
+    "line": "Não havia lugar na hospedagem. O primeiro berço foi improvisado onde os animais comiam.",
+    "q": "Quem precisou improvisar um berço em Belém sem passar numa loja de móveis?",
+    "a": "Maria, mãe de Jesus."
+  },
+  {
+    "name": "José, marido de Maria",
+    "ref": "Mateus 2:13-15",
+    "fact": "partiu à noite para o Egito com o menino e sua mãe após um aviso em sonho",
+    "clue": "a viagem noturna da família para o Egito",
+    "line": "O aviso de viagem chegou enquanto eu dormia. A partida foi na mesma noite.",
+    "q": "Quem recebeu o destino da viagem em sonho e nem esperou o café da manhã para sair?",
+    "a": "José, ao partir para o Egito."
+  },
+  {
+    "name": "Simeão",
+    "ref": "Lucas 2:25-32",
+    "fact": "tomou o menino Jesus nos braços no templo e louvou a Deus",
+    "clue": "o menino nos braços do homem que aguardava a consolação de Israel",
+    "line": "Esperei tanto por este encontro e agora a promessa inteira cabe nos meus braços.",
+    "q": "Quem aguardou a consolação de Israel e pôde pegar o menino no colo no templo?",
+    "a": "Simeão. A espera terminou com um bebê nos braços."
+  },
+  {
+    "name": "Ana, filha de Fanuel",
+    "ref": "Lucas 2:36-38",
+    "fact": "deu graças no templo e falou do menino aos que esperavam a redenção de Jerusalém",
+    "clue": "a notícia espalhada pela profetisa no templo",
+    "line": "Cheguei bem na hora no templo. Já sei para quem vou contar a novidade do menino.",
+    "q": "Qual profetisa divulgou a notícia sobre Jesus sem precisar criar uma lista de transmissão?",
+    "a": "Ana, filha de Fanuel."
+  },
+  {
+    "name": "João Batista",
+    "ref": "Mateus 3:1-4",
+    "fact": "vestia roupa de pelos de camelo e se alimentava de gafanhotos e mel silvestre",
+    "clue": "o cinto de couro e o mel silvestre",
+    "line": "O pessoal quer saber se o crocante do meu lanche é granola. Melhor sentar antes de eu contar.",
+    "q": "Quem combinava roupa de pelo de camelo com um lanche crocante e mel silvestre?",
+    "a": "João Batista. O crocante eram gafanhotos!"
+  },
+  {
+    "name": "André",
+    "ref": "João 6:8-9",
+    "fact": "indicou o menino que tinha cinco pães de cevada e dois peixes",
+    "clue": "o pequeno lanche que um discípulo localizou na multidão",
+    "line": "Fiz o levantamento do estoque. Temos cinco pães, dois peixes e uma quantidade preocupante de convidados.",
+    "q": "Qual discípulo apresentou o inventário do lanche e logo perguntou o que aquilo daria para tanta gente?",
+    "a": "André, irmão de Pedro."
+  },
+  {
+    "name": "Filipe, o apóstolo",
+    "ref": "João 6:5-7",
+    "fact": "calculou que nem duzentos denários de pão dariam um pouco a cada pessoa",
+    "clue": "o orçamento de duzentos denários para pão",
+    "line": "Fiz a conta da padaria. Com duzentos denários ainda vai ficar gente querendo um pedaço.",
+    "q": "Qual discípulo fez as contas antes da multiplicação e achou que o orçamento não fechava?",
+    "a": "Filipe. A pergunta de Jesus era uma prova para ele."
+  },
+  {
+    "name": "Natanael",
+    "ref": "João 1:45-49",
+    "fact": "perguntou se de Nazaré poderia sair algo bom e soube que Jesus o vira sob a figueira",
+    "clue": "a figueira em que o discípulo foi visto antes do convite",
+    "line": "Questionei a cidade de origem dele. Ele respondeu sabendo até onde eu estava antes de chegar.",
+    "q": "Quem ficou surpreso ao descobrir que Jesus já conhecia sua localização sob uma árvore?",
+    "a": "Natanael. E a árvore era uma figueira."
+  },
+  {
+    "name": "Pedro",
+    "ref": "Mateus 17:24-27",
+    "fact": "recebeu a instrução de pescar e procurar uma moeda na boca do primeiro peixe",
+    "clue": "a moeda do imposto na boca do peixe",
+    "line": "Hoje vou resolver o imposto. Alguém viu meu anzol?",
+    "q": "Qual discípulo foi orientado a procurar dinheiro num caixa eletrônico com escamas?",
+    "a": "Pedro. A moeda estaria na boca do primeiro peixe!"
+  },
+  {
+    "name": "Mateus",
+    "ref": "Mateus 9:9",
+    "fact": "deixou o lugar de cobrança de impostos para seguir Jesus",
+    "clue": "a coletoria onde aconteceu o chamado",
+    "line": "Meu último atendimento na coletoria terminou comigo saindo atrás do visitante.",
+    "q": "Quem estava trabalhando na cobrança e acabou seguindo a pessoa que passou por ali?",
+    "a": "Mateus. Jesus o chamou enquanto ele estava na coletoria."
+  },
+  {
+    "name": "Tomé",
+    "ref": "João 20:24-29",
+    "fact": "quis ver as marcas dos cravos e depois declarou sua fé diante de Jesus",
+    "clue": "as marcas dos cravos que o discípulo queria ver",
+    "line": "Faltei a um encontro e perdi justamente a visita que todo mundo comentou durante a semana.",
+    "q": "Que discípulo perdeu o encontro e, quando os colegas contaram, quis conferir pessoalmente?",
+    "a": "Tomé. Oito dias depois, Jesus apareceu com ele presente."
+  },
+  {
+    "name": "Zaqueu",
+    "ref": "Lucas 19:8",
+    "fact": "se comprometeu a dar metade dos bens aos pobres e restituir quatro vezes o que tivesse cobrado indevidamente",
+    "clue": "a promessa de restituição em quatro vezes",
+    "line": "Atenção, minha contabilidade mudou. Metade para os pobres e devolução em quádruplo se cobrei indevidamente.",
+    "q": "Quem anunciou uma devolução de quatro vezes o valor sem estar fazendo promoção de loja?",
+    "a": "Zaqueu, ao falar sobre cobranças indevidas."
+  },
+  {
+    "name": "Nicodemos",
+    "ref": "João 3:1-4",
+    "fact": "procurou Jesus à noite e perguntou como alguém poderia nascer sendo velho",
+    "clue": "a pergunta noturna sobre nascer de novo",
+    "line": "Vim tirar uma dúvida à noite e acabei pensando em como voltar ao dia do meu nascimento.",
+    "q": "Quem ouviu falar em novo nascimento e quis entender a logística de entrar outra vez no ventre materno?",
+    "a": "Nicodemos. Ele tomou a expressão no sentido literal."
+  },
+  {
+    "name": "A mulher samaritana",
+    "ref": "João 4:7-10,28-30",
+    "fact": "deixou o cântaro e foi à cidade falar do encontro no poço",
+    "clue": "o cântaro deixado junto ao poço de Jacó",
+    "line": "Saí para buscar água. Voltei sem o recipiente, mas trouxe a cidade toda para a conversa.",
+    "q": "Quem foi buscar água e acabou levando uma notícia para a cidade em vez do cântaro?",
+    "a": "A mulher samaritana, depois de conversar com Jesus."
+  },
+  {
+    "name": "Marta",
+    "ref": "Lucas 10:38-42",
+    "fact": "pediu a Jesus que mandasse sua irmã ajudá-la no serviço",
+    "clue": "o pedido de ajuda com as tarefas da casa",
+    "line": "Aqui na cozinha o grupo de trabalho tem duas pessoas, mas só uma apareceu.",
+    "q": "Quem pediu ao próprio convidado que resolvesse a divisão de tarefas entre as irmãs?",
+    "a": "Marta. Maria estava ouvindo Jesus."
+  },
+  {
+    "name": "Maria de Betânia",
+    "ref": "João 12:1-3",
+    "fact": "ungiu os pés de Jesus com perfume de nardo e os enxugou com os cabelos",
+    "clue": "o perfume de nardo que encheu a casa",
+    "line": "Não precisei perguntar se alguém notou o perfume. A casa inteira ficou cheirosa.",
+    "q": "Quem usou perfume nos pés de Jesus e acabou perfumando a casa toda?",
+    "a": "Maria de Betânia, irmã de Lázaro."
+  },
+  {
+    "name": "Lázaro",
+    "ref": "João 11:39-44",
+    "fact": "saiu do túmulo com mãos e pés envolvidos em faixas",
+    "clue": "as faixas retiradas depois de quatro dias no túmulo",
+    "line": "Ouvi meu nome, saí e precisei da ajuda do pessoal para desenrolar a situação.",
+    "q": "Quem saiu quando Jesus chamou, mas precisou que os outros dessem uma mãozinha com as faixas?",
+    "a": "Lázaro. Jesus mandou que o desatassem."
+  },
+  {
+    "name": "Bartimeu",
+    "ref": "Marcos 10:46-52",
+    "fact": "gritou ainda mais quando tentaram fazê-lo calar e lançou a capa ao ser chamado",
+    "clue": "a capa lançada à beira do caminho de Jericó",
+    "line": "Pediram para eu baixar o volume. Fiz exatamente o contrário e me chamaram para ir até ele.",
+    "q": "Quem ouviu o pedido de silêncio da multidão como se fosse um pedido de bis?",
+    "a": "Bartimeu. Ele clamou ainda mais alto!"
+  },
+  {
+    "name": "Jairo",
+    "ref": "Marcos 5:22-24,35-43",
+    "fact": "pediu ajuda para a filha de doze anos e ouviu a orientação de lhe darem comida após ela se levantar",
+    "clue": "a refeição pedida para a menina de doze anos",
+    "line": "Minha filha se levantou, todos ficaram admirados e ainda recebemos um lembrete de servir a comida.",
+    "q": "Na casa de qual chefe da sinagoga houve uma ordem para alimentar a menina logo depois que ela voltou a andar?",
+    "a": "Jairo. No meio da admiração, Jesus lembrou da refeição."
+  },
+  {
+    "name": "A viúva pobre",
+    "ref": "Marcos 12:41-44",
+    "fact": "depositou duas pequenas moedas e foi elogiada por dar tudo o que tinha para viver",
+    "clue": "as duas moedinhas da oferta",
+    "line": "No extrato aparecem só duas moedas. No saldo depois da oferta não sobrou nenhuma.",
+    "q": "Quem ficou em primeiro lugar na avaliação de Jesus mesmo entregando apenas duas moedas?",
+    "a": "A viúva pobre. A comparação considerava o que ela tinha."
+  },
+  {
+    "name": "O bom samaritano",
+    "ref": "Lucas 10:33-35",
+    "fact": "cuidou do homem ferido e deixou dois denários com o hospedeiro",
+    "clue": "os dois denários deixados na hospedaria",
+    "line": "Deixo dois denários agora. Se passar disso, podem pôr na minha conta até eu voltar.",
+    "q": "Qual viajante pagou hospedagem para outra pessoa e deixou a conta extra no próprio nome?",
+    "a": "O samaritano da parábola. Ele prometeu acertar o restante na volta."
+  },
+  {
+    "name": "O filho mais novo da parábola",
+    "ref": "Lucas 15:11-24",
+    "fact": "voltou à casa do pai depois de gastar a herança e recebeu roupa, anel e sandálias",
+    "clue": "o anel recebido na volta à casa do pai",
+    "line": "Ensaiei como pedir emprego. Cheguei e já estavam providenciando roupa e festa.",
+    "q": "Quem voltou disposto a pedir uma vaga de trabalhador e foi recebido como o homenageado da festa?",
+    "a": "O filho mais novo da parábola do filho pródigo."
+  },
+  {
+    "name": "O irmão mais velho da parábola",
+    "ref": "Lucas 15:25-32",
+    "fact": "ouviu música ao voltar do campo e reclamou que nunca recebera um cabrito para festejar",
+    "clue": "o cabrito que o irmão disse nunca ter recebido",
+    "line": "Estou ouvindo música, mas nem fui avisado da festa. E o meu cabrito, pai?",
+    "q": "Quem chegou do trabalho, ouviu a festa em casa e preferiu ficar do lado de fora?",
+    "a": "O irmão mais velho da parábola do filho pródigo."
+  },
+  {
+    "name": "Simão de Cirene",
+    "ref": "Marcos 15:21",
+    "fact": "foi obrigado a carregar a cruz quando voltava do campo",
+    "clue": "a cruz carregada pelo pai de Alexandre e Rufo",
+    "line": "Eu vinha do campo e acabei chamado para carregar uma cruz no caminho.",
+    "q": "Qual Simão carregou a cruz de Jesus, o pescador da Galileia ou o homem de Cirene?",
+    "a": "Simão de Cirene. A pista que resolve é a cidade."
+  },
+  {
+    "name": "José de Arimateia",
+    "ref": "Mateus 27:57-60",
+    "fact": "pediu a Pilatos o corpo de Jesus e o colocou em seu próprio túmulo novo",
+    "clue": "o túmulo novo aberto na rocha",
+    "line": "Pedi autorização a Pilatos e cedi um lugar que tinha preparado para mim.",
+    "q": "O José que cedeu o túmulo novo era o que interpretou os sonhos do faraó?",
+    "a": "Não. Era José de Arimateia, muitos séculos depois."
+  },
+  {
+    "name": "Maria Madalena",
+    "ref": "João 20:14-16",
+    "fact": "pensou que Jesus fosse o jardineiro até ouvi-lo chamar seu nome",
+    "clue": "o engano sobre a identidade do suposto jardineiro",
+    "line": "Achei que estava pedindo informações ao jardineiro. Bastou ele dizer meu nome para eu reconhecer a voz.",
+    "q": "Quem procurou Jesus e chegou a perguntar por ele ao próprio Jesus?",
+    "a": "Maria Madalena. Ela pensou que estivesse falando com o jardineiro."
+  },
+  {
+    "name": "Cleopas",
+    "ref": "Lucas 24:13-18,30-31",
+    "fact": "perguntou ao companheiro de viagem se ele desconhecia os acontecimentos de Jerusalém sem reconhecer Jesus",
+    "clue": "a conversa no caminho de Emaús",
+    "line": "Tentei colocar o viajante a par dos acontecimentos. Depois descobri que ele era a pessoa central da história.",
+    "q": "Quem tentou explicar para Jesus o que tinha acontecido com Jesus?",
+    "a": "Cleopas, no caminho de Emaús."
+  },
+  {
+    "name": "Matias",
+    "ref": "Atos 1:23-26",
+    "fact": "foi escolhido por sorteio para completar o grupo dos onze apóstolos",
+    "clue": "o sorteio para completar o grupo apostólico",
+    "line": "Meu nome saiu no sorteio. O prêmio foi completar a equipe dos onze.",
+    "q": "Quem ganhou um sorteio e, em vez de buscar um prêmio, entrou para a equipe dos apóstolos?",
+    "a": "Matias. Ele foi contado com os onze."
+  },
+  {
+    "name": "Tabita",
+    "ref": "Atos 9:36-41",
+    "fact": "era chamada também de Dorcas e fazia roupas que as viúvas mostraram a Pedro",
+    "clue": "as túnicas mostradas pelas viúvas de Jope",
+    "line": "Meu nome aparece em duas línguas. As viúvas de Jope conheciam meu trabalho de costura.",
+    "q": "Quantas costureiras eram Tabita e Dorcas em Atos 9?",
+    "a": "Uma só. São dois nomes para a mesma pessoa."
+  },
+  {
+    "name": "Cornélio",
+    "ref": "Atos 10:1-8,24-27",
+    "fact": "mandou buscar Pedro em Jope e reuniu parentes e amigos próximos em Cesareia",
+    "clue": "a reunião na casa do centurião em Cesareia",
+    "line": "Mandei buscar um convidado. Enquanto ele vinha, chamei a família e os amigos também.",
+    "q": "Quem marcou uma visita com Pedro e já deixou a sala cheia de parentes e amigos esperando?",
+    "a": "Cornélio, o centurião de Cesareia."
+  },
+  {
+    "name": "Lídia",
+    "ref": "Atos 16:14-15",
+    "fact": "vendia púrpura e insistiu para que Paulo e seus companheiros se hospedassem em sua casa",
+    "clue": "a púrpura comercializada pela anfitriã de Filipos",
+    "line": "Meu negócio é púrpura. A hospedagem da equipe foi cortesia da casa.",
+    "q": "Quem tinha a cor do próprio comércio como pista para descobrir sua profissão em Filipos?",
+    "a": "Lídia. Ela era vendedora de púrpura."
+  },
+  {
+    "name": "Êutico",
+    "ref": "Atos 20:7-12",
+    "fact": "adormeceu sentado numa janela durante uma longa fala de Paulo e caiu do terceiro andar",
+    "clue": "a janela do terceiro andar em Trôade",
+    "line": "Na próxima reunião escolho uma cadeira no meio da sala, de preferência no térreo.",
+    "q": "Qual ouvinte de Paulo tinha o assento com a melhor ventilação e a pior segurança?",
+    "a": "Êutico. Ele estava na janela do terceiro andar e foi levado vivo para casa."
+  },
+  {
+    "name": "Paulo",
+    "ref": "Atos 28:1-6",
+    "fact": "juntou gravetos em Malta e sacudiu no fogo a víbora que se prendeu à sua mão",
+    "clue": "o feixe de gravetos na ilha de Malta",
+    "line": "Fui buscar lenha para a fogueira. Veio um passageiro extra agarrado na minha mão.",
+    "q": "Quem chegou à ilha de Malta e descobriu que parte da lenha se mexia?",
+    "a": "Paulo. Uma víbora saiu por causa do calor e se prendeu à mão dele."
+  }
+]

@@ -20,3 +20,20 @@ describe("Acervo de dinâmicas", () => {
     expect(seen.size).toBeGreaterThan(50000);
   });
 });
+
+describe("Pegadinhas bíblicas", () => {
+  it("mantém as piadas curtas e não repete duplas invertidas", () => {
+    const deck = build(23);
+    expect(deck.filter(c => !c.generated)).toHaveLength(300);
+    const pairs = new Set<string>();
+    for (const c of deck) {
+      if (!c.a || !c.note || !c.ref || !c.kind) throw new Error(c.q);
+      if (!c.generated) continue;
+      if (c.scenes?.length !== 2 || c.scenes[0] === c.scenes[1]) throw new Error(c.q);
+      const key = [...c.scenes].sort().join("|");
+      if (pairs.has(key)) throw new Error(key);
+      pairs.add(key);
+    }
+    expect(pairs.size).toBe(4950);
+  });
+});
