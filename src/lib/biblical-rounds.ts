@@ -1,7 +1,7 @@
 import scenes from "@/data/biblical-scenes.json";
 import type { Card } from "./dynamic-cards";
 
-export const jokeModes = ["Piadas e pegadinhas rápidas", "Grupo sem foto", "Caça ao intruso", "Plantão de notícias", "Dublagem trocada", "Duelo de pistas"];
+export const jokeModes = ["Piadas e pegadinhas rápidas", "Grupo sem foto", "Caça ao intruso", "Plantão de notícias", "Dublagem trocada", "Duelo de pistas", "Humor bíblico", "Pegadinhas de atenção", "Trocadilho e humor", "Perguntas com rasteiras"];
 type Story = (typeof scenes)[number];
 
 function pair(left: Story, right: Story, mode: number, seed: number): Card {
@@ -56,4 +56,58 @@ export function appendBibleRounds(cards: Card[]) {
     }
     ring.splice(1,0,ring.pop()!);
   }
+  appendTrios(cards);
+}
+
+// Keep the original 5,250 positions intact for local progress.
+function appendTrios(cards: Card[]) {
+  const offsets: [number,number][]=[];
+  for(let d=1;d<=12;d++){
+    for(let e=d+1;e<=13;e++) offsets.push([d,d+e]);
+  }
+  // 37 is coprime to 100. Each gap pattern has a unique largest gap.
+  const get=(i:number)=>scenes[(i*37)%100];
+  offsets.forEach(([d,e],round)=>{
+    for(let i=0;i<100;i++){
+      const n=round*100+i;
+      const mode=6+(Math.floor(i/25)+round)%4;
+      const trio=[get(i),get(i+d),get(i+e)];
+      const base={
+        mode,generated:true,kind:jokeModes[mode],options:[] as string[],
+        scenes:trio.map(c=>c.name),ref:trio.map(c=>c.ref).join(" • "),
+        note:trio.map(c=>c.name+" "+c.fact+".").join("\n")
+      };
+      const list=(fn:(c:Story,k:number)=>string)=>trio.map((c,k)=>(k+1)+". "+fn(c,k)).join("\n");
+      const pos=(round*7+i*5)%3;
+      if(mode===6){
+        const cast=[...trio];
+        if(n%2) cast.reverse();
+        cast.push(...cast.splice(0,pos));
+        cards.push({...base,level:1,
+          q:"Quem postou cada status? Os perfis são "+cast.map(c=>c.name).join(" • ")+".\n\n"+list(c=>"“"+c.line+"”"),
+          a:list(c=>c.name)});
+      } else if(mode===7){
+        const order=[0,1,2];
+        const j=(pos+1)%3;
+        [order[pos],order[j]]=[order[j],order[pos]];
+        cards.push({...base,level:2,
+          q:"Trocaram duas legendas. Qual ficou no lugar certo?\n\n"+list((c,k)=>c.name+" — "+trio[order[k]].clue),
+          a:trio[(pos+2)%3].name,options:trio.map(c=>c.name)});
+      } else if(mode===8){
+        cards.push({...base,level:2,
+          q:"Desafio de trocadilhos! Uma pergunta por jogador. Quem acerta as três?\n\n"+list(c=>c.setup),
+          a:list(c=>c.punch)});
+      } else {
+        const count=(round+Math.floor(i/3))%3;
+        const order=count===0?[1,2,0]:[0,1,2];
+        if(count===1){
+          const j=(pos+1)%3;
+          [order[pos],order[j]]=[j,pos];
+        }
+        cards.push({...base,level:3,
+          q:"Quantas fichas estão corretas? Cuidado, pode ser nenhuma!\n\n"+list((c,k)=>c.name+" — "+trio[order[k]].fact),
+          a:["Nenhuma","Uma","Três"][count],options:["Nenhuma","Uma","Três"]});
+      }
+    }
+  });
 }

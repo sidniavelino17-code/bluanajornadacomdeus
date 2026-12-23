@@ -28,12 +28,15 @@ describe("Pegadinhas bíblicas", () => {
     const pairs = new Set<string>();
     for (const c of deck) {
       if (!c.a || !c.note || !c.ref || !c.kind) throw new Error(c.q);
-      if (!c.generated) continue;
+      if (!c.generated || c.scenes?.length===3) continue;
       if (c.scenes?.length !== 2 || c.scenes[0] === c.scenes[1]) throw new Error(c.q);
       const key = [...c.scenes].sort().join("|");
       if (pairs.has(key)) throw new Error(key);
       pairs.add(key);
     }
+    const triples = deck.filter(c=>c.scenes?.length===3);
+    expect(new Set(triples.map(c=>c.scenes?.slice().sort().join("|"))).size).toBe(7800);
+    for (const mode of [6,7,8,9]) expect(deck.filter(c=>c.mode===mode)).toHaveLength(2000);
     expect(pairs.size).toBe(4950);
   });
 });

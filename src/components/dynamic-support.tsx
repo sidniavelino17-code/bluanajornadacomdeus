@@ -78,10 +78,11 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
   });
   const [failed,fail]=useState(false);
   const [mode,setMode]=useState(-1);
+  const inMode=(c:Entry,m:number)=>m<0||(m===0?!c.generated:c.mode===m);
   const matches=(c:Entry,n:number,m:number)=>
-    (!n||c.level===n)&&(m<0||(c.mode??0)===m);
+    (!n||c.level===n)&&inMode(c,m);
   function separate(list:Entry[],index:number){
-    const recent=new Set(list.slice(Math.max(0,index-6),index).flatMap(c=>c.scenes??[]));
+    const recent=new Set(list.slice(Math.max(0,index-12),index).flatMap(c=>c.scenes??[]));
     for(let j=index;j<Math.min(index+32,list.length);j++){
       if(!list[j].scenes?.some(name=>recent.has(name))){
         [list[index],list[j]]=[list[j],list[index]];
@@ -92,7 +93,7 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
   function remaining(n:number,m=-1){
     const list=shuffle(all.filter((c,index)=>matches(c,n,m)&&!seen.has(index)));
     if(group===23){
-      if(m===-1){
+      if(m===-1||m>=6){
         const first=list.findIndex(c=>!c.generated);
         if(first>0) [list[0],list[first]]=[list[first],list[0]];
       }
@@ -131,9 +132,9 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
       <select value={mode} className="h-11 w-full rounded-xl border bg-card px-2" aria-label="Estilo da pegadinha"
         onChange={e=>change(0,false,+e.target.value)}>
         <option value={-1}>Misturar todos os estilos</option>
-        {jokeModes.map((label,m)=><option key={label} value={m}>{label} · {all.filter(c=>(c.mode??0)===m).length}</option>)}
+        {[0,6,7,8,9,1,2,3,4,5].map(m=><option key={m} value={m}>{jokeModes[m]} · {all.filter(c=>inMode(c,m)).length}</option>)}
       </select>
-      <p className="text-xs text-muted-foreground">As falas são inventadas para a brincadeira. Confira a passagem ao revelar a resposta.</p>
+      <p className="text-xs text-muted-foreground">Os desafios combinam pistas que podem reaparecer em outros trios. As falas são fictícias. Confira a passagem ao revelar a resposta.</p>
     </div>}
     <div className="flex flex-wrap items-center justify-between gap-2">
       <strong>{groups[group]||"Favoritos"} · {item?i+1:0}/{deck.length}</strong>
@@ -161,14 +162,14 @@ function Face({card,options,timed}:{card:Entry;options:boolean;timed:boolean}){
   const [choices]=useState(()=>shuffle(card.options));
   return <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
     <p className="text-xs font-semibold text-primary">{groups[card.group]} · {["","Fácil","Médio","Difícil"][card.level]}</p>
-    {card.group===23 && card.generated && <p className="text-xs text-muted-foreground">Desafio com duas cenas • humor fictício</p>}
+    {card.group===23 && card.generated && <p className="text-xs text-muted-foreground">{card.scenes?.length===3?"Desafio com três cenas":"Desafio com duas cenas"} • humor fictício</p>}
     {card.kind && <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{card.kind}</span>}
-    <p className={card.scenes?.length===2?"whitespace-pre-line text-lg font-semibold leading-snug":"text-xl font-bold"}>{card.q}</p>
+    <p className={(card.scenes?.length??0)>=2?"whitespace-pre-line text-lg font-semibold leading-snug":"text-xl font-bold"}>{card.q}</p>
     {options&&choices.map(a=><button key={a} className="block w-full rounded-xl border bg-card p-3 text-left" disabled={!!answer} onClick={()=>reveal(a)}>{a}</button>)}
-    {card.a&&(answer?<p role="status" className="font-bold">{answer===card.a?"Acertou! ":answer===" "?"Resposta: ":"A resposta correta é "}{card.a}</p>:<Button onClick={()=>reveal(" ")}>Mostrar resposta</Button>)}
+    {card.a&&(answer?<p role="status" className="whitespace-pre-line font-bold">{answer===card.a?"Acertou! ":answer===" "?"Resposta: ":"A resposta correta é "}{card.a}</p>:<Button onClick={()=>reveal(" ")}>Mostrar resposta</Button>)}
     {answer && card.note && <div className="space-y-1 rounded-xl border bg-card p-3 text-sm">
       <strong className="text-primary">{card.ref}</strong>
-      <p>{card.note}</p>
+      <p className="whitespace-pre-line">{card.note}</p>
     </div>}
     {timed&&!answer&&<Timer/>}
   </div>
