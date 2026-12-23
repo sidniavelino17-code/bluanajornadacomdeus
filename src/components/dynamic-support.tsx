@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Sparkles, Heart, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { build, groups, type Card } from "@/lib/dynamic-cards";
+import { build, groups, sizes, type Card } from "@/lib/dynamic-cards";
 
 function shuffle<T>(items:T[]) {
   const a=items.slice();
@@ -52,34 +52,56 @@ function Library({user,initial}:{user:string;initial:number}){
   return <>
     <div hidden={!tools} className="space-y-3"><Button variant="outline" onClick={()=>toggle(false)}>‹ Voltar</Button><Tools/></div>
     <div hidden={tools}>{g===-1?<div className="grid grid-cols-2 gap-2">
+    <p className="col-span-2 text-sm font-semibold text-primary">{sizes.reduce((a,b)=>a+b,0).toLocaleString("pt-BR")} cartões • {groups.length} categorias</p>
     <Button className="col-span-2" onClick={()=>toggle(true)}>Ferramentas do grupo</Button>
     <Button className="col-span-2" variant="secondary" onClick={()=>set(-3)}>Favoritos · {favorites.length}</Button>
-    {groups.map((name,i)=><button key={name} className="min-h-16 rounded-xl border bg-card p-3 text-left text-sm font-semibold hover:border-primary" onClick={()=>set(i)}>{name}</button>)}
+    {groups.map((name,i)=><button key={name} className="min-h-16 rounded-xl border bg-card p-3 text-left text-sm font-semibold hover:border-primary" onClick={()=>set(i)}>{name}<span className="mt-1 block text-xs text-primary">{sizes[i].toLocaleString("pt-BR")} cartões</span></button>)}
   </div>:<div className="space-y-3">
     <Button variant="outline" onClick={()=>set(-1)}>‹ Todos os materiais</Button>
     {warning && <p>Favoritos disponíveis só nesta sessão.</p>}
     <Button variant="ghost" onClick={()=>toggle(true)}>Placar e ferramentas</Button>
-    <Deck group={g} favorites={favorites} star={star}/>
+    <Deck storage={key+":vistos:v2:"+g} group={g} favorites={favorites} star={star}/>
   </div>}</div></>;
 }
 
-function Deck({group,favorites,star}:{group:number;favorites:Entry[];star:(c:Entry)=>void}){
+function Deck({storage,group,favorites,star}:{storage:string;group:number;favorites:Entry[];star:(c:Entry)=>void}){
   const [all]=useState(()=>group<0?favorites:build(group).map(c=>({...c,group})));
   const [level,setLevel]=useState(0);
-  const [deck,reset]=useState(()=>shuffle(all));
+  const [positions]=useState(()=>new Map(all.map((card,index)=>[card.q,index] as const)));
+  const [seen]=useState(()=>{
+    try{
+      const saved=group<0?[]:JSON.parse(localStorage.getItem(storage)||"[]");
+      return new Set<number>(Array.isArray(saved)?saved.filter(v=>Number.isInteger(v)&&v>=0&&v<all.length):[]);
+    }catch{return new Set<number>()}
+  });
+  const [failed,fail]=useState(false);
+  function remaining(n:number){
+    return shuffle(all.filter((c,index)=>(!n||c.level===n)&&!seen.has(index)));
+  }
+  const [deck,reset]=useState(()=>remaining(0));
   const [i,go]=useState(0);
   const [last,visited]=useState(0);
   function advance(){visited(Math.max(last,i+1));go(i+1)}
   const [options,show]=useState(true);
   const [timed,time]=useState(false);
   const item=deck[i];
-  function change(n:number){
-    setLevel(n);reset(shuffle(all.filter(c=>!n||c.level===n)));go(0);visited(0);
+  useEffect(()=>{
+    if(!item||group<0)return;
+    const index=positions.get(item.q);
+    if(index===undefined||seen.has(index))return;
+    seen.add(index);
+    try{localStorage.setItem(storage,JSON.stringify([...seen]))}catch{fail(true)}
+  },[item,seen,positions,storage,group,deck]);
+  function change(n:number,restart=false){
+    if(restart)all.forEach((card,index)=>{if(!n||n===card.level)seen.delete(index)});
+    setLevel(n);reset(remaining(n));go(0);visited(0);
   }
   function draw(){
     if(i<last){go(last);return}
-    const rest=shuffle(deck.slice(i+1));
-    reset([...deck.slice(0,i+1),...rest]);advance();
+    const copy=deck.slice();
+    const pick=i+1+Math.floor(Math.random()*(deck.length-i-1));
+    [copy[i+1],copy[pick]]=[copy[pick],copy[i+1]];
+    reset(copy);advance();
   }
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -88,6 +110,8 @@ function Deck({group,favorites,star}:{group:number;favorites:Entry[];star:(c:Ent
         {["Todos","Fácil","Médio","Difícil"].map((s,n)=>(!n||all.some(c=>c.level===n))&&<option key={s} value={n}>{s}</option>)}
       </select>
     </div>
+    {failed&&<p>Histórico disponível só nesta sessão.</p>}
+    {group>=0&&<p className="text-xs text-muted-foreground">Sem repetir até terminar a rodada · {Math.max(0,deck.length-last-1)} por mostrar neste filtro</p>}
     {item?<><div className="flex flex-wrap items-center gap-3 text-sm">
       <label><input type="checkbox" checked={timed} onChange={()=>time(!timed)}/> Tempo</label>
       {!!item.options.length&&<label><input type="checkbox" checked={options} onChange={()=>show(!options)}/> Alternativas</label>}
@@ -96,8 +120,8 @@ function Deck({group,favorites,star}:{group:number;favorites:Entry[];star:(c:Ent
     <Face key={item.q} card={item} options={options} timed={timed}/>
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" disabled={!i} onClick={()=>go(i-1)}>Anterior</Button>
-      {i+1<deck.length?<><Button variant="secondary" onClick={draw}>{i<last?"Atual":"Sortear"}</Button><Button onClick={advance}>Próximo</Button></>:<Button onClick={()=>change(level)}>Nova rodada</Button>}
-    </div></>:<p>Marque o coração nos cartões para guardá-los aqui.</p>}
+      {i+1<deck.length?<><Button variant="secondary" onClick={draw}>{i<last?"Atual":"Sortear"}</Button><Button onClick={advance}>Próximo</Button></>:<Button onClick={()=>change(level,true)}>Nova rodada</Button>}
+    </div></>:all.length?<Button onClick={()=>change(level,true)}>Reiniciar rodada deste filtro</Button>:<p>Marque o coração nos cartões para guardá-los aqui.</p>}
   </div>
 }
 
