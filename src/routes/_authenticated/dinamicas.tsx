@@ -1,3 +1,4 @@
+import { Support } from "@/components/dynamic-support";
 import group0 from "@/data/dinamicas/biblia.json";
 import group1 from "@/data/dinamicas/comunhao.json";
 import group2 from "@/data/dinamicas/conversas.json";
@@ -108,7 +109,7 @@ function clock(ms: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
 
-function Guide({ item, finish }: { item: Activity; finish: () => void }) {
+function Guide({ item, finish, user }: { user:string; item: Activity; finish: () => void }) {
   const [step, setStep] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [start, setStart] = useState<number | null>(() => performance.now());
@@ -141,6 +142,7 @@ function Guide({ item, finish }: { item: Activity; finish: () => void }) {
         <p className="font-bold text-primary">Passo {step + 1} de {item.steps.length}</p>
         <p className="text-lg leading-relaxed">{item.steps[step].replace(/^\d+\.\s*/, "")}</p>
       </div>
+      <Support user={user} title={item.title} category={item.category} />
       {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
       <p><strong className="text-primary">Dica para o líder</strong><br />{item.tip}</p>
     </div>
@@ -188,6 +190,7 @@ function DynamicsPage() {
         <h1 className="text-2xl font-black">Dinâmicas e Brincadeiras</h1>
         <p className="text-sm text-cyan-200">{activities.length} atividades · {done.length} realizadas</p>
       </header>
+      <Support user={userEmail} />
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
@@ -218,6 +221,7 @@ function DynamicsPage() {
                 <p><strong>Materiais</strong><br />{item.materials}</p>
                 {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
                 <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar dinâmica</Button>
+                <Support user={userEmail} title={item.title} category={item.category} />
                 <h3 className="font-bold text-primary">Como realizar</h3>
                 {item.steps.map((step, i) => <p key={i}>{step}</p>)}
                 {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
@@ -238,7 +242,7 @@ function DynamicsPage() {
             <Button onClick={() => setConfirmExit(false)}>Continuar</Button>
             <Button variant="ghost" onClick={() => { setActive(null); setConfirmExit(false); }}>Encerrar</Button>
           </div>}
-          {active && <Guide item={active} finish={() => finish(active)} />}
+          {active && <Guide user={userEmail} item={active} finish={() => finish(active)} />}
         </DialogContent>
       </Dialog>
     </div>
