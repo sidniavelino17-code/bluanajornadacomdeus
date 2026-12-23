@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
+import { BookOpen, BookOpenText, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand";
 import mascotBase64 from "@/assets/mascote-bluana.webp.b64?raw";
@@ -23,14 +23,15 @@ const NAV = [
   { to: "/agenda", label: "Agenda", icon: CalendarDays, exact: true },
   { to: "/biblioteca", label: "Biblioteca", icon: Library, exact: false },
   { to: "/biblia", label: "Bíblia", icon: BookOpen, exact: false },
+  { to: "/dicas-de-fe", label: "Dicas de Fé", icon: BookOpenText, exact: true },
   { to: "/ajustes", label: "Ajustes", icon: Settings, exact: false },
 ] as const;
 
 const DESKTOP_NAV = [
-  ...NAV.slice(0, 4),
+  ...NAV.slice(0, 5),
   { to: "/tocando", label: "Tocando", icon: Disc3, exact: false },
   { to: "/mensagens", label: "Palavra", icon: NotebookPen, exact: false },
-  NAV[4],
+  NAV[5],
 ];
 
 function AppLayout() {
@@ -49,13 +50,13 @@ function AppLayout() {
                   <span className="block text-xs text-muted-foreground">Central de reuniões</span>
                 </span>
               </Link>
-              <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
-                <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              <nav aria-label="Principal" className="hidden items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
+                <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
                 </a>
                 {DESKTOP_NAV.map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
-                    className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     activeProps={{ className: "bg-primary/10 text-primary" }}>
                     <item.icon className="size-4" aria-hidden="true" />{item.label}
                   </Link>
@@ -87,13 +88,13 @@ function AppLayout() {
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
           <nav aria-label="Navegação inferior"
-            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-5 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
+            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {NAV.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5" aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
+                <span className="text-center leading-tight">{item.label}</span>
               </Link>
             ))}
           </nav>
