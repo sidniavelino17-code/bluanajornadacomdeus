@@ -1,0 +1,740 @@
+[
+  {
+    "title": "Torre de Copos em Dupla",
+    "people": "Mínimo de 4, em duplas",
+    "time": "15 a 20 minutos",
+    "materials": "Por dupla: 10 copos descartáveis e um elástico com quatro pedaços de barbante amarrados",
+    "goal": "Cooperar com paciência e precisão para montar estrutura sem usar as mãos diretamente nos copos. ",
+    "steps": [
+      "1. Cada integrante segura duas pontas de barbante.",
+      "2. Afastando as pontas, a dupla abre o elástico, posiciona ao redor de um copo e relaxa a tensão para prendê-lo.",
+      "3. Sem tocar nos copos com as mãos, transporta um de cada vez e monta uma pirâmide.",
+      "4. Vence a dupla que terminar primeiro.",
+      "5. Se desmoronar, a dupla recomeça a montagem."
+    ],
+    "tip": "Feche conversando sobre instruções claras e escuta mútua.",
+    "free": "Copos reutilizáveis já disponíveis no local."
+  },
+  {
+    "title": "Corrida do Pano",
+    "people": "Mínimo de 8, em duas equipes",
+    "time": "cerca de 15 minutos",
+    "materials": "Dois panos grandes ou lençóis velhos, um por equipe",
+    "goal": "Criar estratégia coletiva para avançar ocupando espaço bem limitado. ",
+    "steps": [
+      "1. Marque linha de partida e de chegada.",
+      "2. Todos sobem no pano da sua equipe.",
+      "3. Avançar até a chegada sem ninguém pisar fora, dobrando e reposicionando o tecido em conjunto.",
+      "4. Se alguém pisar fora, a equipe recua dois passos.",
+      "5. Vence quem cruzar a chegada primeiro com todos sobre o pano."
+    ],
+    "tip": "Valorize a organização do grupo, não só a velocidade.",
+    "free": "Folhas grandes de papelão reaproveitado."
+  },
+  {
+    "title": "Nó Humano",
+    "people": "8 a 16 pessoas",
+    "time": "10 a 15 minutos",
+    "materials": "Nenhum",
+    "goal": "Desatar emaranhado de braços com diálogo, paciência e persistência coletiva.",
+    "steps": [
+      "1. Roda bem fechada, todos de frente para o centro.",
+      "2. Cada um estende a mão direita e segura a mão de alguém que não seja vizinho imediato.",
+      "3. Depois, a mão esquerda segura outra pessoa.",
+      "4. Sem soltar as mãos, o grupo passa por cima e por baixo dos braços até desfazer o nó.",
+      "5. Termina quando voltarem a formar roda organizada, de mãos dadas."
+    ],
+    "tip": "Uma voz para coordenar os movimentos evita instruções confusas.",
+    "free": ""
+  },
+  {
+    "title": "Caça ao Tesouro Invertido",
+    "people": "Mínimo de 6, em duas equipes",
+    "time": "25 a 30 minutos",
+    "materials": "Um objeto pequeno por equipe, papel e caneta",
+    "goal": "Inverter a lógica da caça ao tesouro, exercitando criação de pistas e raciocínio dedutivo. ",
+    "steps": [
+      "1. Cada equipe escolhe um objeto e o esconde no espaço combinado.",
+      "2. Elabora sequência de pistas até o esconderijo, começando pelas mais difíceis.",
+      "3. As equipes trocam as pistas.",
+      "4. Cada grupo segue as pistas recebidas e procura o objeto da outra.",
+      "5. Vence quem encontrar primeiro; cada equipe explica como pensou as pistas."
+    ],
+    "tip": "Combine os limites da área de busca e confira se as pistas são possíveis.",
+    "free": "Objeto já existente no local e folhas de rascunho."
+  },
+  {
+    "title": "Circuito dos Cegos",
+    "people": "Mínimo de 6, em duplas",
+    "time": "15 a 20 minutos",
+    "materials": "Vendas para os olhos e obstáculos como cadeiras, cones ou cordas",
+    "goal": "Praticar confiança, escuta e orientações verbais claras guiando colega sem visão do percurso. ",
+    "steps": [
+      "1. Monte percurso com obstáculos espaçados e seguros.",
+      "2. Um integrante é vendado e o outro é o guia.",
+      "3. O guia orienta só com a voz, sem tocar, indicando direção, distância e quando parar.",
+      "4. Se tocar em obstáculo, retorna ao início daquele trecho.",
+      "5. Ao completar, os papéis se invertem.",
+      "6. Vence a dupla com menor tempo ou menos toques."
+    ],
+    "tip": "Comandos curtos e precisos; trajeto seguro para quem está vendado.",
+    "free": "Lenços ou camisetas como venda e móveis do local como obstáculos."
+  },
+  {
+    "title": "Desafio da Ponte de Papel",
+    "people": "Mínimo de 8, em equipes de cerca de 4",
+    "time": "25 a 30 minutos",
+    "materials": "Por equipe: folhas A4, fita adesiva, duas mesas ou cadeiras e livro ou copo para teste",
+    "goal": "Testar ideias de construção e trabalho coletivo criando ponte resistente só com papel e fita. ",
+    "steps": [
+      "1. Posicione os apoios deixando um vão entre eles.",
+      "2. Cada equipe recebe a mesma quantidade de papel e fita.",
+      "3. Em tempo combinado, constrói ponte ligando os apoios só com o material entregue.",
+      "4. Teste colocando o livro ou copo sobre ela.",
+      "5. Podem reforçar e testar novamente.",
+      "6. Vence a ponte que suportar maior peso ou ficar firme por mais tempo."
+    ],
+    "tip": "Dobras, rolinhos e camadas mudam a resistência do papel.",
+    "free": "Folhas de rascunho ou jornal reaproveitado."
+  },
+  {
+    "title": "Bomba Relógio",
+    "people": "Mínimo de 8",
+    "time": "15 a 20 minutos",
+    "materials": "Bolinha ou objeto para passar, cronômetro do celular e fichas com desafios leves numa caixa",
+    "goal": "Rodada rápida que exige agilidade e respostas imediatas sob pressão do tempo. ",
+    "steps": [
+      "1. Roda com todos sentados ou em pé.",
+      "2. Programe tempo aleatório e curto no cronômetro, sem mostrar.",
+      "3. Ao sinal, passam o objeto rapidamente ao colega ao lado.",
+      "4. Quando o tempo acabar, quem estiver com o objeto retira ficha e cumpre o desafio.",
+      "5. Reinicie com novo tempo até completar o período."
+    ],
+    "tip": "Desafios simples e engraçados, adequados ao grupo.",
+    "free": "Bola de papel amassado e fichas de rascunho."
+  },
+  {
+    "title": "A Teia de Barbante",
+    "people": "Mínimo de 10",
+    "time": "20 a 25 minutos",
+    "materials": "Novelo grande de barbante ou lã e dois apoios firmes",
+    "goal": "Planejar a passagem por aberturas de uma teia, ajudando uns aos outros com cuidado. ",
+    "steps": [
+      "1. Amarre o barbante entre os apoios em várias direções, formando teia com aberturas variadas.",
+      "2. Todo o grupo começa de um mesmo lado.",
+      "3. Um a um, atravessam pelas aberturas sem tocar nos fios, com ajuda dos colegas.",
+      "4. Se encostar no barbante, volta e tenta por outra abertura.",
+      "5. Termina quando todos passarem para o outro lado."
+    ],
+    "tip": "Planejar a ordem de passagem antes; aberturas desafiadoras, mas seguras.",
+    "free": "Corda fina ou fio já disponível."
+  },
+  {
+    "title": "Passa a Esfera",
+    "people": "Mínimo de 8",
+    "time": "15 a 20 minutos",
+    "materials": "Calhas de cano cortado ao meio ou papelão dobrado, bolinha leve e recipiente de destino",
+    "goal": "Manter bolinha em movimento contínuo por calhas, com concentração e sincronia. ",
+    "steps": [
+      "1. Cada um segura uma calha e o grupo forma fila em direção ao recipiente.",
+      "2. A bolinha é solta na primeira calha e rola de uma para outra sem cair.",
+      "3. Quem já foi ultrapassado corre para o fim da fila e reposiciona a calha.",
+      "4. Se a bolinha cair, recomeça daquele trecho.",
+      "5. Desafio é depositar a bolinha no recipiente percorrendo a distância combinada."
+    ],
+    "tip": "Inclinação suave e constante nas calhas, olhos sempre na bolinha.",
+    "free": "Rolos de papel-toalha cortados ou folhas enroladas como calhas."
+  },
+  {
+    "title": "Quiz da Memória Flash",
+    "people": "Mínimo de 6, em equipes",
+    "time": "15 a 20 minutos",
+    "materials": "Bandeja com 15 a 20 objetos pequenos, pano para cobrir, papel e caneta por equipe",
+    "goal": "Exercitar observação rápida, memória e foco ao recordar objetos vistos por poucos segundos. ",
+    "steps": [
+      "1. Arrume os objetos na bandeja, cobertos.",
+      "2. Descubra por cerca de 30 segundos para observarem em silêncio.",
+      "3. Cubra de novo e dê cerca de dois minutos para cada equipe listar o que lembra.",
+      "4. Revele os objetos e pontue um ponto por item correto.",
+      "5. Repita com novos objetos, reduzindo o tempo de observação."
+    ],
+    "tip": "Memorizar agrupando por categorias, como cores ou utilidades.",
+    "free": "Objetos da sala ou das bolsas dos participantes."
+  },
+  {
+    "title": "Desenho Às Cegas em Cadeia",
+    "people": "Mínimo de 8, em fileiras",
+    "time": "15 a 20 minutos",
+    "materials": "Papel e lápis ou caneta para o primeiro de cada fileira e desenhos simples para o último",
+    "goal": "Transmitir desenho apenas pelo tato, com bom humor diante das distorções. ",
+    "steps": [
+      "1. Fileiras com todos sentados um atrás do outro.",
+      "2. Mostre desenho simples apenas ao último de cada fileira.",
+      "3. Ele reproduz o desenho com o dedo nas costas do colega à frente, sem falar.",
+      "4. Cada um repete nas costas do próximo o que sentiu.",
+      "5. O primeiro desenha no papel o que percebeu.",
+      "6. Compare com o original e repita trocando posições."
+    ],
+    "tip": "Formas simples e grandes, como casa, estrela ou peixe.",
+    "free": "Verso de folhas já utilizadas."
+  },
+  {
+    "title": "O Resgate do Ovo",
+    "people": "Mínimo de 8, em equipes de 4 a 5",
+    "time": "30 a 40 minutos",
+    "materials": "Um ovo cru por equipe e materiais reaproveitáveis como papelão, jornal, copos, canudos, fita e balões",
+    "goal": "Projetar proteção que amortecer a queda de um ovo, com criatividade e aceitação de falhas. ",
+    "steps": [
+      "1. Entregue um ovo e o mesmo conjunto de materiais a cada equipe.",
+      "2. Em tempo combinado, constrói estrutura que proteja o ovo da queda.",
+      "3. De altura definida e segura, solte cada estrutura, uma por vez.",
+      "4. Abra as proteções e verifique quais ovos ficaram inteiros.",
+      "5. Vence quem sobreviver usando menos material ou resistindo à maior altura."
+    ],
+    "tip": "Amortecer e distribuir o impacto ajuda mais que só envolver; material de limpeza por perto.",
+    "free": "Sucata limpa trazida de casa ou disponível no local."
+  },
+  {
+    "title": "Batata Quente Temática",
+    "people": "Mínimo de 8 em roda",
+    "time": "10 a 15 minutos",
+    "materials": "Bola, música no celular e cartões ou lista de temas",
+    "goal": "Responder com rapidez dentro de um tema, exercitando vocabulário sob pressão. ",
+    "steps": [
+      "1. Roda e tema anunciado, por exemplo personagens ou lugares conhecidos.",
+      "2. Com a música tocando, passe a bola de mão em mão.",
+      "3. Quando a música parar, quem estiver com a bola diz palavra do tema, sem repetir.",
+      "4. Quem demorar, repetir ou errar sai da rodada ou perde ponto.",
+      "5. Troque o tema e continue até restar vencedor ou acabar o tempo."
+    ],
+    "tip": "Temas bem conhecidos no início, dificuldade aumentando aos poucos.",
+    "free": "Bola de papel e ritmo com palmas do grupo."
+  },
+  {
+    "title": "Estátua em Ação",
+    "people": "Mínimo de 6",
+    "time": "10 a 15 minutos",
+    "materials": "Música no celular e, se possível, caixa de som",
+    "goal": "Expressar ações e cenas só com o corpo, estimulando imaginação e sincronia sem fala. ",
+    "steps": [
+      "1. Participantes espalhados pelo espaço.",
+      "2. Com a música tocando, todos se movimentam livremente.",
+      "3. Ao pausar, anuncie ação ou cena e todos congelam na pose correspondente.",
+      "4. Quem se mexer ou rir pode sair da rodada ou ajudar a julgar.",
+      "5. Repita com novas cenas até o fim do tempo."
+    ],
+    "tip": "Valorize poses criativas e evite eliminar logo no início.",
+    "free": "Palmas ou canto do grupo para marcar o ritmo."
+  },
+  {
+    "title": "Corrida dos Bastões",
+    "people": "Mínimo de 10 em roda",
+    "time": "10 a 15 minutos",
+    "materials": "Um bastão leve por participante, como cabos de vassoura cortados",
+    "goal": "Reagir rápido ao sinal e pegar o bastão do vizinho antes que caia. ",
+    "steps": [
+      "1. Roda e cada um apoia o bastão na vertical, segurando com um dedo no topo.",
+      "2. Ao sinal, todos soltam o próprio bastão e se deslocam para segurar o do colega ao lado antes que caia.",
+      "3. Varie a direção do deslocamento a cada sinal.",
+      "4. Quem deixar cair sai da rodada ou perde ponto.",
+      "5. Aumente o ritmo até restar vencedor ou terminar o tempo."
+    ],
+    "tip": "Comece devagar, com sinais claros, e acelere quando estiverem sincronizados.",
+    "free": "Cabos de vassoura ou garrafas PET vazias e firmes."
+  },
+  {
+    "title": "Jogo do Silêncio Coletivo",
+    "people": "10 ou mais",
+    "time": "10 a 15 minutos",
+    "materials": "Nenhum",
+    "goal": "Treinar escuta, autocontrole e comunicação por gestos, sem usar a voz.",
+    "steps": [
+      "1. Forme um círculo e combine que, ao sinal, ninguém pode falar, rir alto ou sussurrar.",
+      "2. Passe tarefas só com gestos: trocar de lugar por cor da roupa, organizar-se por altura, formar uma figura com o grupo.",
+      "3. Quem quebrar o silêncio senta e sai da rodada, observando.",
+      "4. Aumente a dificuldade com tarefas que exijam combinar sinais.",
+      "5. Encerre quando restarem poucos ou o tempo acabar, reconhecendo quem ficou mais tempo em silêncio.",
+      "6. Converse sobre comunicar sem palavras e ouvir antes de falar."
+    ],
+    "tip": "Gestos divertidos e tarefas simples no começo; não exponha quem sair.",
+    "free": ""
+  },
+  {
+    "title": "Torta na Cara de Conhecimentos",
+    "people": "Mínimo de 6, em 2 equipes",
+    "time": "cerca de 20 minutos",
+    "materials": "Pratos descartáveis com chantilly ou espuma de barbear e uma mesa no centro",
+    "goal": "Revisar conteúdos de forma rápida e divertida, com competição saudável entre equipes. ",
+    "steps": [
+      "1. Divida em duas equipes e chame um representante de cada uma diante da mesa, mãos atrás das costas.",
+      "2. Leia uma pergunta do tema estudado ou de conhecimentos gerais.",
+      "3. Quem bater primeiro na mesa ganha o direito de responder em até 5 segundos.",
+      "4. Se acertar, aplica a torta no adversário; se errar ou demorar, recebe a torta.",
+      "5. Troque os representantes a cada pergunta até todos participarem.",
+      "6. Some os acertos e declare a equipe vencedora."
+    ],
+    "tip": "Papel-toalha e lenços por perto; confirme antes se todos aceitam a brincadeira no rosto.",
+    "free": "Trocar a torta por marca de tinta guache no rosto ou só pontos no quadro."
+  },
+  {
+    "title": "Quem Sou Eu? (Gourmet)",
+    "people": "6 ou mais",
+    "time": "15 a 20 minutos",
+    "materials": "Pequenas porções de alimentos variados, vendas para os olhos e colheres descartáveis",
+    "goal": "Despertar atenção aos sentidos e cuidado com o outro por meio da degustação às cegas. ",
+    "steps": [
+      "1. Prepare porções pequenas e seguras, verificando alergias e restrições antes.",
+      "2. Vende um voluntário e ofereça um alimento para provar, sem dizer o que é.",
+      "3. O participante tenta identificar sabor, textura e alimento.",
+      "4. Ponto por acerto; no erro, segunda tentativa com uma dica.",
+      "5. Troque o voluntário e repita até todos participarem.",
+      "6. Feche falando de perceber o mundo pelos sentidos e gratidão pelo alimento."
+    ],
+    "tip": "Sabores bem diferentes, nada muito picante, água por perto.",
+    "free": "Alimentos já disponíveis na cozinha do local e lenço limpo como venda."
+  },
+  {
+    "title": "Desafio do Povoamento",
+    "people": "10 ou mais",
+    "time": "20 a 30 minutos",
+    "materials": "Mapa impresso ou desenhado em folha grande, canetas e cartões de recursos",
+    "goal": "Exercitar planejamento, negociação e visão de futuro simulando a ocupação de um território. ",
+    "steps": [
+      "1. Divida em equipes e entregue mapa com áreas como rio, mata, montanha e planície.",
+      "2. Distribua recursos limitados: água, alimento, madeira, ferramentas.",
+      "3. Cada equipe decide onde se instalar, como usar recursos e cuidar do território.",
+      "4. Apresente um imprevisto — seca, enchente, chegada de outra família — e peça ajuste do plano.",
+      "5. Cada equipe apresenta a estratégia e justifica as escolhas.",
+      "6. Conclua refletindo sobre mordomia, cooperação e responsabilidade."
+    ],
+    "tip": "Não há uma única resposta certa; valorize justificativas e cuidado com o ambiente.",
+    "free": "Desenhar o mapa à mão e usar pedrinhas, tampinhas ou papéis cortados como recursos."
+  },
+  {
+    "title": "Mímicas de Expressões",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Cartões com emoções, ações ou expressões escritas",
+    "goal": "Desenvolver expressão corporal, observação e sintonia entre os participantes. ",
+    "steps": [
+      "1. Divida em equipes ou jogue com todos juntos.",
+      "2. Um participante recebe uma expressão, como alegria, medo ou cansaço, sem mostrar aos demais.",
+      "3. Encena só com rosto e corpo, sem falar nem emitir sons.",
+      "4. A equipe tem cerca de 1 minuto para adivinhar.",
+      "5. Ponto se acertarem no tempo; troque o encenador.",
+      "6. Comente como reconhecer emoções ajuda a cuidar das pessoas."
+    ],
+    "tip": "Comece com expressões fáceis e avance para sentimentos mais sutis.",
+    "free": "O líder sussurra a palavra no ouvido de quem vai encenar."
+  },
+  {
+    "title": "Código dos Versículos",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Pistas escritas e Bíblias ou aplicativos bíblicos",
+    "goal": "Estimular a busca na Bíblia e a memorização por pistas que levam a referências bíblicas. ",
+    "steps": [
+      "1. Prepare pistas curtas que apontem para livro, capítulo e versículo, sem entregar a resposta.",
+      "2. Divida em equipes; cada pista resolvida leva à próxima.",
+      "3. Entregue a primeira pista e marque o tempo.",
+      "4. A equipe encontra a passagem, lê o trecho e usa a informação para a pista seguinte.",
+      "5. Continue até a última referência, conferindo as respostas.",
+      "6. Destaque o versículo final e o que ele ensina ao grupo."
+    ],
+    "tip": "Teste as pistas antes e deixe uma dica extra para equipes travadas.",
+    "free": "Pistas em papel reaproveitado e Bíblias dos próprios participantes."
+  },
+  {
+    "title": "Corrida do Copo",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Copos e água, recipiente maior para encher e outro para receber",
+    "goal": "Trabalhar equilíbrio, precisão e cooperação em revezamento com água. ",
+    "steps": [
+      "1. Forme equipes em fila e marque partida e chegada.",
+      "2. O primeiro enche o copo e atravessa o percurso tentando não derramar.",
+      "3. Ao chegar, despeja a água no recipiente da equipe e volta entregando o copo ao próximo.",
+      "4. Repita até todos participarem ou o tempo acabar.",
+      "5. Compare a água coletada e declare a vencedora.",
+      "6. Converse sobre pressa e cuidado andando juntos."
+    ],
+    "tip": "Área que possa molhar, pano para secar e regra clara sobre correr ou andar rápido.",
+    "free": "Reutilizar copos e garrafas já disponíveis no local."
+  },
+  {
+    "title": "Torre Impossível",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Copos descartáveis, folhas de papel e fita adesiva",
+    "goal": "Desenvolver criatividade, planejamento e trabalho em equipe construindo a torre mais alta ou resistente. ",
+    "steps": [
+      "1. Divida em equipes com a mesma quantidade de material.",
+      "2. Explique o critério: maior altura, maior resistência ou ficar de pé por mais tempo.",
+      "3. Dê minutos para planejar antes de construir.",
+      "4. Construção com tempo marcado e sem ajuda externa.",
+      "5. Meça as torres e teste a estabilidade.",
+      "6. Cada equipe conta o que funcionou, relacionando com construir sobre base firme."
+    ],
+    "tip": "Limite o material para forçar criatividade e envolva todos na construção.",
+    "free": "Papel reaproveitado, caixas e copos já disponíveis."
+  },
+  {
+    "title": "Caça às Pistas",
+    "people": "8 ou mais",
+    "time": "20 a 25 minutos",
+    "materials": "Pistas escritas escondidas em locais seguros",
+    "goal": "Exercitar atenção, leitura de pistas e colaboração em busca pelo espaço do encontro. ",
+    "steps": [
+      "1. Esconda as pistas em sequência, cada uma indicando onde está a próxima.",
+      "2. Divida em equipes e entregue a primeira pista, com rotas diferentes se possível.",
+      "3. As equipes leem, interpretam e procuram o local, sem correr de forma perigosa.",
+      "4. A cada pista encontrada, seguem para a seguinte até o destino final.",
+      "5. No ponto final, pode haver mensagem, versículo ou prêmio simbólico.",
+      "6. Reúna todos e comente as pistas mais difíceis e a colaboração."
+    ],
+    "tip": "Confira se os locais são acessíveis e seguros e tenha cópia do percurso.",
+    "free": "Pistas em papel reaproveitado."
+  },
+  {
+    "title": "Memória em Equipe",
+    "people": "6 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Objetos variados sobre uma mesa e pano ou caixa para escondê-los",
+    "goal": "Fortalecer atenção, memória visual e cooperação ao lembrar objetos observados em conjunto. ",
+    "steps": [
+      "1. Coloque vários objetos na mesa e deixe observar por cerca de 1 minuto.",
+      "2. Cubra ou retire os objetos sem que vejam.",
+      "3. Cada equipe escreve tudo o que lembra, conferindo entre os membros.",
+      "4. Revele os objetos e marque ponto por item correto.",
+      "5. Repita com mais objetos ou menos tempo de observação.",
+      "6. Conclua falando de prestar atenção às pessoas e aos detalhes."
+    ],
+    "tip": "Comece com poucos objetos bem diferentes e aumente aos poucos.",
+    "free": "Objetos do próprio ambiente, como chaves, caneta, copo e livro."
+  },
+  {
+    "title": "Desafio do Barbante",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Barbante ou corda fina cortado em pedaços",
+    "goal": "Desenvolver coordenação, comunicação e confiança com as mãos ligadas por barbante. ",
+    "steps": [
+      "1. Forme duplas ou pequenos grupos e amarre levemente os pulsos, sem apertar.",
+      "2. Proponha tarefa simples: pegar um objeto, montar algo ou atravessar percurso curto.",
+      "3. O grupo se move e age junto, sem soltar as amarras.",
+      "4. Se cair ou travar, recomece da etapa anterior.",
+      "5. Troque as duplas ou aumente a dificuldade.",
+      "6. Feche refletindo sobre como nossas escolhas afetam quem está ligado a nós."
+    ],
+    "tip": "Amarras confortáveis e tarefas sem força; quem não puder participar pode orientar.",
+    "free": "Cordão, fita ou tiras de tecido já disponíveis."
+  },
+  {
+    "title": "Palavra Proibida",
+    "people": "6 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Cartões com palavra principal e palavras proibidas",
+    "goal": "Estimular criatividade e vocabulário ao explicar palavras sem usar os termos mais óbvios. ",
+    "steps": [
+      "1. Divida em equipes.",
+      "2. Um participante recebe um cartão e faz a equipe adivinhar a palavra principal.",
+      "3. Não pode dizer a própria palavra nem as proibidas do cartão.",
+      "4. A equipe tem cerca de 1 minuto para acertar.",
+      "5. Se disser palavra proibida, a rodada é anulada.",
+      "6. Alterne participantes, some pontos e declare a vencedora."
+    ],
+    "tip": "Palavras ligadas ao tema do encontro, dificuldade conforme a idade.",
+    "free": "O líder fala a palavra e as proibições no ouvido de quem vai explicar."
+  },
+  {
+    "title": "Batalha de Perguntas",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Lista de perguntas e quadro ou papel para pontos",
+    "goal": "Revisar conhecimentos e incentivar respostas rápidas em disputa entre equipes. ",
+    "steps": [
+      "1. Divida em duas ou mais equipes equilibradas.",
+      "2. Faça uma pergunta por vez, alternando quem responde primeiro ou quem levantar a mão.",
+      "3. Tempo curto para responder e confirmação da resposta.",
+      "4. Ponto para acertos; no erro, a chance passa a outra equipe.",
+      "5. Aumente a dificuldade nas rodadas finais.",
+      "6. Some os pontos e revise as respostas mais importantes."
+    ],
+    "tip": "Perguntas de níveis variados e sem constranger quem errar.",
+    "free": "Perguntas lidas em voz alta e placar em papel reaproveitado."
+  },
+  {
+    "title": "Missão 60 Segundos",
+    "people": "6 ou mais",
+    "time": "15 a 20 minutos",
+    "materials": "Cartões com desafios e objetos simples do ambiente",
+    "goal": "Desenvolver agilidade, improviso e trabalho em equipe em desafios curtos contra o relógio. ",
+    "steps": [
+      "1. Prepare desafios rápidos, como fila por ordem alfabética, achar objeto de certa cor ou encenar uma cena.",
+      "2. Divida em equipes; cada missão deve ser cumprida em até 60 segundos.",
+      "3. Leia o desafio e inicie a contagem.",
+      "4. A equipe se organiza e executa antes do tempo acabar.",
+      "5. Ponto para missões cumpridas; passe ao próximo desafio.",
+      "6. Some os pontos e comente a reação sob pressão."
+    ],
+    "tip": "Cronômetro visível e tarefas seguras no espaço disponível.",
+    "free": "Anunciar os desafios em voz alta e usar objetos já disponíveis."
+  },
+  {
+    "title": "Transporte Impossível",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Objetos variados para transportar e itens de apoio como papel, tecido ou caixas",
+    "goal": "Exercitar criatividade e cooperação ao transportar objetos com restrições. ",
+    "steps": [
+      "1. Marque ponto de partida e de chegada.",
+      "2. Apresente o objeto e a restrição: sem usar as mãos, sem deixar cair ou usando só um tecido.",
+      "3. Cada equipe planeja rapidamente o transporte.",
+      "4. Ao sinal, leva o objeto ao destino respeitando a regra.",
+      "5. Se cair ou quebrar a regra, volta ao início da tentativa.",
+      "6. Compare tempo e estratégia e reflita sobre carregar responsabilidades juntos."
+    ],
+    "tip": "Objetos leves e inquebráveis; celebre soluções criativas, não só a mais rápida.",
+    "free": "Objetos e materiais já presentes no local."
+  },
+  {
+    "title": "Desenho por Coordenadas",
+    "people": "6 ou mais",
+    "time": "cerca de 12 minutos",
+    "materials": "Folhas quadriculadas e canetas",
+    "goal": "Reproduzir uma figura em grade seguindo apenas orientações faladas, exercitando escuta e precisão. ",
+    "steps": [
+      "1. Prepare uma figura simples numa grade e defina um ponto de partida igual para todos.",
+      "2. Entregue folha quadriculada em branco, sem mostrar o modelo.",
+      "3. Dite coordenadas ou movimentos passo a passo, sempre na mesma ordem.",
+      "4. Permita só perguntas de esclarecimento sobre a instrução atual.",
+      "5. Mostre o modelo, compare e converse sobre como instrução clara evita interpretações diferentes."
+    ],
+    "tip": "Teste as coordenadas antes e tenha uma figura mais simples de reserva.",
+    "free": "Desenhar a grade à mão em folhas de rascunho."
+  },
+  {
+    "title": "Quiz em Movimento",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Três placas A, B e C",
+    "goal": "Responder a perguntas deslocando-se fisicamente até a alternativa considerada correta. ",
+    "steps": [
+      "1. Posicione as placas em pontos afastados e visíveis, com o centro livre.",
+      "2. Explique que cada pessoa deve ir até a letra da sua resposta antes do fim da contagem.",
+      "3. Leia pergunta e alternativas com calma; dê o sinal para se deslocarem.",
+      "4. Revele a resposta, pontue quem estiver na placa correta e todos voltam ao centro.",
+      "5. Repita com novas perguntas."
+    ],
+    "tip": "Garanta espaço seguro; em sala pequena, troque a corrida por passos rápidos.",
+    "free": "Escrever as letras em folhas reaproveitadas e fixá-las nas paredes."
+  },
+  {
+    "title": "Equilíbrio em Equipe",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Copos e bolas leves",
+    "goal": "Cumprir pequenas tarefas mantendo copos e bolas equilibrados, com coordenação entre os integrantes. ",
+    "steps": [
+      "1. Forme equipes com o mesmo conjunto de copos e bolas.",
+      "2. Demonstre como equilibrar sem segurar a bola com as mãos durante a tarefa.",
+      "3. Proponha desafios progressivos: deslocar-se, girar, agachar, passar o copo a um colega.",
+      "4. Se a bola cair, a equipe volta ao ponto anterior e tenta de novo.",
+      "5. Registre o avanço de cada equipe e valorize o cuidado mútuo."
+    ],
+    "tip": "Comece com tarefa bem fácil e aumente a dificuldade aos poucos.",
+    "free": "Copos reutilizáveis do local e bolinhas de papel amassado."
+  },
+  {
+    "title": "Desafio do Nó",
+    "people": "8 ou mais",
+    "time": "10 a 15 minutos",
+    "materials": "Nenhum",
+    "goal": "Desfazer um emaranhado de mãos sem soltar os colegas, até recuperar a formação de círculo.",
+    "steps": [
+      "1. Forme um círculo bem próximo, todos de frente para o centro.",
+      "2. Cada pessoa segura as mãos de duas pessoas diferentes, evitando vizinhos imediatos.",
+      "3. Regra principal: as mãos não podem ser soltas durante a tentativa.",
+      "4. O grupo se movimenta — por cima ou por baixo dos braços, girando — até desfazer o nó.",
+      "5. Ao conseguir o círculo, celebre e reflita sobre paciência, escuta e cooperação."
+    ],
+    "tip": "Observe o conforto físico e, se o grupo for grande, divida em círculos menores.",
+    "free": ""
+  },
+  {
+    "title": "Senha Secreta",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Cartões com pistas",
+    "goal": "Resolver pistas em sequência para reunir as informações que revelam uma senha final. ",
+    "steps": [
+      "1. Prepare uma cadeia de pistas em que cada resposta fornece uma letra, número ou palavra da senha final.",
+      "2. Divida em equipes e entregue a primeira pista a todas ao mesmo tempo.",
+      "3. Cada equipe só recebe a pista seguinte após apresentar a resposta correta da anterior.",
+      "4. Acompanhe sem dar a solução; ofereça ajuda parcial igual para quem travar.",
+      "5. Vence quem montar a senha completa primeiro; revele o caminho das respostas."
+    ],
+    "tip": "Confira se cada pista tem uma única resposta plausível.",
+    "free": "Escrever as pistas em pedaços de papel reaproveitado."
+  },
+  {
+    "title": "Batalha de Construção",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Blocos de montar ou copos",
+    "goal": "Montar estruturas a partir de modelos ou regras diferentes, comparando estratégias entre equipes. ",
+    "steps": [
+      "1. Separe duas equipes com a mesma quantidade de peças.",
+      "2. Mostre o modelo a reproduzir ou sorteie uma regra, como altura mínima ou base obrigatória.",
+      "3. Marque tempo igual para planejar e construir, sem tocar na estrutura adversária.",
+      "4. Ao parar, avalie se atende ao modelo ou à regra e se fica de pé por alguns segundos.",
+      "5. Some os pontos e reconheça soluções criativas e trabalho conjunto."
+    ],
+    "tip": "Defina critérios de avaliação antes de começar.",
+    "free": "Copos reutilizáveis, caixas pequenas ou livros empilháveis do local."
+  },
+  {
+    "title": "Corrida de Papel",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Folhas de papel resistentes",
+    "goal": "Atravessar um percurso pisando somente nas folhas, avançando com planejamento em equipe. ",
+    "steps": [
+      "1. Marque partida e chegada e entregue a cada equipe folhas em número menor que o caminho exige.",
+      "2. Ninguém pode pisar no chão fora das folhas; quem pisar fora volta ao ponto combinado.",
+      "3. A equipe coloca folhas à frente, avança e recolhe as de trás para reutilizar adiante.",
+      "4. Todos precisam atravessar; só termina quando o último cruzar a chegada.",
+      "5. Compare tempos ou falhas e destaque a estratégia de reaproveitamento."
+    ],
+    "tip": "Use folhas que não escorreguem e encurte o percurso se o piso for liso.",
+    "free": "Papelão fino, jornais velhos ou tapetes já disponíveis."
+  },
+  {
+    "title": "Desafio do Silêncio",
+    "people": "8 ou mais",
+    "time": "cerca de 12 minutos",
+    "materials": "Cartões numerados ou com sequência definida",
+    "goal": "Organizar cartões na ordem correta usando apenas gestos e comunicação não verbal. ",
+    "steps": [
+      "1. Prepare cartões com ordem correta clara, como sequência numérica ou de uma história conhecida.",
+      "2. Embaralhe e distribua entre participantes ou equipes, sem mostrar a ordem esperada.",
+      "3. A partir do sinal, proíba falas e sussurros; só gestos, expressões e mostrar os cartões.",
+      "4. O grupo se posiciona ou alinha os cartões na sequência que julgar correta no tempo combinado.",
+      "5. Encerre o silêncio, confira a ordem e converse sobre comunicar sem palavras."
+    ],
+    "tip": "Combine um sinal visual para pausar e tenha sequência mais curta para iniciantes.",
+    "free": "Escrever números ou palavras em papel reaproveitado."
+  },
+  {
+    "title": "Caixa Misteriosa",
+    "people": "6 ou mais",
+    "time": "cerca de 12 minutos",
+    "materials": "Caixa com abertura para a mão e objetos variados e seguros",
+    "goal": "Identificar objetos escondidos usando somente o tato. ",
+    "steps": [
+      "1. Coloque um objeto por vez na caixa, sem que vejam o que é.",
+      "2. Cada pessoa ou representante apalpa o objeto sem retirá-lo.",
+      "3. Quem apalpou descreve textura, formato e tamanho; o grupo adivinha com limite de palpites.",
+      "4. Revele o objeto, pontue o acerto e troque o item.",
+      "5. Some os pontos e comente como percebemos o mundo por outros sentidos."
+    ],
+    "tip": "Evite objetos cortantes, frágeis ou desconfortáveis e limpe os itens antes.",
+    "free": "Caixa de papelão reaproveitada e itens comuns do local."
+  },
+  {
+    "title": "Ponte de Papel",
+    "people": "8 ou mais",
+    "time": "cerca de 20 minutos",
+    "materials": "Papel e fita adesiva",
+    "goal": "Construir uma ponte de papel capaz de sustentar o maior peso possível. ",
+    "steps": [
+      "1. Defina o vão a atravessar, entre duas cadeiras ou pilhas de livros, com material igual para cada equipe.",
+      "2. Dê tempo para planejar e construir; a ponte se apoia só nas extremidades.",
+      "3. Posicione cada ponte sobre o vão sem ajustes adicionais.",
+      "4. Acrescente peso aos poucos no centro até ceder, registrando quanto sustentou.",
+      "5. Compare resultados e peça que expliquem o que deu resistência à estrutura."
+    ],
+    "tip": "Padronize vão e pesos para a comparação ser justa.",
+    "free": "Folhas de rascunho e sobras de papelão fino."
+  },
+  {
+    "title": "Sequência Relâmpago",
+    "people": "6 ou mais",
+    "time": "cerca de 12 minutos",
+    "materials": "Objetos pequenos e distintos",
+    "goal": "Memorizar a ordem de objetos pequenos e reproduzi-la depois que forem escondidos. ",
+    "steps": [
+      "1. Alinhe objetos numa ordem definida e deixe o grupo observar por tempo curto e igual.",
+      "2. Cubra ou retire os objetos e embaralhe fora da vista.",
+      "3. Cada equipe remonta a fileira na ordem original, no tempo combinado.",
+      "4. Compare com a ordem correta e conte posições acertadas.",
+      "5. Aumente a quantidade de objetos nas rodadas seguintes."
+    ],
+    "tip": "Comece com poucos itens e avance só quando acertarem com facilidade.",
+    "free": "Itens da sala, como chaves, canetas, moedas e tampinhas."
+  },
+  {
+    "title": "Desafio do Labirinto",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Fita para marcar o chão e objetos como obstáculos",
+    "goal": "Atravessar um percurso com obstáculos seguindo a orientação de um colega. ",
+    "steps": [
+      "1. Monte um caminho com curvas e obstáculos leves, com entrada e saída claras.",
+      "2. Forme duplas: um percorre o labirinto, o outro, fora dele, dá as instruções.",
+      "3. Se tocar num obstáculo ou sair do caminho, volta ao último ponto válido.",
+      "4. Cronometre e troque os papéis ou chame a próxima dupla.",
+      "5. Compare tempos e reflita sobre confiança e clareza nas orientações."
+    ],
+    "tip": "Mantenha obstáculos baixos e seguros.",
+    "free": "Marcar com giz, corda ou cadeiras já disponíveis."
+  },
+  {
+    "title": "Palavra em Pedaços",
+    "people": "6 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Cartões, cada um com uma palavra da frase",
+    "goal": "Reorganizar palavras embaralhadas até formar frases com sentido. ",
+    "steps": [
+      "1. Escolha frases curtas e conhecidas e escreva uma palavra em cada cartão.",
+      "2. Embaralhe os cartões de cada frase e entregue um conjunto a cada equipe.",
+      "3. Ao sinal, as equipes testam combinações até montar frase coerente.",
+      "4. Quem terminar levanta a mão e lê a frase para conferência.",
+      "5. Pontue a frase correta e repita com frases mais longas."
+    ],
+    "tip": "Verifique se a frase não admite outra ordem igualmente válida.",
+    "free": "Escrever as palavras em papel reaproveitado."
+  },
+  {
+    "title": "Revezamento Criativo",
+    "people": "8 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Materiais diversos de construção ou desenho",
+    "goal": "Construir algo em conjunto, com cada participante acrescentando uma parte à criação do grupo. ",
+    "steps": [
+      "1. Defina o que será criado e onde a construção vai acontecer.",
+      "2. Organize a ordem de participação e quanto tempo ou peças cada um pode acrescentar por vez.",
+      "3. Um de cada vez, o participante adiciona sua parte sem desfazer o que os anteriores fizeram.",
+      "4. Continue até todos participarem ou o tempo acabar.",
+      "5. Apresente o resultado e cada um conta o que tentou acrescentar."
+    ],
+    "tip": "Deixe claro que ninguém deve apagar ou desmontar a contribuição do colega.",
+    "free": "Sucata limpa, papel reaproveitado e objetos do local."
+  },
+  {
+    "title": "O Desafio Final",
+    "people": "8 ou mais",
+    "time": "cerca de 25 minutos",
+    "materials": "Cartões e objetos para as provas",
+    "goal": "Completar uma sequência de cinco pequenas provas para desbloquear a pista final. ",
+    "steps": [
+      "1. Prepare cinco microprovas curtas e variadas — memória, equilíbrio, pergunta, construção e mímica — cada uma valendo parte da pista final.",
+      "2. Divida em equipes e explique a ordem das provas e o que conta como conclusão.",
+      "3. As equipes enfrentam as provas em sequência e recebem o fragmento da pista a cada etapa cumprida.",
+      "4. Acompanhe o progresso e ajude parcialmente só quem ficar travado por muito tempo.",
+      "5. Quem reunir os cinco fragmentos monta a pista final e apresenta a solução."
+    ],
+    "tip": "Teste cada microprova antes e tenha versão com três provas para encontros curtos.",
+    "free": "Montar as provas com papel reaproveitado e itens comuns da sala."
+  }
+]

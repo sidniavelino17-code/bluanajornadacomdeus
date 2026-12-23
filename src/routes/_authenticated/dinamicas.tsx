@@ -1,3 +1,15 @@
+import group0 from "@/data/dinamicas/biblia.json";
+import group1 from "@/data/dinamicas/comunhao.json";
+import group2 from "@/data/dinamicas/conversas.json";
+import group3 from "@/data/dinamicas/descontracao.json";
+import group4 from "@/data/dinamicas/fe.json";
+import group5 from "@/data/dinamicas/integracao.json";
+import group6 from "@/data/dinamicas/jogos.json";
+import group7 from "@/data/dinamicas/avivamento.json";
+import group8 from "@/data/dinamicas/grupos.json";
+import group9 from "@/data/dinamicas/quebra-gelo.json";
+import group10 from "@/data/dinamicas/reflexao.json";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -65,7 +77,61 @@ const collections = [
   },
 ];
 
+
+const catalog: Partial<Record<CategoryId, typeof group0>> = {
+  "Com a Bíblia": group0,
+  "Comunhão": group1,
+  "Conversas e conexões": group2,
+  "Descontração": group3,
+  "Fé e propósito": group4,
+  "Integração": group5,
+  "Jogos e desafios": group6,
+  "Momentos de avivamento": group7,
+  "Pequenos grupos e células": group8,
+  "Quebra-gelo": group9,
+  "Reflexão": group10,
+};
+
+const examples = [
+  "Diga seu nome e faça um gesto. O grupo repete os dois antes de passar a vez.",
+  "Dê três pistas sobre você, como música, praia e leitura. Convide alguém a escolher uma para perguntar mais.",
+  "Pergunte ‘Praia ou campo?’ e depois ‘Cantar ou tocar?’. Cada pessoa escolhe e explica uma resposta.",
+  "Esconda uma chave em uma sacola. Dê pistas sobre o uso e o formato até alguém adivinhar.",
+  "Se pudesse falar todos os idiomas por um dia, quem você ajudaria? Cada um inventa seu poder e uma boa ação.",
+  "Escolham um canto para música, outro para esportes e outro para leitura. Em cada canto, descubram mais um gosto em comum.",
+  "Pergunte ‘Quem já plantou uma árvore?’ ou ‘Quem já tocou em público?’. Quem quiser levanta a mão e conta como foi.",
+  "Uma pessoa representa surpresa ou alegria com o rosto. As demais tentam identificar o emoji.",
+  "Imite um hobby sem falar, como fotografar ou cozinhar. Quem acertar sugere o próximo.",
+  "Conte em três frases algo que gostava de fazer, algo que faz hoje e algo que quer aprender.",
+  "Uma equipe reproduz o som da chuva usando as mãos. A outra adivinha e cria um som novo.",
+  "Indique dois lados da sala para manhã e noite. Cada um aponta ou caminha até sua preferência.",
+  "Comece com ‘Quando abri a mochila…’ e invente um final em 20 segundos.",
+  "Escolha um objeto, como uma bússola, e explique em uma frase o que ele representa para você.",
+  "Em dupla, um faz movimentos lentos com as mãos e o outro imita como um espelho. Troquem após 30 segundos.",
+  "Segure um cartão com um animal acima da testa sem olhar. Faça perguntas de sim ou não até descobrir qual é.",
+  "Bata duas palmas e diga seu nome no ritmo. O grupo repete e passa a vez.",
+  "Ordenem três coisas para levar a uma ilha, como lanterna, livro e violão. Defendam a ordem em equipe.",
+  "Comece com ‘Ontem’. Cada pessoa acrescenta só uma palavra até a história ter um final.",
+  "Diga ‘Troca de lugar quem gosta de cantar’. Quem se identificar muda de assento caminhando.",
+  "Anote seu primeiro nome, um interesse e algo que deseja aprender. Apresente o cartão a uma dupla.",
+  "Uma pessoa inicia um gesto discreto e o grupo acompanha. Um voluntário tenta identificar quem iniciou.",
+  "Cada pessoa repete os nomes anteriores e acrescenta o seu. Permita que o grupo ajude.",
+  "Em duplas, cada pessoa tem 30 segundos para contar qual talento gostaria de desenvolver e por quê.",
+  "Pergunte ‘Se sua semana fosse uma música, qual seria?’ e convide o grupo a inventar a próxima pergunta.",
+];
+
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 function DynamicsPage() {
+  const [browse, setBrowse] = useState<CategoryId | null>(null);
+  const [query, setQuery] = useState("");
+  const entries = browse ? catalog[browse] ?? [] : [];
+  const term = normalizeSearch(query.trim());
+  const results = entries.map((item, index) => ({ item, index })).filter(({ item }) =>
+    !term || normalizeSearch([item.title, item.materials, item.goal].join(" ")).includes(term)
+  );
   const prepare = useServerFn(prepareMeetingWithAi);
   const [category, setCategory] = useState<CategoryId>("Quebra-gelo");
   const [collection, setCollection] = useState<CollectionId>(null);
@@ -206,9 +272,65 @@ function DynamicsPage() {
           </div>
         </div>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/85 sm:text-base">
-          Escolha uma categoria e crie atividades prontas para conduzir, com objetivo, participantes, duração, materiais, passo a passo e dica para o líder.
+          Escolha uma categoria para ver as atividades ou crie uma dinâmica com a Bluana IA.
         </p>
       </section>
+
+      <section className="space-y-3" aria-labelledby="categories-title">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">485 dinâmicas prontas</p>
+          <h2 id="categories-title" className="mt-1 text-xl font-bold">Escolha uma categoria</h2>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((item) => {
+            const Icon = item.icon;
+            const selected = category === item.id && collection === null;
+            return (
+              <button key={item.id} type="button" aria-pressed={selected}
+                onClick={() => { setCategory(item.id); setCollection(null); setQuery(""); setBrowse(catalog[item.id] ? item.id : null); }}
+                className={`flex min-h-20 items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${selected ? "border-primary bg-primary/10 shadow-[0_0_22px_-12px_rgba(0,130,255,.8)]" : "border-border bg-card hover:border-primary/45"}`}>
+                <span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}>
+                  <Icon className="size-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">{item.id}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{catalog[item.id] ? catalog[item.id]?.length + " dinâmicas · Ver lista" : item.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <Dialog open={browse !== null} onOpenChange={(open) => { if (!open) setBrowse(null); }}>
+        <DialogContent className="flex max-h-[88dvh] w-[94vw] max-w-xl flex-col gap-3 overflow-hidden rounded-2xl border-primary/30 bg-background p-4 sm:p-6">
+          <DialogHeader className="pr-7 text-left">
+            <DialogTitle className="text-xl text-primary">{browse}</DialogTitle>
+            <DialogDescription>{results.length} de {entries.length} dinâmicas</DialogDescription>
+          </DialogHeader>
+          <Input aria-label="Buscar nesta categoria" placeholder="Buscar por nome, material ou objetivo"
+            value={query} onChange={(event) => setQuery(event.target.value)} className="shrink-0" />
+          <div key={term} className="min-h-0 space-y-2 overflow-y-auto overscroll-contain pb-2">
+            {!results.length && <p className="p-3 text-sm text-muted-foreground">Nenhuma atividade encontrada. Tente outra palavra.</p>}
+            {results.map(({ item, index }) => (
+              <details key={index} className="rounded-2xl border bg-card text-card-foreground open:border-primary/50">
+                <summary className="cursor-pointer p-4 text-sm font-bold marker:text-primary">
+                  <span className="mr-2 text-primary">{index + 1}.</span>{item.title}
+                  <span className="mt-1 block pl-5 text-xs font-normal text-muted-foreground">{item.time} · {item.people}</span>
+                </summary>
+                <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
+                  <p><strong>Objetivo</strong><br />{item.goal}</p>
+                  <p><strong>Materiais</strong><br />{item.materials}</p>
+                  {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
+                  <h3 className="font-bold text-primary">Como realizar</h3>
+                  {item.steps.map((step, i) => <p key={i}>{step}</p>)}
+                  {browse === "Quebra-gelo" && examples[index - 20] && <p><strong>Exemplo do BluAna</strong><br />{examples[index - 20]}</p>}
+                  <p className="rounded-xl bg-primary/10 p-3"><strong className="text-primary">Dica para o líder</strong><br />{item.tip}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <section className="rounded-2xl border border-primary/35 bg-gradient-to-br from-primary/10 via-card to-card p-4 shadow-sm sm:p-6" aria-labelledby="daily-dynamics-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -255,31 +377,7 @@ function DynamicsPage() {
         </form>
       </section>
 
-      <section className="space-y-3" aria-labelledby="categories-title">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">Encontre uma ideia</p>
-          <h2 id="categories-title" className="mt-1 text-xl font-bold">Escolha uma categoria</h2>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((item) => {
-            const Icon = item.icon;
-            const selected = category === item.id && collection === null;
-            return (
-              <button key={item.id} type="button" aria-pressed={selected}
-                onClick={() => { setCategory(item.id); setCollection(null); }}
-                className={`flex min-h-20 items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${selected ? "border-primary bg-primary/10 shadow-[0_0_22px_-12px_rgba(0,130,255,.8)]" : "border-border bg-card hover:border-primary/45"}`}>
-                <span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}>
-                  <Icon className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-bold">{item.id}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">{item.description}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+
 
       <section className="space-y-3" aria-labelledby="collections-title">
         <div>

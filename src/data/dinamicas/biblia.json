@@ -1,0 +1,707 @@
+[
+  {
+    "title": "Desafio dos Livros em Ordem",
+    "people": "6 ou mais, em equipes de 3 a 5",
+    "time": "cerca de 15 minutos",
+    "materials": "66 fichas, uma para cada livro",
+    "goal": "Ajudar o grupo a guardar a sequência dos livros bíblicos. ",
+    "steps": [
+      "1. Misture bem as fichas.",
+      "2. Equipes pequenas recebem conjunto de 10 a 15 fichas sorteadas.",
+      "3. Ao sinal, cada equipe arruma suas fichas na ordem dos livros na Bíblia.",
+      "4. Confira com todos, corrigindo o que estiver fora do lugar.",
+      "5. Vence quem montar a sequência correta, ou em menos tempo."
+    ],
+    "tip": "Comece pelo Novo Testamento, mais curto, e depois avance para o Antigo.",
+    "free": "Escrever os nomes no quadro e trabalhar a partir dessa lista."
+  },
+  {
+    "title": "Caça ao Versículo Escondido",
+    "people": "4 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Bíblias impressas e papeizinhos com referências",
+    "goal": "Treinar rapidez para encontrar e ler passagens na Bíblia impressa. ",
+    "steps": [
+      "1. Todos começam com a Bíblia fechada.",
+      "2. O líder informa uma referência: livro, capítulo e versículo.",
+      "3. Ao sinal, cada um procura a passagem o mais rápido que conseguir.",
+      "4. Quem achar primeiro levanta a mão e lê o trecho.",
+      "5. Marque um ponto por rodada para quem ler primeiro."
+    ],
+    "tip": "Junte quem está começando com alguém mais experiente.",
+    "free": "O líder anuncia cada referência em voz alta."
+  },
+  {
+    "title": "Mímica dos Personagens Bíblicos",
+    "people": "6 ou mais, em 2 equipes",
+    "time": "cerca de 20 minutos",
+    "materials": "Cartões com nomes de personagens",
+    "goal": "Fixar histórias bíblicas usando o corpo, sem falar. ",
+    "steps": [
+      "1. Representante de cada equipe sorteia ou recebe um personagem em segredo.",
+      "2. Tem 1 minuto para representar, só com gestos, algo marcante da história.",
+      "3. A própria equipe tenta adivinhar dentro do tempo.",
+      "4. Acertou, 1 ponto; se não, a equipe rival pode dar um palpite.",
+      "5. Alterne os representantes a cada rodada."
+    ],
+    "tip": "Personagens com episódios bem conhecidos são mais fáceis de representar.",
+    "free": "O líder sussurra o nome no ouvido de quem vai encenar."
+  },
+  {
+    "title": "A Palavra-Chave",
+    "people": "6 ou mais",
+    "time": "cerca de 15 minutos",
+    "materials": "Bíblias impressas",
+    "goal": "Ampliar o repertório de textos ligados a um mesmo tema. ",
+    "steps": [
+      "1. Anuncie uma palavra frequente nas Escrituras, como luz, amor, fé ou caminho.",
+      "2. Em 2 minutos, cada um procura e marca o maior número de versículos com essa palavra.",
+      "3. Cada um lê em voz alta um dos trechos encontrados.",
+      "4. Ganha quem reunir mais referências válidas, ou o versículo mais ligado ao tema."
+    ],
+    "tip": "Aproveite as leituras para aplicação prática e breve sobre o tema.",
+    "free": "Responder apenas de memória, sem consultar."
+  },
+  {
+    "title": "Quem Sou Eu? Bíblico",
+    "people": "8 ou mais",
+    "time": "15 a 20 minutos",
+    "materials": "Cartões com nomes de personagens e fita adesiva",
+    "goal": "Testar o quanto o grupo conhece os personagens bíblicos, por dedução. ",
+    "steps": [
+      "1. Cole um cartão na testa de cada um, sem que ele veja o próprio nome.",
+      "2. Circulando pelo grupo, faça perguntas que só possam ser respondidas com sim ou não.",
+      "3. Cada pessoa tem até 20 perguntas para descobrir quem é.",
+      "4. Quem descobrir com menos perguntas vence."
+    ],
+    "tip": "Misture figuras muito conhecidas com personagens secundários.",
+    "free": "Reaproveitar crachás ou anotar o nome de jeito que só os outros vejam."
+  },
+  {
+    "title": "Quebra-Cabeça de Versículos",
+    "people": "6 ou mais, em equipes pequenas",
+    "time": "15 a 20 minutos",
+    "materials": "Versículos recortados palavra por palavra, em envelopes",
+    "goal": "Memorizar passagens trabalhando em cooperação. ",
+    "steps": [
+      "1. Entregue envelope com palavras embaralhadas para cada equipe.",
+      "2. Equipes remontam o versículo na ordem certa, cuidando da pontuação.",
+      "3. A primeira a terminar lê o texto reconstruído em jogral.",
+      "4. Troque os envelopes entre as equipes e faça nova rodada."
+    ],
+    "tip": "Textos de encorajamento que façam sentido no dia a dia dos jovens.",
+    "free": "Escrever em folha comum e rasgá-la à mão em pedaços."
+  },
+  {
+    "title": "Telefone Sem Fio Bíblico",
+    "people": "10 ou mais, em uma ou duas filas",
+    "time": "10 a 15 minutos",
+    "materials": "Versículos curtos impressos",
+    "goal": "Refletir sobre como uma mensagem pode se alterar ao ser repassada. ",
+    "steps": [
+      "1. Fila, um atrás do outro.",
+      "2. Sussurre um versículo curto apenas para a primeira pessoa.",
+      "3. Cada um repassa ao próximo, no ouvido, exatamente o que entendeu, sem repetir.",
+      "4. A última pessoa fala em voz alta a versão que chegou.",
+      "5. Compare com o original e converse sobre as mudanças no caminho."
+    ],
+    "tip": "Comece com frases bem curtas e aumente a dificuldade aos poucos.",
+    "free": "O líder escolhe um trecho de memória."
+  },
+  {
+    "title": "Mapa Bíblico Interativo",
+    "people": "6 ou mais, em 2 equipes",
+    "time": "20 a 25 minutos",
+    "materials": "Mapa grande da terra de Israel e do antigo Oriente Médio, com alfinetes ou adesivos coloridos",
+    "goal": "Aprender onde ficavam cidades e regiões citadas na Bíblia. ",
+    "steps": [
+      "1. Mencione um lugar ou acontecimento ligado a ele.",
+      "2. Representante de cada equipe marca no mapa onde acredita que esse lugar fica.",
+      "3. Confira a posição correta e marque ponto para quem acertar ou chegar mais perto.",
+      "4. Comente brevemente o que aconteceu naquele local."
+    ],
+    "tip": "Comece pelos lugares mais conhecidos.",
+    "free": "Desenhar o contorno do mapa na lousa."
+  },
+  {
+    "title": "Citações Cruzadas",
+    "people": "6 ou mais, em 2 equipes",
+    "time": "cerca de 20 minutos",
+    "materials": "Bíblias de estudo com referências cruzadas ou cartões com pares de passagens",
+    "goal": "Perceber as ligações entre o Antigo e o Novo Testamento. ",
+    "steps": [
+      "1. Sorteie ou anuncie uma referência para a equipe da vez.",
+      "2. A equipe procura passagem do outro Testamento sobre o mesmo tema ou que a complemente.",
+      "3. Representante explica, com suas palavras, a ligação entre os dois textos.",
+      "4. Marque ponto quando a relação fizer sentido."
+    ],
+    "tip": "Deixe alguns pares já preparados para o jogo não travar.",
+    "free": "O líder prepara os pares com antecedência, a partir da própria leitura."
+  },
+  {
+    "title": "Batata Quente Bíblica",
+    "people": "8 ou mais, em círculo",
+    "time": "10 a 15 minutos",
+    "materials": "Bolinha ou objeto fácil de passar e música no celular",
+    "goal": "Revisar conteúdos bíblicos de um jeito leve e movimentado. ",
+    "steps": [
+      "1. Círculo passando o objeto de mão em mão enquanto a música toca.",
+      "2. Quando a música para, quem estiver com o objeto responde pergunta rápida, como citar três discípulos.",
+      "3. Certo, continua; errado, cumpre a regra combinada, como sair da rodada ou prenda leve.",
+      "4. Retome a música e repita."
+    ],
+    "tip": "Perguntas simples e ritmo ágil, sem constranger ninguém.",
+    "free": "Qualquer objeto à mão e ritmo com palmas ou cantando."
+  },
+  {
+    "title": "Linha do Tempo Viva",
+    "people": "10 ou mais",
+    "time": "20 a 25 minutos",
+    "materials": "Cartões com eventos ou personagens de épocas diferentes",
+    "goal": "Entender a ordem cronológica dos grandes acontecimentos bíblicos. ",
+    "steps": [
+      "1. Entregue um cartão de evento ou personagem para cada um.",
+      "2. Conversando entre si, o grupo se organiza em fila, do mais antigo ao mais recente.",
+      "3. Confira a ordem com o grupo.",
+      "4. Ajuste posições trocadas e comente rapidamente cada etapa."
+    ],
+    "tip": "Comece com poucos eventos bem marcantes e acrescente outros depois.",
+    "free": "Cada pessoa anuncia o evento que recebeu e se posiciona na fila."
+  },
+  {
+    "title": "ABC Bíblico",
+    "people": "6 ou mais, em 2 equipes",
+    "time": "cerca de 15 minutos",
+    "materials": "Quadro ou papel para anotar as letras já usadas",
+    "goal": "Exercitar raciocínio rápido e criatividade a partir do vocabulário bíblico. ",
+    "steps": [
+      "1. Sorteie ou anuncie uma letra.",
+      "2. Equipes se alternam dizendo personagem, lugar ou livro bíblico que comece com essa letra.",
+      "3. Não vale repetir respostas já ditas.",
+      "4. Quem travar ou repetir perde a vez ou o ponto da rodada.",
+      "5. Troque a letra e continue."
+    ],
+    "tip": "Pule letras muito difíceis, como X e Z.",
+    "free": "Conduzir tudo apenas oralmente."
+  },
+  {
+    "title": "A História Ilustrada",
+    "people": "6 ou mais, em grupos pequenos",
+    "time": "20 a 30 minutos",
+    "materials": "Papel ou cartolina, lápis de cor ou giz",
+    "goal": "Expressar narrativas bíblicas por meio de desenhos. ",
+    "steps": [
+      "1. Cada grupo recebe, em segredo, uma história bíblica para ilustrar.",
+      "2. Desenhe a sequência de cenas sem escrever palavras que entreguem a resposta.",
+      "3. Os outros grupos observam e tentam identificar a história, contando-a a partir das imagens.",
+      "4. O grupo autor revela a narrativa e explica suas escolhas."
+    ],
+    "tip": "Limite o tempo de desenho e valorize ideias simples, sem cobrar qualidade artística.",
+    "free": "Desenhar no verso de folhas já usadas."
+  },
+  {
+    "title": "Complete o Versículo",
+    "people": "6 ou mais, em 2 equipes",
+    "time": "cerca de 15 minutos",
+    "materials": "Lista de versículos conhecidos com a parte final omitida",
+    "goal": "Fortalecer a memorização direta de trechos das Escrituras. ",
+    "steps": [
+      "1. Leia só o começo de um versículo bem conhecido.",
+      "2. A equipe que sinalizar primeiro completa o restante em voz alta.",
+      "3. Se disser também a referência ou o livro, a pontuação é dobrada.",
+      "4. Se errar, a chance passa para a equipe adversária."
+    ],
+    "tip": "Alterne passagens muito conhecidas com trechos menos memorizados.",
+    "free": "O líder lê a lista diretamente, sem imprimir."
+  },
+  {
+    "title": "Teatro-Relâmpago das Parábolas",
+    "people": "8 ou mais, em grupos de 4 a 6",
+    "time": "25 a 30 minutos",
+    "materials": "Cartões com parábolas e adereços improvisados, como lenços e cadeiras",
+    "goal": "Encenar parábolas de forma criativa e rápida. ",
+    "steps": [
+      "1. Cada grupo sorteia uma parábola em segredo.",
+      "2. Poucos minutos para preparar encenação curta da história.",
+      "3. Apresente a cena para os demais, que tentam identificar a parábola.",
+      "4. Converse brevemente sobre a lição que a história transmite."
+    ],
+    "tip": "Valorize criatividade e participação de todos, sem competição de atuação.",
+    "free": "Encenar só com gestos e narração, sem nenhum objeto."
+  },
+  {
+    "title": "Objeto Misterioso Bíblico",
+    "people": "5 ou mais",
+    "time": "15 minutos",
+    "materials": "Caixa fechada com objetos variados, como rede, cajado, moeda e pão",
+    "goal": "Ligar itens concretos a episódios e ensinamentos das Escrituras. ",
+    "steps": [
+      "1. Cada jovem retira um item sem olhar dentro do recipiente.",
+      "2. Mostra o que pegou e cita narrativa em que algo semelhante tenha importância.",
+      "3. Explica que lição aquele episódio transmite.",
+      "4. Passa o recipiente ao próximo, até todos participarem."
+    ],
+    "tip": "Objetos comuns do dia a dia, mas com significado simbólico forte nas histórias.",
+    "free": "Sacola de tecido escura no lugar da caixa."
+  },
+  {
+    "title": "O Quiz dos Números Bíblicos",
+    "people": "6 ou mais",
+    "time": "12 minutos",
+    "materials": "Perguntas preparadas pelo líder",
+    "goal": "Aprender curiosidades numéricas das Escrituras de forma divertida e memorizável. ",
+    "steps": [
+      "1. Perguntas sobre quantidades famosas: dias de chuva no dilúvio, anos no deserto, apóstolos e tribos.",
+      "2. Quem souber responde levantando a mão ou com sinal combinado.",
+      "3. Cada acerto vale um ponto.",
+      "4. Ao final, comente brevemente o significado de alguns números."
+    ],
+    "tip": "Misture perguntas fáceis e difíceis para manter todos envolvidos.",
+    "free": "Apresentar as perguntas oralmente, sem imprimir."
+  },
+  {
+    "title": "Caça ao Tesouro da Sabedoria",
+    "people": "8 ou mais",
+    "time": "25 minutos",
+    "materials": "Pistas escritas baseadas em provérbios, escondidas em locais diferentes",
+    "goal": "Aplicar ensinamentos de Provérbios a situações reais por meio de pistas. ",
+    "steps": [
+      "1. Divida em equipes.",
+      "2. Entregue a primeira pista, como provérbio enigmático que aponta para um lugar.",
+      "3. Cada equipe segue a sequência de pistas até o ponto final.",
+      "4. No destino, leiam juntos um provérbio completo e conversem sobre como vivê-lo."
+    ],
+    "tip": "Prepare as pistas com antecedência e teste o percurso antes.",
+    "free": "Bilhetes manuscritos em papel reaproveitado."
+  },
+  {
+    "title": "Entrevista com o Personagem",
+    "people": "5 ou mais",
+    "time": "20 minutos",
+    "materials": "Nenhum",
+    "goal": "Exercitar empatia e leitura atenta ao conhecer melhor figuras bíblicas.",
+    "steps": [
+      "1. Voluntário assume o papel de figura bíblica, como Pedro, Jonas ou Ester.",
+      "2. Sentado diante do grupo, é entrevistado pelos demais, como repórteres da época.",
+      "3. Respostas apoiadas no relato bíblico, em primeira pessoa.",
+      "4. Após cerca de 5 minutos, troque personagem e voluntário."
+    ],
+    "tip": "Apoie o voluntário com informações do texto se ele travar.",
+    "free": ""
+  },
+  {
+    "title": "Mural de Promessas Bíblicas",
+    "people": "5 ou mais",
+    "time": "20 minutos",
+    "materials": "Papéis adesivos ou cartões, canetas e quadro ou parede",
+    "goal": "Fortalecer a fé ao relacionar promessas bíblicas com a vida pessoal e encorajar uns aos outros. ",
+    "steps": [
+      "1. Cada jovem escreve promessa bíblica que o encoraja, com a referência.",
+      "2. Todos colam seus papéis no mural.",
+      "3. Em roda, cada um lê o que escreveu e conta por que aquilo importa.",
+      "4. Mural fica exposto durante o encontro como lembrete visual."
+    ],
+    "tip": "Fotografe o mural e compartilhe a imagem com o grupo depois.",
+    "free": "Folhas de papel presas com fita adesiva."
+  },
+  {
+    "title": "Versículo em Pedaços",
+    "people": "6 ou mais",
+    "time": "12 minutos",
+    "materials": "Cartões com palavras ou trechos do versículo",
+    "goal": "Reconstruir um texto bíblico a partir de fragmentos, exercitando memória e trabalho em equipe. ",
+    "steps": [
+      "1. Explique a proposta e organize duplas ou equipes.",
+      "2. Entregue os cartões embaralhados e marque um tempo.",
+      "3. Equipes ordenam os fragmentos até formar o versículo.",
+      "4. Cada equipe apresenta o resultado e relacione ao princípio bíblico do texto.",
+      "5. Encerre com oração ou reflexão sobre aplicar na semana."
+    ],
+    "tip": "Ritmo ágil, participação acima da perfeição, dificuldade ajustada ao grupo.",
+    "free": "Escrever à mão em papel reaproveitado."
+  },
+  {
+    "title": "Personagem Misterioso",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Cartões de pistas",
+    "goal": "Descobrir uma figura bíblica a partir de dicas reveladas aos poucos. ",
+    "steps": [
+      "1. Apresente as regras e forme duplas ou equipes.",
+      "2. Distribua ou leia as pistas em ordem crescente de facilidade, no tempo combinado.",
+      "3. Equipes tentam identificar o personagem.",
+      "4. Compartilhem conclusões e conecte à história e ao ensinamento.",
+      "5. Feche com oração ou reflexão de aplicação prática."
+    ],
+    "tip": "Ritmo e celebração do envolvimento; calibre a dificuldade das pistas.",
+    "free": "Pistas lidas em voz alta pelo líder."
+  },
+  {
+    "title": "Objeto da História",
+    "people": "6 ou mais",
+    "time": "12 minutos",
+    "materials": "Objetos variados",
+    "goal": "Usar item simples como ponto de partida para lembrar e explicar episódio bíblico. ",
+    "steps": [
+      "1. Explique a dinâmica e organize duplas ou equipes.",
+      "2. Entregue um objeto a cada grupo e defina o tempo de preparação.",
+      "3. Grupos associam o item a uma narrativa e preparam breve explicação.",
+      "4. Apresentam ao restante e amarre ao princípio bíblico correspondente.",
+      "5. Encerre com oração ou reflexão sobre aplicação na vida diária."
+    ],
+    "tip": "Ritmo leve, participação em primeiro lugar.",
+    "free": "Itens já disponíveis no local."
+  },
+  {
+    "title": "Linha do Tempo Bíblica",
+    "people": "8 ou mais",
+    "time": "20 minutos",
+    "materials": "Cartões com eventos bíblicos",
+    "goal": "Organizar acontecimentos das Escrituras em ordem cronológica. ",
+    "steps": [
+      "1. Apresente as regras e divida em equipes.",
+      "2. Entregue os cartões embaralhados e estabeleça um prazo.",
+      "3. Equipes montam a sequência dos fatos.",
+      "4. Confira juntos a ordem correta e destaque o fio condutor da história bíblica.",
+      "5. Termine com oração ou reflexão de aplicação."
+    ],
+    "tip": "Andamento dinâmico e quantidade de cartões ajustada ao nível do grupo.",
+    "free": "Cartões manuscritos."
+  },
+  {
+    "title": "Quem Disse Isso?",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Cartões com citações",
+    "goal": "Identificar quem pronunciou falas marcantes das Escrituras. ",
+    "steps": [
+      "1. Explique como funciona e forme duplas ou equipes.",
+      "2. Apresente cada fala, com tempo definido para responder.",
+      "3. Equipes indicam o autor e, se possível, o contexto.",
+      "4. Revele as respostas e relacione cada fala ao seu ensinamento.",
+      "5. Feche com oração ou reflexão prática."
+    ],
+    "tip": "Alterne falas conhecidas e menos óbvias.",
+    "free": "Ler as falas em voz alta."
+  },
+  {
+    "title": "Complete o Versículo",
+    "people": "6 ou mais",
+    "time": "10 minutos",
+    "materials": "Bíblias",
+    "goal": "Completar textos bíblicos conhecidos, reforçando a memorização. ",
+    "steps": [
+      "1. Apresente as regras e organize duplas ou equipes.",
+      "2. Leia o início de um versículo e marque o tempo para completarem.",
+      "3. Equipes respondem, podendo conferir na Bíblia.",
+      "4. Compartilhem as respostas e destaque a mensagem central dos textos.",
+      "5. Encerre com oração ou reflexão de aplicação."
+    ],
+    "tip": "Comece por versículos familiares e aumente o desafio aos poucos.",
+    "free": "Exemplares já disponíveis no local."
+  },
+  {
+    "title": "Contexto em 60 Segundos",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Bíblias",
+    "goal": "Resumir rapidamente o contexto de uma passagem bíblica em um minuto. ",
+    "steps": [
+      "1. Explique a proposta e forme duplas ou equipes.",
+      "2. Indique uma passagem e dê tempo curto de leitura e preparo.",
+      "3. Cada equipe apresenta o contexto em até 60 segundos.",
+      "4. O grupo comenta o que aprendeu e reforce o princípio bíblico.",
+      "5. Feche com oração ou reflexão sobre aplicação."
+    ],
+    "tip": "Firme com o cronômetro, generoso no reconhecimento.",
+    "free": "Exemplares do próprio grupo."
+  },
+  {
+    "title": "Parábola em Cena",
+    "people": "8 ou mais",
+    "time": "20 minutos",
+    "materials": "Nenhum",
+    "goal": "Encenar uma parábola para compreender sua mensagem de forma viva.",
+    "steps": [
+      "1. Apresente a proposta e divida em equipes.",
+      "2. Cada equipe recebe uma parábola e tempo para preparar a encenação.",
+      "3. Grupos ensaiam com o líder circulando e incentivando.",
+      "4. Apresentam as cenas e conecte cada uma ao ensinamento central.",
+      "5. Encerre com oração ou reflexão sobre como viver aquela lição."
+    ],
+    "tip": "Criatividade sem exigir atuação perfeita; tempo de preparo ajustado ao grupo.",
+    "free": ""
+  },
+  {
+    "title": "Caça à Referência",
+    "people": "6 ou mais",
+    "time": "10 minutos",
+    "materials": "Bíblias",
+    "goal": "Localizar passagens bíblicas com rapidez a partir de suas referências. ",
+    "steps": [
+      "1. Explique as regras e organize duplas ou equipes.",
+      "2. Anuncie uma referência e marque o tempo de busca.",
+      "3. Quem encontra primeiro lê o texto em voz alta.",
+      "4. O grupo comenta brevemente a passagem e destaque seu princípio.",
+      "5. Termine com oração ou reflexão de aplicação."
+    ],
+    "tip": "Varie entre referências fáceis e desafiadoras.",
+    "free": "Exemplares compartilhados."
+  },
+  {
+    "title": "Bíblia em Emojis",
+    "people": "6 ou mais",
+    "time": "12 minutos",
+    "materials": "Cartões com sequências de emojis",
+    "goal": "Decifrar histórias ou versículos representados por sequências de emojis. ",
+    "steps": [
+      "1. Apresente a dinâmica e forme duplas ou equipes.",
+      "2. Mostre cada sequência e defina o tempo para decifrar.",
+      "3. Equipes registram seus palpites.",
+      "4. Revele as respostas e relacione cada história ao seu ensinamento.",
+      "5. Feche com oração ou reflexão prática."
+    ],
+    "tip": "Misture sequências óbvias e criativas, mantendo ritmo e clima de brincadeira.",
+    "free": "Sequências mostradas na tela de um celular."
+  },
+  {
+    "title": "Versículo e Aplicação",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Cartões e Bíblias",
+    "goal": "Transformar um versículo em atitude concreta para viver durante a semana. ",
+    "steps": [
+      "1. Prepare as Bíblias e apresente o trecho escolhido.",
+      "2. Equipes recebem a missão de criar ação semanal ligada ao versículo.",
+      "3. Tempo para leitura, conversa e preparação da proposta.",
+      "4. Cada grupo explica sua ideia mostrando a base no texto.",
+      "5. Encerre reforçando a aplicação prática."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Cartões de papel reaproveitado."
+  },
+  {
+    "title": "Contraste de Escolhas",
+    "people": "8 ou mais",
+    "time": "20 minutos",
+    "materials": "Bíblias",
+    "goal": "Comparar decisões de personagens bíblicos e refletir sobre os resultados de cada caminho. ",
+    "steps": [
+      "1. Apresente os personagens ou situações que serão comparados.",
+      "2. Equipes analisam as escolhas de cada um.",
+      "3. Tempo para ler os relatos e organizar a comparação.",
+      "4. Cada equipe apresenta conclusões sustentadas pelos textos.",
+      "5. Feche com reflexão prática sobre decisões atuais."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Pergunta ao Texto",
+    "people": "6 ou mais",
+    "time": "20 minutos",
+    "materials": "Bíblias",
+    "goal": "Formular perguntas que possam ser respondidas a partir da própria passagem. ",
+    "steps": [
+      "1. Indique o texto que será estudado.",
+      "2. Equipes criam perguntas sobre a passagem.",
+      "3. Tempo para leitura atenta, investigação e preparação de perguntas e respostas.",
+      "4. Mostrem em que parte do texto encontraram cada resposta.",
+      "5. Conclua destacando o que a passagem ensina para a vida prática."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Palavra-Chave",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Bíblias",
+    "goal": "Identificar o termo mais importante de uma passagem e explicar por que ele é central. ",
+    "steps": [
+      "1. Apresente o trecho escolhido.",
+      "2. Cada equipe escolhe sua palavra principal.",
+      "3. Tempo para leitura, análise do contexto e justificativa.",
+      "4. Grupos defendem a escolha usando elementos do texto.",
+      "5. Termine relacionando a palavra a uma aplicação para o dia a dia."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Mapa da História",
+    "people": "6 ou mais",
+    "time": "20 minutos",
+    "materials": "Papel",
+    "goal": "Representar visualmente os lugares e personagens de uma narrativa bíblica. ",
+    "steps": [
+      "1. Apresente a história que será mapeada.",
+      "2. Equipes desenham o percurso e os envolvidos.",
+      "3. Tempo para consultar a narrativa e montar o mapa.",
+      "4. Cada equipe explica o desenho com base no relato bíblico.",
+      "5. Finalize com lição prática extraída da história."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Folhas reaproveitadas."
+  },
+  {
+    "title": "Verdade ou Confusão",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Cartões e Bíblias",
+    "goal": "Avaliar afirmações sobre a Bíblia, separando o correto do equivocado e justificando. ",
+    "steps": [
+      "1. Apresente as afirmações ou o desafio.",
+      "2. Equipes recebem as frases para analisar.",
+      "3. Tempo para leitura, conferência e justificativas.",
+      "4. Cada grupo explica a classificação apontando a evidência bíblica.",
+      "5. Encerre com aplicação prática."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Cartões de papel reaproveitado."
+  },
+  {
+    "title": "Versículo Musical",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Nenhum",
+    "goal": "Usar ritmo ou melodia para ajudar na memorização de um versículo.",
+    "steps": [
+      "1. Apresente o versículo que será memorizado.",
+      "2. Equipes criam forma ritmada ou cantada de recitá-lo.",
+      "3. Tempo para ler, repetir e ensaiar.",
+      "4. Cada equipe apresenta sua versão e confira a fidelidade ao texto.",
+      "5. Feche refletindo sobre como aplicar o versículo."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": ""
+  },
+  {
+    "title": "Diálogo Imaginado",
+    "people": "6 ou mais",
+    "time": "20 minutos",
+    "materials": "Papel",
+    "goal": "Criar conversa respeitosa entre dois personagens bíblicos, com base no que se conhece deles. ",
+    "steps": [
+      "1. Apresente os personagens escolhidos.",
+      "2. Equipes escrevem o diálogo entre eles.",
+      "3. Tempo para pesquisar as histórias, ler os textos e preparar a conversa.",
+      "4. Grupos apresentam o diálogo e explicam escolhas a partir das narrativas.",
+      "5. Conclua com reflexão prática sobre respeito, escuta e atitudes."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Folhas reaproveitadas."
+  },
+  {
+    "title": "Cena Congelada",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Bíblias",
+    "goal": "Representar uma história bíblica por imagem corporal silenciosa, como fotografia viva. ",
+    "steps": [
+      "1. Apresente a história que será encenada.",
+      "2. Equipes montam a cena parada.",
+      "3. Tempo para leitura, escolha dos personagens e ensaio das posições.",
+      "4. Cada equipe mostra a cena e explica como ela se relaciona ao texto.",
+      "5. Finalize destacando aplicação prática da história."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Uma Lição da História",
+    "people": "6 ou mais",
+    "time": "15 minutos",
+    "materials": "Bíblias",
+    "goal": "Extrair um ensinamento prático de uma narrativa bíblica. ",
+    "steps": [
+      "1. Apresente a narrativa escolhida.",
+      "2. Equipes identificam uma lição aplicável à vida.",
+      "3. Tempo para leitura, conversa e preparação da apresentação.",
+      "4. Cada grupo mostra em quais partes da história a lição se apoia.",
+      "5. Encerre incentivando atitude concreta a partir do ensinamento."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Referência Relâmpago",
+    "people": "8 ou mais",
+    "time": "15 minutos",
+    "materials": "Bíblias",
+    "goal": "Treinar a localização rápida de livro, capítulo e versículo na Bíblia. ",
+    "steps": [
+      "1. Explique como as referências serão anunciadas.",
+      "2. Equipes se preparam para a busca das passagens.",
+      "3. Tempo combinado para localizar cada referência.",
+      "4. A equipe mostra a passagem encontrada e confirma livro, capítulo e versículo.",
+      "5. Termine com breve aplicação de um dos textos."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Perguntas dos Discípulos",
+    "people": "8 ou mais",
+    "time": "20 minutos",
+    "materials": "Bíblias",
+    "goal": "Examinar situações dos Evangelhos para pensar nas atitudes de Jesus e de seus seguidores. ",
+    "steps": [
+      "1. Apresente o episódio do Evangelho escolhido.",
+      "2. Equipes recebem as perguntas ou a tarefa de análise.",
+      "3. Tempo para leitura do relato, contexto e preparação das respostas.",
+      "4. Cada grupo apresenta conclusões mostrando a base no texto.",
+      "5. Feche com aplicação prática inspirada nas atitudes observadas."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "Batalha de Contexto",
+    "people": "8 ou mais",
+    "time": "20 minutos",
+    "materials": "Bíblias",
+    "goal": "Duas equipes disputam a melhor explicação sobre contexto, público e propósito de um texto bíblico. ",
+    "steps": [
+      "1. Apresente a passagem que será analisada.",
+      "2. Divida em duas equipes e explique os pontos que deverão defender.",
+      "3. Tempo para leitura, investigação do contexto e argumentos.",
+      "4. Cada equipe apresenta sua interpretação sustentada pelo texto.",
+      "5. Conclua com aplicação prática, sem resumir tudo a vencer a disputa."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Aplicativo bíblico no celular."
+  },
+  {
+    "title": "A Palavra na Vida Real",
+    "people": "6 ou mais",
+    "time": "20 minutos",
+    "materials": "Cartões e Bíblias",
+    "goal": "Relacionar uma passagem bíblica a uma situação comum da rotina dos jovens. ",
+    "steps": [
+      "1. Apresente o texto ou a situação que será trabalhada.",
+      "2. Equipes conectam a passagem a um exemplo cotidiano.",
+      "3. Tempo para leitura, reflexão e preparação da apresentação.",
+      "4. Cada grupo explica a ligação usando o próprio texto bíblico.",
+      "5. Finalize com decisão prática para viver na semana."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Cartões de papel reaproveitado."
+  },
+  {
+    "title": "Devocional em Cinco Minutos",
+    "people": "6 ou mais",
+    "time": "20 minutos",
+    "materials": "Bíblias e papel",
+    "goal": "Montar, em equipe, um pequeno devocional reunindo leitura, reflexão e aplicação. ",
+    "steps": [
+      "1. Apresente o texto escolhido.",
+      "2. Equipes preparam o mini devocional.",
+      "3. Tempo para leitura, reflexão, escrita e organização da apresentação.",
+      "4. Cada equipe compartilha o devocional mostrando sua base na passagem.",
+      "5. Encerre reforçando a aplicação prática proposta."
+    ],
+    "tip": "Mantenha a Bíblia aberta e mostre de onde tirou as conclusões.",
+    "free": "Folhas reaproveitadas e aplicativo bíblico."
+  }
+]
