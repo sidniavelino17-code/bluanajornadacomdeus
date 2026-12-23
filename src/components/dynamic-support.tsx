@@ -14,6 +14,7 @@ function shuffle<T>(items:T[]) {
 }
 
 function match(title:string,category:string) {
+  if(/pegadinha.*b[ií]blic/i.test(title))return 23;
   const tests=[/quiz|trívia|perguntas bíblicas/i,/conhecimento/i,/pegadinha/i,/trava.?língua/i,/mímica|gesto|encen|espelho/i,/prefere|escolha/i,/entrevista|afinidade|conhecer/i,/quem sou|personag|quem é/i,/charada|enigma/i,/verdadeiro|falso/i,/palavra|adivinh|objeto misterioso/i,/frase/i,/versículo|verso bíblico/i,/desafio|gincana/i,/reflexão/i,/debate/i,/cálculo/i];
   const n=tests.findIndex(r=>r.test(title));
   return n>=0?n:/Bíblia/.test(category)?0:/Reflexão|Fé|avivamento/.test(category)?14:/Jogos|Descontração/.test(category)?13:6;
@@ -130,9 +131,14 @@ function Face({card,options,timed}:{card:Entry;options:boolean;timed:boolean}){
   const [choices]=useState(()=>shuffle(card.options));
   return <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
     <p className="text-xs font-semibold text-primary">{groups[card.group]} · {["","Fácil","Médio","Difícil"][card.level]}</p>
+    {card.kind && <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{card.kind}</span>}
     <p className="text-xl font-bold">{card.q}</p>
     {options&&choices.map(a=><button key={a} className="block w-full rounded-xl border bg-card p-3 text-left" disabled={!!answer} onClick={()=>reveal(a)}>{a}</button>)}
     {card.a&&(answer?<p role="status" className="font-bold">{answer===card.a?"Acertou! ":answer===" "?"Resposta: ":"A resposta correta é "}{card.a}</p>:<Button onClick={()=>reveal(" ")}>Mostrar resposta</Button>)}
+    {answer && card.note && <div className="space-y-1 rounded-xl border bg-card p-3 text-sm">
+      <strong className="text-primary">{card.ref}</strong>
+      <p>{card.note}</p>
+    </div>}
     {timed&&!answer&&<Timer/>}
   </div>
 }
