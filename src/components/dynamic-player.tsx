@@ -1,0 +1,175 @@
+import {useEffect,useRef,useState} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {songsQuery,getSignedUrl} from "@/lib/library";
+import {usePlayer} from "@/lib/player";
+import {clip,moods,cues} from "@/lib/dynamic-audio";
+import {Play,Pause,SkipBack,SkipForward,ChevronDown,ChevronUp,Heart} from "lucide-react";
+
+type Track={id:string; title:string; path?:string; url?:string};
+export function DynamicPlayer({user}:{user:string}){
+  const main=usePlayer();
+  const [open,expand]=useState(false);
+  const songs=useQuery({...songsQuery,enabled:open});
+  const [files,add]=useState<Track[]>([]);
+  const tracks:Track[]=[...moods.map((title,i)=>({title,id:String(i)})),...files];
+  for(const s of songs.data??[]){
+    const path=s.backing_path||s.audio_path;
+    if(path)tracks.push({id:s.id,title:s.title,path});
+  }
+  const key="bluana:fundos-dinamicas:"+user;
+  const [stars,star]=useState<string[]>(()=>{
+    try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x:[]}catch{return []}
+  });
+  const [track,select]=useState<Track>(tracks[0]);
+  const [playing,mark]=useState(false);
+  const [quiet,speak]=useState(false);
+  const [volume,level]=useState(45);
+  const [repeat,loop]=useState(true);
+  const [random,mix]=useState(false);
+  const [auto,enable]=useState(false);
+  const [warning,warn]=useState("");
+  const bg=useRef<HTMLAudioElement>(null);
+  const fx=useRef<HTMLAudioElement>(null);
+  const clock=useRef<HTMLAudioElement>(null);
+  const urls=useRef(new Map<string,string>());
+  const request=useRef(0);
+  const fade=useRef(0);
+  const stopping=useRef(false);
+  const loaded=useRef("");
+  const target=volume/100*(quiet?.2:1);
+  function source(id:number){
+    const k=String(id);
+    if(!urls.current.has(k))urls.current.set(k,URL.createObjectURL(clip(id)));
+    return urls.current.get(k)!;
+  }
+  function adjust(to:number,stop=false){
+    if(stopping.current&&!stop)return;
+    stopping.current=stop;
+    clearInterval(fade.current);
+    const a=bg.current!;
+    const from=a.volume;
+    let i=0;
+    fade.current=window.setInterval(()=>{
+      i++;
+      a.volume=Math.min(1,Math.max(0,from+(to-from)*i/16));
+      if(i>=16){
+        clearInterval(fade.current);
+        if(stop){a.pause();if(a.src)a.currentTime=0;stopping.current=false;mark(false)}
+      }
+    },stop?70:18);
+  }
+  useEffect(()=>{
+    const cache=urls.current;
+    const nodes=[bg.current,fx.current,clock.current];
+    return ()=>{
+      request.current++;
+      clearInterval(fade.current);
+      nodes.forEach(a=>a?.pause());
+      cache.forEach(url=>URL.revokeObjectURL(url));
+      cache.clear();
+    };
+  },[]);
+  function pause(){
+    request.current++;
+    clearInterval(fade.current);
+    stopping.current=false;
+    bg.current?.pause();
+    mark(false);
+  }
+  async function play(t:Track,restart=false){
+    pause();
+    const token=request.current;
+    const a=bg.current!;
+    select(t);warn("");mark(true);
+    try{
+      if(restart||loaded.current!==t.id||a.error){
+        const url=t.path?await getSignedUrl(t.path):t.url||source(+t.id);
+        if(token!==request.current)return;
+        a.src=url;loaded.current=t.id;
+      }
+      main.pause();
+      a.volume=clock.current?.paused?target:target*.15;
+      await a.play();
+    }catch{
+      if(token===request.current){mark(false);warn("Não foi possível tocar. Tente outra faixa.")}
+    }
+  }
+  function next(step:number){
+    const i=tracks.findIndex(t=>t.id===track.id);
+    const jump=random&&step>0?1+Math.floor(Math.random()*(tracks.length-1)):step;
+    void play(tracks[(i+jump+tracks.length)%tracks.length],true);
+  }
+  function effect(i:number){
+    const a=fx.current!;
+    a.src=source(i+6);a.volume=volume/100;
+    void a.play().catch(e=>{if(e.name!=="AbortError")warn("Efeito indisponível.")});
+  }
+  const [suspense,setSuspense]=useState(false);
+  useEffect(()=>{
+    function update(e:Event){
+      const seconds=(e as CustomEvent<number>).detail;
+      setSuspense(seconds>0&&seconds<=10);
+      if(seconds===0&&auto)effect(5);
+    }
+    window.addEventListener("bluana-countdown",update);
+    return ()=>window.removeEventListener("bluana-countdown",update);
+  },[auto,volume]);
+  useEffect(()=>{
+    const a=clock.current!;
+    if(auto&&suspense){
+      a.src=source(1);
+      void a.play().catch(e=>{if(e.name!=="AbortError"){setSuspense(false);warn("Toque em um fundo para ativar o áudio.")}});
+    }
+    return ()=>a.pause();
+  },[auto,suspense]);
+  useEffect(()=>{
+    clock.current!.volume=target;
+    adjust(auto&&suspense?target*.15:target);
+  },[target,auto,suspense]);
+  const saved=stars.includes(track.id);
+  const cell="rounded-lg bg-white/15 px-2 py-2 active:bg-white/30 aria-pressed:bg-blue-600";
+  return <section aria-label="Música de fundo" className="mb-3 rounded-2xl bg-gradient-to-br from-blue-950 to-blue-800 p-2 text-xs text-white">
+    <audio ref={bg} loop={repeat} onEnded={()=>next(1)}/>
+    <audio ref={fx}/><audio ref={clock} loop/>
+    <div className="flex items-center gap-1">
+      <button className="flex min-w-0 flex-1 items-center gap-1 text-left" aria-expanded={open} onClick={()=>expand(!open)}>
+        {open?<ChevronUp size={18}/>:<ChevronDown size={18}/>}
+        <span className="truncate">Música de fundo<br/><b>{auto&&suspense?"Suspense · 10 s":track.title}</b></span>
+      </button>
+      <button className={cell} aria-label="Anterior" onClick={()=>next(-1)}><SkipBack size={16}/></button>
+      <button className="rounded-full bg-white p-2.5 text-blue-900" aria-label={playing?"Pausar fundo":"Tocar fundo"} onClick={()=>playing?pause():void play(track)}>{playing?<Pause size={18}/>:<Play size={18}/>}</button>
+      <button className={cell} aria-label="Próxima" onClick={()=>next(1)}><SkipForward size={16}/></button>
+      <button className={cell} aria-pressed={quiet} onClick={()=>speak(!quiet)}>{quiet?"Voltar":"Falar"}</button>
+    </div>
+    {warning&&<p role="alert">{warning}</p>}
+    {open&&<div className="mt-2 space-y-2">
+      <div className="flex items-center gap-2">
+        <select aria-label="Escolher música" className="min-w-0 flex-1 rounded-lg bg-blue-950 p-2" value={track.id} onChange={e=>void play(tracks.find(t=>t.id===e.target.value)!,true)}>
+          {[...tracks].sort((a,b)=>Number(stars.includes(b.id))-Number(stars.includes(a.id))).map(t=><option key={t.id} value={t.id}>{stars.includes(t.id)?"♥ ":""}{t.title}</option>)}
+        </select>
+        {!track.url&&<button className={cell} aria-label="Favorito" aria-pressed={saved} onClick={()=>{
+          const list=saved?stars.filter(id=>id!==track.id):[...stars,track.id];
+          star(list);try{localStorage.setItem(key,JSON.stringify(list))}catch{warn("Favorito válido só nesta sessão.")}
+        }}><Heart size={16} fill={saved?"currentColor":"none"}/></button>}
+        <label className={cell}>+ Celular<input type="file" accept="audio/*" className="sr-only" onChange={e=>{
+          const file=e.target.files?.[0];if(!file)return;
+          const url=URL.createObjectURL(file);
+          urls.current.set(url,url);
+          const t={id:url,title:file.name,url};
+          add(old=>[...old,t]);void play(t);e.target.value="";
+        }}/></label>
+      </div>
+      <p>Arquivos do celular ficam até fechar o assistente.</p>
+      <div className="flex items-center gap-2">Volume <input className="min-w-0 flex-1" aria-label="Volume" type="range" value={volume} onChange={e=>level(+e.target.value)}/>{volume}%</div>
+      <div className="grid grid-cols-3 gap-1">
+        <button className={cell} aria-pressed={random} onClick={()=>{mix(!random);if(!random)loop(false)}}>Aleatório</button>
+        <button className={cell} aria-pressed={repeat} onClick={()=>{loop(!repeat);if(!repeat)mix(false)}}>Repetir</button>
+        <button className={cell} onClick={()=>{request.current++;enable(false);adjust(0,true);mark(false)}}>Parar suave</button>
+        {moods.map((m,i)=><button key={m} className={cell} aria-pressed={track.id===String(i)} onClick={()=>void play(tracks[i],true)}>{m}</button>)}
+      </div>
+      <label className="flex items-center gap-2 py-1"><input type="checkbox" checked={auto} onChange={()=>enable(!auto)}/>Suspense nos últimos 10 s e sino no fim</label>
+      <b>Efeitos rápidos</b>
+      <div className="flex flex-wrap gap-1">{cues.map((c,i)=><button key={c} className={cell} onClick={()=>effect(i)}>{c}</button>)}</div>
+    </div>}
+  </section>
+}

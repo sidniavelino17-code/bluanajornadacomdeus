@@ -1,3 +1,4 @@
+import { DynamicPlayer } from "./dynamic-player";
 import { jokeModes } from "@/lib/biblical-rounds";
 import { useEffect, useState } from "react";
 import { Sparkles, Heart, ChevronRight } from "lucide-react";
@@ -31,6 +32,7 @@ export function Support({user,title,category=""}:{user:string;title?:string;cate
       <DialogTitle className="pr-6">Assistente de Dinâmicas</DialogTitle>
       <DialogDescription>{title || "Materiais e ferramentas para o grupo"}</DialogDescription>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
+        <DynamicPlayer user={user}/>
         <Library user={user} initial={title?match(title,category):-1}/>
       </div>
     </DialogContent></Dialog>}
@@ -191,6 +193,11 @@ function Timer(){
     if(!start||limit&&value===0)return;
     const id=setInterval(()=>tick(Date.now()),250);return ()=>clearInterval(id);
   },[start,limit,value]);
+  useEffect(()=>{
+    const notify=(detail:number)=>window.dispatchEvent(new CustomEvent("bluana-countdown",{detail}));
+    notify(start&&limit?value:-1);
+  },[start,limit,value]);
+  useEffect(()=>()=>{window.dispatchEvent(new CustomEvent("bluana-countdown",{detail:-1}))},[]);
   function reset(){save(0);run(0)}
   return <div className="flex flex-wrap items-center gap-2">
     <select className="rounded-lg border bg-card p-2" aria-label="Tempo" value={limit} onChange={e=>{reset();set(+e.target.value)}}>
