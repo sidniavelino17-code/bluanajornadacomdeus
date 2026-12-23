@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from "react";
+import { SkipBack, SkipForward, Play, Pause } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { PrayerShortcuts } from "@/components/prayer-shortcuts";
+import { Button } from "@/components/ui/button";
+import { usePlayer } from "@/lib/player";
+import type { Song } from "@/lib/library";
+import { categoryLabel, type Meeting } from "@/lib/meetings";
+
+export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs: Song[]; close: () => void }) {
+  const p = usePlayer();
+  const [manual, setManual] = useState(false);
+  const [start] = useState(Date.now);
+  const [seconds, setSeconds] = useState(0);
+  const row = useRef<HTMLButtonElement>(null);
+  const same = p.meetingId === meeting.id && p.queue.length === songs.length &&
+    songs.every((song, i) => p.queue[i]?.id === song.id);
+  const index = same ? p.index : -1;
+  const current = songs[index];
+  const next = songs[index + 1];
+  const [played, setPlayed] = useState<number[]>([]);
+  useEffect(() => {
+    if (same && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
+  }, [same, index, p.isPlaying, p.prayerBackground]);
+  useEffect(() => {
+    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    let alive = true;
+    let lock: WakeLockSentinel | undefined;
+    async function acquire() {
+      if (document.hidden || !navigator.wakeLock || (lock && !lock.released)) return;
+      try {
+        lock = await navigator.wakeLock.request("screen");
+        if (!alive) void lock.release();
+      } catch { /* optional on mobile */ }
+    }
+    void acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      alive = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release();
+    };
+  }, [start]);
+  useEffect(() => {
+    p.setManualMeeting(manual && same ? meeting.id : null);
+    return () => p.setManualMeeting(null);
+  }, [manual, meeting.id, same, p.setManualMeeting]);
+  useEffect(() => { row.current?.scrollIntoView({ block: "nearest" }); }, [index]);
+  function play(i: number) {
+    if (songs[i]) p.playQueue(songs, i, meeting.id);
+  }
+  return <Dialog open onOpenChange={open => { if (!open) close(); }}>
+    <DialogContent className="flex h-[96dvh] w-[96vw] max-w-xl flex-col gap-2 overflow-y-auto rounded-2xl p-3">
+      <DialogTitle className="pr-9 text-base">{meeting.name} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</DialogTitle>
+      <DialogDescription className="sr-only">Modo reunião. Fechar mantém o áudio.</DialogDescription>
+      <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-950 p-3 text-white">
+        <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || current?.title || "Roteiro pronto"}</p>
+        <p className="truncate text-xs">{p.prayerBackground && current ? "Retomar · " + current.title :
+          !manual && same && p.shuffle ? "Aleatório ativo" : !manual && same && p.repeat === "one" ? "Repetir faixa" :
+          "A seguir · " + (next?.title ?? (!manual && p.repeat === "all" ? songs[0]?.title : "Fim do roteiro"))}</p>
+      </div>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span>{songs.length} faixas</span>
+        <Button variant="outline" size="sm" aria-pressed={manual} onClick={() => setManual(!manual)}>
+          {manual ? "Manual · pausa ao fim" : "Automático"}
+        </Button>
+      </div>
+      <div className="min-h-32 flex-1 space-y-1 overflow-y-auto overscroll-contain">
+        {songs.map((song,i) => <button key={i} ref={index === i ? row : undefined}
+          aria-current={index === i ? "true" : undefined} onClick={() => i === index ? p.toggle() : play(i)}
+          className={"flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left " + (index === i ? "bg-primary text-primary-foreground" : i === index + 1 ? "border border-primary/60 bg-primary/10" : "bg-card")}>
+          <span>{played.includes(i) && i !== index ? "✓" : i+1}</span><span className="min-w-0"><span className="block truncate text-xs opacity-80">{categoryLabel(song.category)}</span>
+          <span className="block truncate font-semibold">{song.title}</span></span>
+        </button>)}
+      </div>
+      <div className="[&_section]:mt-0 [&_section]:p-2 [&_h2]:text-sm [&_section>div:nth-child(2)]:mt-1 [&_section>div:nth-child(2)>button]:min-h-12 [&_section>div:nth-child(2)>button]:gap-1 [&_section>div:nth-child(2)>button]:py-2 [&_section>div:nth-child(2)_svg]:hidden [&_section>p]:hidden [&_section>button]:mt-1 [&_section>button]:min-h-9">
+        <PrayerShortcuts meetingId={meeting.id} live />
+      </div>
+      <label className="flex items-center gap-3 text-sm">{p.prayerBackground ? "Fundo" : "Volume"}
+        <input className="h-9 min-w-0 flex-1 accent-blue-500" type="range" value={p.muted ? 0 : p.volume} disabled={p.fading || p.loading}
+          min="0" max="1" step="0.01" onChange={e => p.setVolume(Number(e.target.value), true)}/>
+      </label>
+      <div className="grid grid-cols-[1fr_2fr_1fr] gap-2 pb-[env(safe-area-inset-bottom)]">
+        <Button className="h-14" variant="outline" aria-label="Anterior" disabled={index <= 0} onClick={() => play(index-1)}><SkipBack /></Button>
+        <Button className="h-14" onClick={() => current ? p.toggle() : play(0)}>
+          {current && !p.prayerBackground && p.isPlaying ? <><Pause />Pausar</> : <><Play />{current ? "Retomar" : "Tocar"}</>}
+        </Button>
+        <Button className="h-14" variant="outline" aria-label="Próxima" disabled={!current || !next} onClick={() => play(index+1)}><SkipForward /></Button>
+      </div>
+    </DialogContent>
+  </Dialog>;
+}

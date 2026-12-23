@@ -1,3 +1,7 @@
+import { useAgendaLayout } from "@/components/agenda-layout";
+import { useQuery } from "@tanstack/react-query";
+import { setlistQuery } from "@/lib/library";
+import type { Meeting } from "@/lib/meetings";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
@@ -16,10 +20,40 @@ export const Route = createFileRoute("/_authenticated/agenda")({
   notFoundComponent: RouteNotFound,
 });
 
+function CompactMeeting({ meeting, today }: { meeting: Meeting; today: boolean }) {
+  const { data, isError } = useQuery(setlistQuery(meeting.id));
+  return (
+    <li>
+      <Link to="/reuniao/$meetingId" params={{ meetingId: meeting.id }} search={{ aba: "roteiro" }}
+        className={cn("flex items-center gap-3 rounded-2xl border p-4", today ? "border-primary/60 bg-gradient-to-br from-blue-950 to-slate-950 text-white" : "bg-card")}>
+        <div className="min-w-0 flex-1">
+          <p className={cn("text-xs font-bold", today ? "text-cyan-300" : "text-primary")}>{today && "Hoje · "}{meeting.day}</p>
+          <h2 className="my-1 font-bold">{meeting.name}</h2>
+          <p className="text-xs opacity-80">{data ? (data.length ? data.length + (data.length === 1 ? " faixa no roteiro" : " faixas no roteiro") : "Montar roteiro") : isError ? "Abrir roteiro" : "Carregando…"}</p>
+        </div>
+        <ChevronRight aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
 function AgendaPage() {
+  const { simple, toggle } = useAgendaLayout();
+  const day = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][new Date().getDay()];
   const { data: songs } = useSuspenseQuery(songsQuery);
+  if (simple) return (
+    <div className="mx-auto max-w-3xl">
+      {toggle}
+      <h1 className="mb-5 text-3xl font-bold">Agenda</h1>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {[...MEETINGS].sort((a,b) => Number(b.day === day) - Number(a.day === day)).map(meeting =>
+          <CompactMeeting key={meeting.id} meeting={meeting} today={meeting.day === day} />)}
+      </ul>
+    </div>
+  );
   return (
     <div className="mx-auto max-w-5xl">
+      {toggle}
       <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">Programação</p>
       <h1 className="mt-1 text-3xl font-bold md:text-4xl">Agenda de reuniões</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">Escolha uma reunião para conferir as músicas, organizar a sequência e preparar cada momento.</p>

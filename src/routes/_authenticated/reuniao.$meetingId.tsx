@@ -1,3 +1,6 @@
+import { useAgendaLayout } from "@/components/agenda-layout";
+import { LiveMeeting } from "@/components/live-meeting";
+import { categoryLabel } from "@/lib/meetings";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { format } from "date-fns";
@@ -85,18 +88,20 @@ function MeetingPage() {
   const { meetingId } = Route.useParams();
   const meeting = getMeeting(meetingId);
   if (!meeting) return <RouteNotFound />;
-  return <MeetingView meeting={meeting} />;
+  return <MeetingView key={meeting.id} meeting={meeting} />;
 }
 
 function MeetingView({ meeting }: { meeting: Meeting }) {
+  const { simple, toggle } = useAgendaLayout();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const tab = search.aba && TABS.includes(search.aba) ? search.aba : "sugestao";
+  const tab = search.aba && TABS.includes(search.aba) ? search.aba : simple ? "roteiro" : "sugestao";
   const [form, setForm] = useState<FormState | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
 
   return (
     <div>
+      {toggle}
       <Link to="/agenda" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Agenda de reuniões
       </Link>
@@ -104,32 +109,32 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
         {meeting.day}
       </p>
       <h1 className="mt-1 text-3xl font-bold md:text-4xl">{meeting.name}</h1>
-      <PrayerShortcuts meetingId={meeting.id} />
-      <MeetingTools meetingId={meeting.id} />
+      {!simple && <><PrayerShortcuts meetingId={meeting.id} /><MeetingTools meetingId={meeting.id} /></>}
 
       <Tabs
         value={tab}
-        onValueChange={(v) => void navigate({ to: ".", search: v === "sugestao" ? {} : { aba: v }, replace: true })}
+        onValueChange={(v) => void navigate({ to: ".", search: !simple && v === "sugestao" ? {} : { aba: v }, replace: true })}
         className="mt-6"
       >
         <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1 sm:inline-flex sm:w-auto">
-          <TabsTrigger value="sugestao" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
-            Sugestão Musical 🎶
+          <TabsTrigger value="sugestao" className={cn(simple && "order-2", "min-w-0 whitespace-normal px-2 py-2 sm:px-4")}>
+            {simple ? "Músicas" : "Sugestão Musical 🎶"}
           </TabsTrigger>
           <TabsTrigger value="roteiro" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
             Roteiro
           </TabsTrigger>
-          <TabsTrigger value="historico" className="min-w-0 whitespace-normal px-2 py-2 sm:px-4">
-            Histórico
+          <TabsTrigger value="historico" className="order-3 min-w-0 whitespace-normal px-2 py-2 sm:px-4">
+            {simple ? "Mais" : "Histórico"}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="sugestao" className="mt-5">
           <SuggestionTab meeting={meeting} openForm={setForm} ask={setConfirm} />
         </TabsContent>
         <TabsContent value="roteiro" className="mt-5">
-          <SetlistTab meeting={meeting} openForm={setForm} ask={setConfirm} />
+          <SetlistTab simple={simple} meeting={meeting} openForm={setForm} ask={setConfirm} />
         </TabsContent>
         <TabsContent value="historico" className="mt-5">
+          {simple && <><PrayerShortcuts meetingId={meeting.id} /><MeetingTools meetingId={meeting.id} /></>}
           <HistoryTab meeting={meeting} ask={setConfirm} />
         </TabsContent>
       </Tabs>
@@ -319,7 +324,13 @@ function SuggestionTab({ meeting, openForm, ask }: TabProps) {
   );
 }
 
-function SetlistTab({ meeting, openForm, ask }: TabProps) {
+function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boolean }) {
+  const [live, setLive] = useState<Song[] | null>(null);
+  const [edit, setEdit] = useState(false);
+  const [undo, setUndo] = useState<SetlistItem[] | null>(null);
+  const [swap, setSwap] = useState<SetlistItem | null>(null);
+  const { userEmail } = Route.useRouteContext();
+  const modelKey = "bluana:model:" + userEmail + ":" + meeting.id;
   const queryClient = useQueryClient();
   const player = usePlayer();
   const allowed = useAllowedSongs(meeting.id);
@@ -346,6 +357,7 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
   };
 
   const move = (from: number, to: number) => {
+    setUndo(entries.map(e => e.item));
     const reordered = moveItem(entries, from, to).map((e, position) => ({ ...e.item, position }));
     queryClient.setQueryData<SetlistItem[]>(key, reordered);
     void run(() => saveSetlistOrder(reordered));
@@ -371,9 +383,38 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
     void run(() => addSetlistItems(meeting.id, ids, nextPosition));
   };
 
+  function saveModel() {
+    try {
+      localStorage.setItem(modelKey, JSON.stringify(queue.map(song => song.id)));
+      toast.success("Modelo salvo neste aparelho.");
+    } catch { toast.error("Não foi possível salvar o modelo."); }
+  }
+  function appendModel() {
+    try {
+      const ids: unknown = JSON.parse(localStorage.getItem(modelKey) ?? "[]");
+      if (!Array.isArray(ids) || !ids.length || !ids.every(id => allowed.has(id))) {
+        toast("Nenhum modelo disponível para esta reunião."); return;
+      }
+      ask({title: "Adicionar modelo?", description: ids.length + " faixas serão acrescentadas ao final do roteiro.", confirmLabel: "Adicionar",
+        action: () => void run(() => addSetlistItems(meeting.id, ids, nextPosition)) });
+    } catch { toast.error("Não foi possível ler o modelo."); }
+  }
+  const missing = queue.filter(song => !song.audio_path && !song.backing_path && !song.chorus_path);
   return (
     <section aria-label="Roteiro de reprodução" className="rounded-2xl border border-border bg-card p-4">
-      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      {simple ? <>
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">Roteiro · {queue.length}</h2>
+          <Button variant="outline" onClick={() => setEdit(!edit)}>{edit ? "Pronto" : "Editar"}</Button>
+        </div>
+        {!!missing.length && <p role="status" className="my-2 text-sm text-amber-500">Sem áudio cadastrado: {missing.map(song => song.title).join(", ")}</p>}
+        <div className="mt-3 flex gap-2">
+          <Button className="min-h-12 flex-1" disabled={!queue.length || !!missing.length}
+            onClick={() => setLive(queue)}><Play /> Iniciar reunião</Button>
+          <Button className="min-h-12" variant="secondary" aria-label="Adicionar música ao roteiro" onClick={() => setPicker(true)}><Plus /></Button>
+        </div>
+        {live && <LiveMeeting meeting={meeting} songs={live} close={() => setLive(null)} />}
+      </> : <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Roteiro de reprodução</h2>
           <p className="text-sm text-muted-foreground">
@@ -383,12 +424,36 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
         <Button disabled={queue.length === 0} onClick={() => player.playQueue(queue, 0, meeting.id)} className="min-h-11">
           <Play /> Iniciar roteiro
         </Button>
-      </div>
+      </div>}
 
       {entries.length > 0 ? (
         <ol className="mt-4 grid gap-1">
           {entries.map(({ item, song }, i) => (
-            <SongRow
+            simple ? <li key={item.id} data-order={i} className={cn("rounded-xl border p-2", player.meetingId === meeting.id && player.current?.id === song.id && "border-primary bg-primary/10")}>
+              <div className="flex items-center gap-2">
+                {edit && <button className="size-11 touch-none rounded-lg bg-secondary text-xl" aria-label={"Mover " + song.title}
+                  onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
+                  onPointerUp={e => {
+                    const target = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-order]");
+                    if (target && target.getAttribute("data-order") !== String(i)) move(i, Number(target.getAttribute("data-order")));
+                  }}>⠿</button>}
+                <button className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left"
+                  disabled={edit || (!song.audio_path && !song.backing_path && !song.chorus_path)}
+                  onClick={() => player.playQueue(queue,i,meeting.id)}>
+                  <span className="text-primary">{i+1}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-xs text-muted-foreground">{categoryLabel(song.category) || song.artist}</span>
+                  <span className="block truncate font-semibold">{song.title}</span></span>
+                  {!edit && <Play className="size-4" />}
+                </button>
+              </div>
+              {edit && <div className="flex flex-wrap gap-1">
+                <Button variant="ghost" disabled={!i} aria-label="Subir" onClick={() => move(i,i-1)}>↑</Button>
+                <Button variant="ghost" disabled={i===entries.length-1} aria-label="Descer" onClick={() => move(i,i+1)}>↓</Button>
+                <Button variant="ghost" onClick={() => setSwap(item)}>Trocar</Button>
+                <Button variant="ghost" onClick={() => void run(() => addSetlistItems(meeting.id,[song.id],nextPosition))}>Duplicar</Button>
+                <Button variant="ghost" aria-label="Remover" onClick={() => ask({title:"Remover do roteiro?",description:song.title,confirmLabel:"Remover",action:()=>void run(()=>removeSetlistItem(item.id))})}><Trash2 /></Button>
+              </div>}
+            </li> : <SongRow
               key={item.id}
               song={song}
               number={i + 1}
@@ -415,7 +480,13 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      {simple && edit && <div className="mt-3 flex flex-wrap gap-2">
+        {undo && undo.length === entries.length && undo.every(old => entries.some(e=>e.item.id===old.id && e.song.id===old.song_id)) &&
+          <Button variant="secondary" onClick={() => { void run(()=>saveSetlistOrder(undo)); setUndo(null); }}>Desfazer ordem</Button>}
+        <Button variant="outline" disabled={!queue.length} onClick={saveModel}>Salvar modelo</Button>
+        <Button variant="outline" onClick={appendModel}>Usar modelo</Button>
+      </div>}
+      {(!simple || edit || !queue.length) && <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => setPicker(true)}>
           <ListPlus /> Adicionar ao roteiro
         </Button>
@@ -441,7 +512,7 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
             <Trash2 /> Limpar
           </Button>
         )}
-      </div>
+      </div>}
 
       {ai && (
         <AiSetlistDialog
@@ -468,6 +539,19 @@ function SetlistTab({ meeting, openForm, ask }: TabProps) {
         />
       )}
 
+      {swap && <SongPickerDialog open meeting={meeting} title="Trocar música" addedIds={[swap.song_id]}
+        onOpenChange={open => { if (!open) setSwap(null); }}
+        onPick={song => {
+          setSwap(null);
+          if (allowed.has(song.id)) void run(() => saveSetlistOrder(setlist.map(row => row.id === swap.id ? {...row,song_id:song.id} : row)));
+        }}
+        onCreateNew={() => {
+          const id = swap.id;
+          setSwap(null);
+          openForm({song:null,category:"",onSaved:song => {
+            if (song.meetings.includes(meeting.id)) void run(() => saveSetlistOrder(setlist.map(row => row.id === id ? {...row,song_id:song.id} : row)));
+          }});
+        }} />}
       {picker && (
         <SongPickerDialog
           open

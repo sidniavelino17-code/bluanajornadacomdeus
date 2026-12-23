@@ -37,6 +37,7 @@ interface State {
 }
 
 interface PlayerValue extends State {
+  setManualMeeting: (id: string | null) => void;
   current: Song | null;
   playPrayerBackground: (song: Song) => void;
   playQueue: (
@@ -61,7 +62,7 @@ interface PlayerValue extends State {
   setChorusEndMode: (mode: ChorusEndMode) => void;
   toggleShuffle: () => void;
   cycleRepeat: () => void;
-  setVolume: (volume: number) => void;
+  setVolume: (volume: number, separate?: boolean) => void;
   toggleMute: () => void;
   seek: (seconds: number) => void;
   removeFromQueue: (index: number) => void;
@@ -108,6 +109,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Keep the queue, index and variant intact while the same audio element plays a shortcut.
   const prayerSessionRef = useRef<{ position: number; wasPlaying: boolean } | null>(null);
+  const originalLevel = useRef<{volume: number; muted: boolean} | null>(null);
+  const manualMeeting = useRef<string | null>(null);
+  const setManualMeeting = useCallback((id: string | null) => { manualMeeting.current = id; }, []);
   const stateRef = useRef(state);
   const tokenRef = useRef(0);
   const unlockedRef = useRef(false);
@@ -264,6 +268,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [ramp, update],
   );
 
+  const restoreLevel = useCallback(() => {
+    if (!originalLevel.current) return;
+    const level = originalLevel.current;
+    originalLevel.current = null;
+    update(level);
+    if (audioRef.current) {
+      audioRef.current.volume = level.volume;
+      audioRef.current.muted = level.muted;
+    }
+  }, [update]);
   const finishPrayerBackground = useCallback(async (fadeMs = 0, resume?: boolean) => {
     const audio = audioRef.current;
     const session = prayerSessionRef.current;
@@ -277,6 +291,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (!done || id !== switchRef.current) return;
     }
     prayerSessionRef.current = null;
+      restoreLevel();
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
@@ -284,7 +299,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const { queue, index, variant } = stateRef.current;
     const song = queue[index];
     if (song) void load(song, variant, session.position, resume ?? session.wasPlaying, true);
-  }, [cancelPendingAudio, load, ramp, update]);
+  }, [cancelPendingAudio, load, ramp, restoreLevel, update]);
 
   const start = useCallback(
     (queue: Song[], index: number, meetingId: string | null, preferredVariant?: Variant, readyUrl?: string, fadeIn = false) => {
@@ -303,6 +318,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       switchingRef.current = false;
       beforeChorusRef.current = 0;
       prayerSessionRef.current = null;
+      restoreLevel();
       update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true, fadeIn, readyUrl, SWITCH_FADE_MS);
@@ -312,7 +328,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           /* Playback stays available when history cannot reach Cloud. */
         });
     },
-    [load, queryClient, update],
+    [load, queryClient, restoreLevel, update],
   );
 
   /** Resolve the new file before interrupting the current audio. Only the last tap can switch it. */
@@ -451,6 +467,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (action === "loop") {
       audio.currentTime = 0;
       void audio.play().catch(() => toast.error("Não foi possível repetir o refrão."));
+      return;
+    }
+    if (s.meetingId && manualMeeting.current === s.meetingId) {
+      audio.pause();
+      audio.currentTime = 0;
+      update({ isPlaying: false });
       return;
     }
     if (s.repeat === "one") {
@@ -612,7 +634,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const setVolume = useCallback(
-    (volume: number) => {
+    (volume: number, separate = false) => {
+      if (separate && stateRef.current.prayerBackground) originalLevel.current ??= {volume: stateRef.current.volume, muted: stateRef.current.muted};
       const v = Math.min(1, Math.max(0, volume));
       fadeRef.current++;
       if (audioRef.current) {
@@ -678,6 +701,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       current,
+      setManualMeeting,
       playQueue,
       playPrayerBackground,
       jumpTo,
@@ -702,6 +726,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [
       state,
       current,
+      setManualMeeting,
       playQueue,
       playPrayerBackground,
       jumpTo,
