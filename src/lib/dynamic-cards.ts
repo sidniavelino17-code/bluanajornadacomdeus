@@ -1,3 +1,4 @@
+import extras from "@/data/dynamic-extras.json";
 export const groups = ["Quiz bíblico","Conhecimentos gerais","Pegadinhas","Trava-línguas","Mímica","Você prefere?","Para se conhecer","Quem sou eu?","Charadas","Verdadeiro ou falso","Palavras secretas","Complete a frase","Complete o versículo","Desafios","Reflexão","Debates","Cálculo rápido"];
 export type Card = { q:string; a:string; level:number; options:string[]; generated:boolean };
 const split = (s:string) => s.split("|");
@@ -52,5 +53,12 @@ export function build(g:number) {
     add(y+" "+op+" "+x+" = ?",String(n),op==="+"?1:op==="−"?2:3,[n,n+(n>2&&x%2?-2:2),n+(n>4&&y%2?-3:3),n+(n>6&&(x+y)%3?-5:5)].map(String));
   }
   
+  if(g===2 || g===7 || g===8 || g===12){
+    const rows=extras[g];
+    rows.forEach(([q,a,...options],i)=>{
+      const pool=Array.from(new Set([...rows.slice(i+1),...rows.slice(0,i)].map(row=>row[1]).filter(v=>v!==a)));
+      add(q,a,1+Math.floor(i*3/rows.length),[a,...(options.length?options:pool.slice(0,3))],false);
+    });
+  }
   return cards;
 }

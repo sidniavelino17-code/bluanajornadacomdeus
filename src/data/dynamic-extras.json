@@ -1,0 +1,1910 @@
+{
+  "2": [
+    [
+      "Você tem três maçãs na mesa e pega duas. Quantas pegou?",
+      "Duas",
+      "Uma",
+      "Três",
+      "Quatro"
+    ],
+    [
+      "Um pastor tinha 17 ovelhas. Todas menos nove fugiram. Quantas ficaram?",
+      "Nove",
+      "Oito",
+      "Dezessete",
+      "Seis"
+    ],
+    [
+      "Um coral canta três hinos, começando um a cada meia hora, com o primeiro agora. Quando começa o último?",
+      "Daqui a uma hora",
+      "Daqui a meia hora",
+      "Daqui a 90 minutos",
+      "Daqui a duas horas"
+    ],
+    [
+      "Uma vela dura duas horas. Se acender cinco iguais juntas, quando a última acaba?",
+      "Em duas horas",
+      "Em dez horas",
+      "Em 24 minutos",
+      "Em quatro horas"
+    ],
+    [
+      "Uma dúzia de ovos custa seis reais. Quanto custam doze ovos pelo mesmo preço?",
+      "Seis reais",
+      "Doze reais",
+      "Três reais",
+      "Setenta e dois reais"
+    ],
+    [
+      "Em cinco anos, uma pessoa nascida em maio faz duas festas por aniversário. Quantas vezes muda de idade nesse período?",
+      "Cinco",
+      "Dez",
+      "Dois",
+      "Vinte"
+    ],
+    [
+      "Um motorista passa por três placas de pare sem parar e não infringe regra alguma porque está a pé. O que está dirigindo?",
+      "Nenhum veículo",
+      "Um carro",
+      "Um ônibus",
+      "Um caminhão"
+    ],
+    [
+      "Oito atletas largam em fila. Você é o terceiro. Se ninguém muda de posição nem desiste, em qual lugar termina?",
+      "Terceiro",
+      "Segundo",
+      "Quarto",
+      "Primeiro"
+    ],
+    [
+      "Numa corrida em linha reta, sem retardatários e com todos na pista, como ultrapassar quem está em último?",
+      "Não dá, você teria de estar atrás",
+      "Pela direita",
+      "Pelo meio",
+      "Pela esquerda"
+    ],
+    [
+      "Quantos animais, colocados um de cada vez, entram numa caixa vazia antes de ela deixar de estar vazia?",
+      "Só o primeiro animal",
+      "Dois de cada espécie",
+      "Um casal inteiro",
+      "Três animais"
+    ],
+    [
+      "Quantos livros dá para pôr numa mochila vazia e ainda deixá-la vazia?",
+      "Zero",
+      "Um",
+      "Dois",
+      "Dez"
+    ],
+    [
+      "Você está num quarto escuro com uma vela, uma lanterna sem pilhas e um fósforo. Para acender a vela, o que acende primeiro?",
+      "O fósforo",
+      "A vela",
+      "O pavio",
+      "A lanterna"
+    ],
+    [
+      "Uma casa térrea sem desníveis tem tudo azul. Qual a cor da escada para o segundo andar?",
+      "Não há segundo andar",
+      "Azul",
+      "Branca",
+      "Preta"
+    ],
+    [
+      "Um avião pousa exatamente na fronteira. De que lado se enterram os passageiros que saem vivos?",
+      "Não se enterram passageiros vivos",
+      "Na esquerda",
+      "Na direita",
+      "Na fronteira"
+    ],
+    [
+      "Se ontem foi sexta, que dia é depois de amanhã?",
+      "Segunda-feira",
+      "Domingo",
+      "Terça-feira",
+      "Quarta-feira"
+    ],
+    [
+      "Se amanhã é domingo, que dia foi anteontem?",
+      "Quinta-feira",
+      "Sexta-feira",
+      "Quarta-feira",
+      "Domingo"
+    ],
+    [
+      "Hoje é quarta. Que dia era o amanhã de anteontem?",
+      "Terça-feira",
+      "Segunda-feira",
+      "Quinta-feira",
+      "Sábado"
+    ],
+    [
+      "Qual é o dia seguinte ao último dia de fevereiro em ano bissexto?",
+      "1º de março",
+      "29 de fevereiro",
+      "2 de março",
+      "28 de fevereiro"
+    ],
+    [
+      "Quantos dias tem uma semana que começa numa quarta-feira?",
+      "Sete dias",
+      "Cinco dias",
+      "Oito dias",
+      "Seis dias"
+    ],
+    [
+      "Quantos meses do ano começam com o dia primeiro?",
+      "Todos",
+      "Só fevereiro",
+      "Sete",
+      "Onze"
+    ],
+    [
+      "Qual mês vem depois de fevereiro mesmo quando o ano tem 366 dias?",
+      "Março",
+      "Abril",
+      "Janeiro",
+      "Maio"
+    ],
+    [
+      "Quantos segundos existem em dois minutos e meio?",
+      "150 segundos",
+      "120 segundos",
+      "125 segundos",
+      "180 segundos"
+    ],
+    [
+      "Se um relógio adianta dez minutos e marca meio-dia, que horas são de verdade?",
+      "11h50",
+      "12h10",
+      "12h00",
+      "11h40"
+    ],
+    [
+      "O relógio de 12 horas parou às quatro. Quantas vezes por dia mostra a hora certa?",
+      "Duas vezes por dia",
+      "Uma vez por dia",
+      "Nunca",
+      "Quatro vezes por dia"
+    ],
+    [
+      "Um sino bate seis vezes em cinco segundos, com intervalos iguais. Em quanto tempo bate doze vezes?",
+      "Onze segundos",
+      "Doze segundos",
+      "Dez segundos",
+      "Seis segundos"
+    ],
+    [
+      "Um filme de 90 minutos começa às 23h30. A que horas termina sem pausa?",
+      "1h do dia seguinte",
+      "0h30",
+      "1h30",
+      "2h"
+    ],
+    [
+      "Quem nasceu em 31 de dezembro fica um ano mais velho no dia seguinte por mudar o ano?",
+      "Não, passou um dia",
+      "Sim, um ano completo",
+      "Sim, dois anos",
+      "Sim, meio ano"
+    ],
+    [
+      "Se uma festa começa à meia-noite de sábado para domingo, em que dia começa?",
+      "Domingo",
+      "Sábado",
+      "Segunda-feira",
+      "Sexta-feira"
+    ],
+    [
+      "O que vem primeiro em um dicionário comum, o ovo ou a galinha?",
+      "A galinha",
+      "O ovo",
+      "Os dois juntos",
+      "Depende do tamanho do ovo"
+    ],
+    [
+      "Que palavra está escrita incorretamente nesta frase sem nenhum erro de ortografia, se a resposta é o próprio advérbio?",
+      "Incorretamente",
+      "Frase",
+      "Palavra",
+      "Ortografia"
+    ],
+    [
+      "Que palavra se forma trocando o T de TEMOR por M e o M original por N?",
+      "Menor",
+      "Temor",
+      "Motor",
+      "Maior"
+    ],
+    [
+      "Qual é o meio da palavra rua?",
+      "A letra U",
+      "A letra R",
+      "A letra A",
+      "A letra M"
+    ],
+    [
+      "Quantas letras há na expressão “o alfabeto”, sem contar o espaço?",
+      "Nove letras",
+      "Oito letras",
+      "Dez letras",
+      "26 letras"
+    ],
+    [
+      "Qual é a última letra de “alfabeto”?",
+      "O",
+      "Z",
+      "A",
+      "T"
+    ],
+    [
+      "Com que letra começa o fim?",
+      "F",
+      "I",
+      "M",
+      "C"
+    ],
+    [
+      "Qual letra está no início de “tudo” e no final de “internet”?",
+      "T",
+      "E",
+      "I",
+      "U"
+    ],
+    [
+      "Quantas vezes a letra A aparece em “quantas”?",
+      "Duas ocorrências",
+      "Uma ocorrência",
+      "Três ocorrências",
+      "Quatro ocorrências"
+    ],
+    [
+      "Quantos pares de letras iguais consecutivas existem em “arroz”?",
+      "Um par",
+      "Dois pares",
+      "Nenhum par",
+      "Três pares"
+    ],
+    [
+      "O que vem entre o céu e a terra na expressão “o céu e a terra”?",
+      "A conjunção E",
+      "Uma nuvem",
+      "O horizonte",
+      "O vento"
+    ],
+    [
+      "Se tirar a primeira letra de prata, que animal aparece?",
+      "Rata",
+      "Pata",
+      "Gata",
+      "Rã"
+    ],
+    [
+      "Se tirar a primeira letra de luva, qual fruta sobra?",
+      "Uva",
+      "Pera",
+      "Lima",
+      "Maçã"
+    ],
+    [
+      "Se tirar a primeira letra de sapato, sobra um pato?",
+      "Não, sobra apato",
+      "Sim, sobra pato",
+      "Não, sobra ato",
+      "Não, sobra sapo"
+    ],
+    [
+      "Se trocar o P de pato por G, que animal aparece?",
+      "Gato",
+      "Rato",
+      "Pato",
+      "Galo"
+    ],
+    [
+      "Quantas letras tem a palavra “mil”?",
+      "Três letras",
+      "Mil letras",
+      "Quatro letras",
+      "Duas letras"
+    ],
+    [
+      "Que algarismo está escrito no centro da palavra “dois”?",
+      "Nenhum, são letras",
+      "1",
+      "2",
+      "0"
+    ],
+    [
+      "Qual é o plural da palavra “singular”?",
+      "Singulares",
+      "Singular",
+      "Singulars",
+      "Singulais"
+    ],
+    [
+      "Se você disser “estou calado” em voz alta, está calado enquanto fala?",
+      "Não, está falando",
+      "Sim, sempre",
+      "Sim, se sussurrar",
+      "Sim, se estiver sozinho"
+    ],
+    [
+      "Qual é a primeira coisa que fazemos depois de acordar, abrir os olhos ou estar acordado?",
+      "Já estamos acordados",
+      "Abrir os olhos",
+      "Levantar da cama",
+      "Olhar as horas"
+    ],
+    [
+      "Uma pessoa andou sob chuva forte, sem cobrir a cabeça. A cabeça ficou molhada, mas nenhum cabelo molhou. Como?",
+      "Não tinha cabelo",
+      "Usava chapéu",
+      "Usava guarda-chuva",
+      "Não estava chovendo"
+    ],
+    [
+      "Um guarda-chuva aberto tem oito varetas. Quantas terá fechado?",
+      "Oito varetas",
+      "Quatro varetas",
+      "Nenhuma vareta",
+      "Dezesseis varetas"
+    ],
+    [
+      "Quantas pontas têm dois lápis inteiros e meio lápis, contando as duas extremidades de cada pedaço?",
+      "Seis extremidades",
+      "Cinco extremidades",
+      "Quatro extremidades",
+      "Três extremidades"
+    ],
+    [
+      "Corte uma fita em quatro partes separadas, uma por vez e sem dobrar. Quantos cortes são necessários?",
+      "Três cortes",
+      "Quatro cortes",
+      "Dois cortes",
+      "Um corte"
+    ],
+    [
+      "Uma folha tem duas faces. Se cortar ao meio, quantas faces terão os dois pedaços juntos, sem contar as bordas?",
+      "Quatro faces",
+      "Duas faces",
+      "Três faces",
+      "Oito faces"
+    ],
+    [
+      "Um quadrado perde um canto com um corte reto que atravessa dois lados vizinhos sem tocar nos demais vértices. Quantos cantos restam?",
+      "Cinco cantos",
+      "Três cantos",
+      "Quatro cantos",
+      "Seis cantos"
+    ],
+    [
+      "Qual tem mais lados, um triângulo grande ou um quadrado pequeno?",
+      "O quadrado pequeno",
+      "O triângulo grande",
+      "Têm o mesmo número",
+      "Depende da área"
+    ],
+    [
+      "Um círculo desenhado dentro de um triângulo tem quantos vértices?",
+      "Nenhum vértice",
+      "Três vértices",
+      "Um vértice",
+      "Dois vértices"
+    ],
+    [
+      "Uma mesa tem quatro cantos. Se uma pessoa sentar em cada canto, quantos cantos a mesa continua tendo?",
+      "Quatro cantos",
+      "Nenhum canto",
+      "Dois cantos",
+      "Oito cantos"
+    ],
+    [
+      "Quantas vezes o algarismo 9 aparece nos números de 1 a 100?",
+      "Vinte vezes",
+      "Dez vezes",
+      "Onze vezes",
+      "Dezenove vezes"
+    ],
+    [
+      "Quantos números inteiros há entre 1 e 10 sem contar os extremos?",
+      "Oito números",
+      "Nove números",
+      "Dez números",
+      "Sete números"
+    ],
+    [
+      "Qual é a metade de dois mais dois, fazendo primeiro a metade de dois?",
+      "Três",
+      "Dois",
+      "Quatro",
+      "Um"
+    ],
+    [
+      "Qual é o dobro da metade de 46?",
+      "46",
+      "23",
+      "92",
+      "12"
+    ],
+    [
+      "Quanto dá 30 dividido por meio, mais dez?",
+      "70",
+      "25",
+      "40",
+      "15"
+    ],
+    [
+      "Quanto é dez menos dois vezes três pela ordem usual das operações?",
+      "4",
+      "24",
+      "8",
+      "6"
+    ],
+    [
+      "Qual é o menor número inteiro positivo que, multiplicado por si mesmo, dá ele próprio?",
+      "1",
+      "0",
+      "2",
+      "10"
+    ],
+    [
+      "Qual é o resultado de multiplicar todos os números inteiros de menos dez a dez?",
+      "0, pois inclui zero",
+      "1",
+      "-1",
+      "100"
+    ],
+    [
+      "Um número de dois dígitos termina em zero. Se inverter os dígitos de 90, qual é o valor numérico?",
+      "9",
+      "90",
+      "900",
+      "0"
+    ],
+    [
+      "Você escreve 11 duas vezes lado a lado, sem somar. Que número forma?",
+      "1111",
+      "22",
+      "121",
+      "112"
+    ],
+    [
+      "Qual é o maior número de dois algarismos iguais na base decimal?",
+      "99",
+      "88",
+      "100",
+      "999"
+    ],
+    [
+      "Quanto vale uma dúzia e meia de pares de meias, contando cada meia?",
+      "36 meias",
+      "18 meias",
+      "12 meias",
+      "24 meias"
+    ],
+    [
+      "Três pares de sapatos e dois sapatos avulsos somam quantos sapatos?",
+      "Oito sapatos",
+      "Seis sapatos",
+      "Cinco sapatos",
+      "Dez sapatos"
+    ],
+    [
+      "Numa gaveta só há meias azuis e pretas. Sem olhar, quantas tirar para garantir duas da mesma cor?",
+      "Três meias",
+      "Duas meias",
+      "Uma meia",
+      "Quatro meias"
+    ],
+    [
+      "Em uma sala com 13 pessoas, qual é o maior grupo que podemos garantir que faz aniversário no mesmo mês sem saber as datas?",
+      "Pelo menos duas pessoas",
+      "Uma pessoa",
+      "Três pessoas",
+      "Quatro pessoas"
+    ],
+    [
+      "Se cinco máquinas fazem cinco peças em cinco minutos, quanto demoram cem máquinas iguais para fazer cem peças em paralelo?",
+      "Cinco minutos",
+      "Cem minutos",
+      "Vinte minutos",
+      "Um minuto"
+    ],
+    [
+      "Uma equipe de três pinta três cartazes em uma hora. Com o mesmo ritmo individual, quanto levam seis pessoas para pintar seis cartazes?",
+      "Uma hora",
+      "Duas horas",
+      "Meia hora",
+      "Seis horas"
+    ],
+    [
+      "Dois trens iguais viajam um em direção ao outro. Quando se cruzam no mesmo ponto, qual está mais perto da estação de partida do primeiro?",
+      "Os dois estão à mesma distância",
+      "O primeiro",
+      "O segundo",
+      "O mais rápido"
+    ],
+    [
+      "Um ônibus vazio recebe sete passageiros. Três descem. Quantos passageiros ficam, sem contar o motorista?",
+      "Quatro passageiros",
+      "Cinco passageiros",
+      "Sete passageiros",
+      "Três passageiros"
+    ],
+    [
+      "Você dirige um ônibus com cinco passageiros. Dois descem. Quem é o motorista?",
+      "Você",
+      "O primeiro passageiro",
+      "O cobrador",
+      "O último passageiro"
+    ],
+    [
+      "Dez peixes estão num aquário fechado. Dois se escondem atrás de uma pedra. Quantos continuam no aquário?",
+      "Dez peixes",
+      "Oito peixes",
+      "Doze peixes",
+      "Dois peixes"
+    ],
+    [
+      "Um pato está entre outros dois numa fila de três. Quantos patos há atrás do primeiro?",
+      "Dois patos",
+      "Um pato",
+      "Três patos",
+      "Nenhum pato"
+    ],
+    [
+      "Duas mães e duas filhas podem viajar em apenas três assentos individuais sem dividir lugar?",
+      "Sim, avó, mãe e filha",
+      "Não, são quatro pessoas distintas",
+      "Não, precisam de cinco lugares",
+      "Não, só com colo"
+    ],
+    [
+      "Minha mãe tem um filho único e eu sou homem. Quem é esse filho?",
+      "Eu mesmo",
+      "Meu primo",
+      "Meu pai",
+      "Meu tio"
+    ],
+    [
+      "Meu tio é irmão da minha mãe. A filha dele é o quê minha?",
+      "Prima",
+      "Irmã",
+      "Sobrinha",
+      "Tia"
+    ],
+    [
+      "O irmão da minha irmã é sempre meu irmão, se eu for um menino?",
+      "Não, posso ser eu",
+      "Sim, sem exceção",
+      "Não, é sempre meu tio",
+      "Sim, sempre meu irmão mais velho"
+    ],
+    [
+      "O pai de Ana tem três filhas. Duas são Bia e Clara. Quem é a terceira?",
+      "Ana",
+      "Bia",
+      "Clara",
+      "Maria"
+    ],
+    [
+      "Carlos tem três irmãs. Cada irmã tem apenas um irmão. Quantos irmãos homens Carlos tem?",
+      "Nenhum irmão homem",
+      "Três irmãos homens",
+      "Um irmão homem",
+      "Dois irmãos homens"
+    ],
+    [
+      "Uma pessoa tem dois pais biológicos. Quantos avós biológicos há nas duas duplas de pais deles, se todos forem distintos?",
+      "Quatro avós",
+      "Dois avós",
+      "Oito avós",
+      "Seis avós"
+    ],
+    [
+      "Em quatro apertos de mão entre duas pessoas, quantas pessoas diferentes participaram?",
+      "Duas pessoas",
+      "Quatro pessoas",
+      "Oito pessoas",
+      "Uma pessoa"
+    ],
+    [
+      "Quatro amigos se cumprimentam uma vez por dupla. Quantos apertos de mão acontecem?",
+      "Seis apertos",
+      "Quatro apertos",
+      "Oito apertos",
+      "Doze apertos"
+    ],
+    [
+      "Você tem dez reais e me deve três. Se ainda não pagou e não gastou nada, quanto tem em mãos?",
+      "Dez reais",
+      "Sete reais",
+      "Treze reais",
+      "Três reais"
+    ],
+    [
+      "Um produto custa 100 reais, sobe 10% e depois cai 10%. Quanto custa agora?",
+      "99 reais",
+      "100 reais",
+      "90 reais",
+      "101 reais"
+    ],
+    [
+      "Uma garrafa e sua tampa custam R$ 1,10. A garrafa custa R$ 1 a mais que a tampa. Quanto custa a tampa?",
+      "Cinco centavos",
+      "Dez centavos",
+      "Um real",
+      "Um centavo"
+    ],
+    [
+      "Se pagar R$ 20 por duas entradas de R$ 10, quanto recebe de troco?",
+      "Nenhum troco",
+      "Dez reais",
+      "Cinco reais",
+      "Vinte reais"
+    ],
+    [
+      "Qual pesa mais, meio quilo de arroz ou 500 gramas de feijão?",
+      "Têm a mesma massa",
+      "O arroz",
+      "O feijão",
+      "Depende do recipiente"
+    ],
+    [
+      "Um litro de água é dividido entre quatro copos iguais. Quanto sobra na jarra se o litro todo foi distribuído?",
+      "Nada",
+      "250 ml",
+      "500 ml",
+      "750 ml"
+    ],
+    [
+      "Quantas metades de pão são necessárias para formar três pães inteiros?",
+      "Seis metades",
+      "Três metades",
+      "Quatro metades",
+      "Nove metades"
+    ],
+    [
+      "Uma pizza de oito fatias é dividida igualmente entre quatro amigos. Quantas pizzas foram divididas?",
+      "Uma pizza",
+      "Duas pizzas",
+      "Oito pizzas",
+      "Quatro pizzas"
+    ],
+    [
+      "Se você assar dois bolos juntos por 40 minutos, quanto tempo cada um passou no forno?",
+      "40 minutos",
+      "20 minutos",
+      "80 minutos",
+      "10 minutos"
+    ],
+    [
+      "Ao entrar numa sala com quatro pessoas e ninguém sair, quantas pessoas passam a estar lá?",
+      "Cinco pessoas",
+      "Quatro pessoas",
+      "Seis pessoas",
+      "Três pessoas"
+    ],
+    [
+      "Uma escada tem dez degraus. Você sobe até o sétimo e desce dois. Em qual degrau parou?",
+      "Quinto degrau",
+      "Nono degrau",
+      "Sétimo degrau",
+      "Segundo degrau"
+    ],
+    [
+      "Um caracol sobe três metros de dia e escorrega dois à noite. Em que dia chega ao topo de um muro de cinco metros, partindo do chão?",
+      "Terceiro dia",
+      "Primeiro dia",
+      "Segundo dia",
+      "Quinto dia"
+    ]
+  ],
+  "7": [
+    [
+      "Dei nomes aos animais no jardim. Quem sou eu?",
+      "Adão"
+    ],
+    [
+      "Fui formada da costela de Adão. Quem sou eu?",
+      "Eva"
+    ],
+    [
+      "Ofereci ao Senhor as primeiras crias do meu rebanho e fui morto por meu irmão. Quem sou eu?",
+      "Abel"
+    ],
+    [
+      "Perguntei se era guardador de meu irmão. Quem sou eu?",
+      "Caim"
+    ],
+    [
+      "Construí uma arca para sobreviver ao dilúvio. Quem sou eu?",
+      "Noé"
+    ],
+    [
+      "Ri ao ouvir que teria um filho na velhice e sou mãe de Isaque. Quem sou eu?",
+      "Sara"
+    ],
+    [
+      "Fui o filho que Abraão levou ao monte Moriá para oferecer. Quem sou eu?",
+      "Isaque"
+    ],
+    [
+      "Dei água ao servo de Abraão e aos seus camelos. Quem sou eu?",
+      "Rebeca"
+    ],
+    [
+      "Vendi minha primogenitura por uma refeição. Quem sou eu?",
+      "Esaú"
+    ],
+    [
+      "Sonhei com uma escada que alcançava o céu. Quem sou eu?",
+      "Jacó"
+    ],
+    [
+      "Fui a primeira esposa de Jacó e mãe de Judá. Quem sou eu?",
+      "Lia"
+    ],
+    [
+      "Sou a mãe de José e Benjamim. Quem sou eu?",
+      "Raquel"
+    ],
+    [
+      "Sou o filho mais novo de Jacó. Quem sou eu?",
+      "Benjamim"
+    ],
+    [
+      "Propus vender José aos mercadores em vez de matá-lo. Quem sou eu?",
+      "Judá"
+    ],
+    [
+      "Sou o irmão mais velho de José e sugeri colocá-lo numa cisterna para depois resgatá-lo. Quem sou eu?",
+      "Rúben"
+    ],
+    [
+      "Falei com Deus diante de uma sarça ardente. Quem sou eu?",
+      "Moisés"
+    ],
+    [
+      "Fui o primeiro sumo sacerdote de Israel e irmão de Moisés. Quem sou eu?",
+      "Arão"
+    ],
+    [
+      "Conduzi as mulheres com tamborins após a travessia do mar. Quem sou eu?",
+      "Miriã"
+    ],
+    [
+      "Aconselhei meu genro Moisés a dividir a tarefa de julgar o povo. Quem sou eu?",
+      "Jetro"
+    ],
+    [
+      "Sucedi a Moisés e liderei a conquista de Jericó. Quem sou eu?",
+      "Josué"
+    ],
+    [
+      "Aos 85 anos pedi a Josué a região montanhosa de Hebrom. Quem sou eu?",
+      "Calebe"
+    ],
+    [
+      "Escondi os espias em Jericó e marquei minha janela com um cordão vermelho. Quem sou eu?",
+      "Raabe"
+    ],
+    [
+      "Minha jumenta falou comigo no caminho. Quem sou eu?",
+      "Balaão"
+    ],
+    [
+      "Julguei Israel debaixo de uma palmeira. Quem sou eu?",
+      "Débora"
+    ],
+    [
+      "Aceitei ir à batalha contra Sísera se Débora fosse comigo. Quem sou eu?",
+      "Baraque"
+    ],
+    [
+      "Perdi minha força depois que cortaram minhas tranças. Quem sou eu?",
+      "Sansão"
+    ],
+    [
+      "Descobri o segredo da força de Sansão. Quem sou eu?",
+      "Dalila"
+    ],
+    [
+      "Disse à minha sogra que o povo dela seria o meu povo. Quem sou eu?",
+      "Rute"
+    ],
+    [
+      "Voltei a Belém com Rute e pedi que me chamassem Mara. Quem sou eu?",
+      "Noemi"
+    ],
+    [
+      "Deixei Rute colher espigas em meus campos e depois me casei com ela. Quem sou eu?",
+      "Boaz"
+    ],
+    [
+      "Ouvi meu nome à noite e corri até Eli. Quem sou eu?",
+      "Samuel"
+    ],
+    [
+      "Fui o sacerdote que orientou Samuel em Siló. Quem sou eu?",
+      "Eli"
+    ],
+    [
+      "Fui o primeiro rei de Israel. Quem sou eu?",
+      "Saul"
+    ],
+    [
+      "Dei minha capa e minhas armas ao meu amigo Davi. Quem sou eu?",
+      "Jônatas"
+    ],
+    [
+      "Enfrentei Golias com uma funda. Quem sou eu?",
+      "Davi"
+    ],
+    [
+      "Desafiei Israel e fui derrotado por um jovem pastor. Quem sou eu?",
+      "Golias"
+    ],
+    [
+      "Contei a Davi a história da cordeirinha de um homem pobre. Quem sou eu?",
+      "Natã"
+    ],
+    [
+      "Pedi sabedoria a Deus para governar o povo. Quem sou eu?",
+      "Salomão"
+    ],
+    [
+      "Sou o filho de Salomão que recusou aliviar o jugo do povo. Quem sou eu?",
+      "Roboão"
+    ],
+    [
+      "Fui alimentado por corvos junto ao ribeiro de Querite. Quem sou eu?",
+      "Elias"
+    ],
+    [
+      "Pedi porção dobrada do espírito de Elias. Quem sou eu?",
+      "Eliseu"
+    ],
+    [
+      "Mergulhei sete vezes no Jordão a pedido de Eliseu. Quem sou eu?",
+      "Naamã"
+    ],
+    [
+      "Pedi mais tempo de vida e recebi quinze anos após orar. Quem sou eu?",
+      "Ezequias"
+    ],
+    [
+      "Tornei-me rei de Judá aos oito anos e ouvi a leitura do livro da Lei achado no templo. Quem sou eu?",
+      "Josias"
+    ],
+    [
+      "Fui a rainha judia que entrou sem convite na presença de Assuero. Quem sou eu?",
+      "Ester"
+    ],
+    [
+      "Criei Ester como filha e descobri uma conspiração contra o rei. Quem sou eu?",
+      "Mordecai"
+    ],
+    [
+      "Sou o escriba que leu a Lei diante da Porta das Águas. Quem sou eu?",
+      "Esdras"
+    ],
+    [
+      "Perdi meus bens e meus filhos e recebi a visita de três amigos. Quem sou eu?",
+      "Jó"
+    ],
+    [
+      "Respondi ao chamado de Deus após uma brasa tocar meus lábios. Quem sou eu?",
+      "Isaías"
+    ],
+    [
+      "Fui chamado ainda jovem e vi um oleiro trabalhando no barro. Quem sou eu?",
+      "Jeremias"
+    ],
+    [
+      "Vi um vale cheio de ossos secos. Quem sou eu?",
+      "Ezequiel"
+    ],
+    [
+      "Casei-me com Gômer por ordem do Senhor. Quem sou eu?",
+      "Oseias"
+    ],
+    [
+      "Fui pastor de Tecoa e cuidava de sicômoros. Quem sou eu?",
+      "Amós"
+    ],
+    [
+      "Subi à torre de vigia para esperar a resposta de Deus à minha queixa. Quem sou eu?",
+      "Habacuque"
+    ],
+    [
+      "Fui rei da Babilônia e sonhei com uma estátua de vários metais. Quem sou eu?",
+      "Nabucodonosor"
+    ],
+    [
+      "Vi uma mão escrever na parede durante meu banquete. Quem sou eu?",
+      "Belsazar"
+    ],
+    [
+      "Fui o anjo que anunciou a Maria o nascimento de Jesus. Quem sou eu?",
+      "Gabriel"
+    ],
+    [
+      "Sou a mãe de João Batista. Quem sou eu?",
+      "Isabel"
+    ],
+    [
+      "Fiquei sem falar até a época do nascimento de meu filho João. Quem sou eu?",
+      "Zacarias"
+    ],
+    [
+      "Recebi o anúncio de Gabriel e sou mãe de Jesus. Quem sou eu?",
+      "Maria"
+    ],
+    [
+      "Preparei o caminho do Senhor e batizei no Jordão. Quem sou eu?",
+      "João Batista"
+    ],
+    [
+      "Tomei o menino Jesus nos braços no templo e declarei ter visto a salvação. Quem sou eu?",
+      "Simeão"
+    ],
+    [
+      "Sou o irmão de Simão Pedro e o levei até Jesus. Quem sou eu?",
+      "André"
+    ],
+    [
+      "Convidei Natanael a vir e ver Jesus. Quem sou eu?",
+      "Filipe"
+    ],
+    [
+      "Jesus me viu debaixo da figueira antes de Filipe me chamar. Quem sou eu?",
+      "Natanael"
+    ],
+    [
+      "Fui chamado por Jesus enquanto estava na coletoria, segundo Mateus 9. Quem sou eu?",
+      "Mateus"
+    ],
+    [
+      "Sou o discípulo que quis ver as marcas dos cravos para crer. Quem sou eu?",
+      "Tomé"
+    ],
+    [
+      "Sou o filho de Zebedeu morto por ordem de Herodes em Atos 12. Quem sou eu?",
+      "Tiago"
+    ],
+    [
+      "Sou o irmão de Tiago, filho de Zebedeu, e estava com ele na transfiguração. Quem sou eu?",
+      "João"
+    ],
+    [
+      "Entreguei Jesus por trinta moedas de prata. Quem sou eu?",
+      "Judas Iscariotes"
+    ],
+    [
+      "Procurei Jesus à noite e perguntei sobre nascer de novo. Quem sou eu?",
+      "Nicodemos"
+    ],
+    [
+      "Subi em um sicômoro para ver Jesus passar. Quem sou eu?",
+      "Zaqueu"
+    ],
+    [
+      "Clamei por misericórdia à saída de Jericó e sou filho de Timeu. Quem sou eu?",
+      "Bartimeu"
+    ],
+    [
+      "Pedi a Jesus que curasse minha filha e era chefe da sinagoga. Quem sou eu?",
+      "Jairo"
+    ],
+    [
+      "Saí do túmulo depois de quatro dias ao ouvir Jesus chamar meu nome. Quem sou eu?",
+      "Lázaro"
+    ],
+    [
+      "Pedi que minha irmã me ajudasse a servir quando Jesus nos visitou. Quem sou eu?",
+      "Marta"
+    ],
+    [
+      "Fui liberta de sete demônios e encontrei Jesus ressuscitado perto do túmulo. Quem sou eu?",
+      "Maria Madalena"
+    ],
+    [
+      "Ofereci meu próprio túmulo para o sepultamento de Jesus. Quem sou eu?",
+      "José de Arimateia"
+    ],
+    [
+      "Fui obrigado a levar a cruz de Jesus no caminho do Gólgota. Quem sou eu?",
+      "Simão de Cirene"
+    ],
+    [
+      "Lavei as mãos diante da multidão no julgamento de Jesus. Quem sou eu?",
+      "Pôncio Pilatos"
+    ],
+    [
+      "Fui o preso libertado pela multidão em vez de Jesus. Quem sou eu?",
+      "Barrabás"
+    ],
+    [
+      "Sou o viajante identificado pelo nome no caminho de Emaús. Quem sou eu?",
+      "Cleopas"
+    ],
+    [
+      "Fui escolhido por sorteio para ocupar a vaga de Judas. Quem sou eu?",
+      "Matias"
+    ],
+    [
+      "Vi os céus abertos antes de ser apedrejado em Atos 7. Quem sou eu?",
+      "Estêvão"
+    ],
+    [
+      "Sou o apóstolo que antes perseguia a igreja e viajou com Barnabé. Quem sou eu?",
+      "Paulo"
+    ],
+    [
+      "Fui chamado filho da consolação e vendi um campo para ajudar a comunidade. Quem sou eu?",
+      "Barnabé"
+    ],
+    [
+      "Recebi a ordem de procurar Saulo na rua Direita. Quem sou eu?",
+      "Ananias"
+    ],
+    [
+      "Sou o centurião de Cesareia que mandou buscar Pedro em Jope. Quem sou eu?",
+      "Cornélio"
+    ],
+    [
+      "Fazia roupas para viúvas e também era chamada Dorcas. Quem sou eu?",
+      "Tabita"
+    ],
+    [
+      "Sou a vendedora de púrpura que recebeu Paulo em Filipos. Quem sou eu?",
+      "Lídia"
+    ],
+    [
+      "Sou filho de Eunice e neto de Loide. Quem sou eu?",
+      "Timóteo"
+    ],
+    [
+      "Trabalhei fazendo tendas com minha esposa Priscila e com Paulo. Quem sou eu?",
+      "Áquila"
+    ],
+    [
+      "Sou a esposa de Áquila e ajudei a instruir Apolo. Quem sou eu?",
+      "Priscila"
+    ],
+    [
+      "Caí de uma janela enquanto Paulo falava em Trôade. Quem sou eu?",
+      "Êutico"
+    ],
+    [
+      "Sou o médico amado citado na carta aos Colossenses. Quem sou eu?",
+      "Lucas"
+    ],
+    [
+      "Fui deixado em Creta para organizar as igrejas e estabelecer presbíteros. Quem sou eu?",
+      "Tito"
+    ],
+    [
+      "Sou o destinatário da carta de Paulo sobre Onésimo. Quem sou eu?",
+      "Filemom"
+    ],
+    [
+      "Fui enviado de volta a Filemom com um apelo de Paulo por mim. Quem sou eu?",
+      "Onésimo"
+    ],
+    [
+      "Reconheci a voz de Pedro no portão e corri para avisar sem abrir. Quem sou eu?",
+      "Rode"
+    ],
+    [
+      "Sou o fariseu que aconselhou cautela ao conselho em Atos 5. Quem sou eu?",
+      "Gamaliel"
+    ]
+  ],
+  "8": [
+    [
+      "Tenho boca, leito e margens, mas sou água em movimento. O que sou?",
+      "Rio"
+    ],
+    [
+      "Tenho coroa e escamas, sou fruta e não peixe. O que sou?",
+      "Abacaxi"
+    ],
+    [
+      "Tenho barba e dentes amarelos alinhados na espiga. O que sou?",
+      "Milho"
+    ],
+    [
+      "Tenho camadas e faço chorar quando me cortam. O que sou?",
+      "Cebola"
+    ],
+    [
+      "Tenho muitos olhos na casca e viro purê. O que sou?",
+      "Batata"
+    ],
+    [
+      "Tenho um olho só e conduzo uma linha pelo tecido. O que sou?",
+      "Agulha"
+    ],
+    [
+      "Sou uma casa de casca frágil, com clara e gema. O que sou?",
+      "Ovo"
+    ],
+    [
+      "Tenho gomos, sou cítrica e dou nome a uma cor. O que sou?",
+      "Laranja"
+    ],
+    [
+      "Minha água se bebe, minha polpa é branca e nasço num coqueiro. O que sou?",
+      "Coco"
+    ],
+    [
+      "Uso uma capa amarela e cresço em pencas. O que sou?",
+      "Banana"
+    ],
+    [
+      "Sou verde por fora, vermelha por dentro e cheia de água. O que sou?",
+      "Melancia"
+    ],
+    [
+      "Sou um pequeno guarda-sol que nasce depois da chuva no chão da floresta. O que sou?",
+      "Cogumelo"
+    ],
+    [
+      "Tenho asas coloridas e um dia fui lagarta. O que sou?",
+      "Borboleta"
+    ],
+    [
+      "Carrego minha casa em espiral e deixo um rastro brilhante. O que sou?",
+      "Caracol"
+    ],
+    [
+      "Ando de lado e tenho pinças na praia. O que sou?",
+      "Caranguejo"
+    ],
+    [
+      "Sou ave de smoking que nada e não voa. O que sou?",
+      "Pinguim"
+    ],
+    [
+      "Tenho tromba e orelhas enormes. O que sou?",
+      "Elefante"
+    ],
+    [
+      "Sou uma torre de manchas que come folhas no alto das árvores. O que sou?",
+      "Girafa"
+    ],
+    [
+      "Mudo de cor e lanço a língua para apanhar insetos. O que sou?",
+      "Camaleão"
+    ],
+    [
+      "Pulo com meu filhote numa bolsa na barriga. O que sou?",
+      "Canguru"
+    ],
+    [
+      "Sou um mamífero que voa e dorme de cabeça para baixo. O que sou?",
+      "Morcego"
+    ],
+    [
+      "Tenho oito braços e posso soltar tinta no mar. O que sou?",
+      "Polvo"
+    ],
+    [
+      "Produzo mel e moro numa colmeia. O que sou?",
+      "Abelha"
+    ],
+    [
+      "Faço redes sem ser pescadora e tenho oito patas. O que sou?",
+      "Aranha"
+    ],
+    [
+      "Repito palavras, tenho penas e bico curvo, sou famoso pelo verde. O que sou?",
+      "Papagaio"
+    ],
+    [
+      "Sou felino de juba e meu rugido ecoa na savana. O que sou?",
+      "Leão"
+    ],
+    [
+      "Meu nome lembra um cavalo, mas vivo no mar e o pai carrega os filhotes. O que sou?",
+      "Cavalo-marinho"
+    ],
+    [
+      "Tenho listras pretas e brancas e pareço um cavalo. O que sou?",
+      "Zebra"
+    ],
+    [
+      "Sou pequeno e acendo uma luz no corpo à noite. O que sou?",
+      "Vaga-lume"
+    ],
+    [
+      "Sou ave noturna de olhos grandes, símbolo da sabedoria. O que sou?",
+      "Coruja"
+    ],
+    [
+      "Tenho pescoço e boca, mas guardo água com uma tampa. O que sou?",
+      "Garrafa"
+    ],
+    [
+      "Tenho braços e encosto, sou macia e acomodo uma pessoa sentada. O que sou?",
+      "Poltrona"
+    ],
+    [
+      "Tenho quatro pernas e um tampo para servir refeições. O que sou?",
+      "Mesa"
+    ],
+    [
+      "Tenho degraus e levo você para cima sem sair do lugar. O que sou?",
+      "Escada"
+    ],
+    [
+      "Tenho dentes que se encaixam para fechar sua jaqueta. O que sou?",
+      "Zíper"
+    ],
+    [
+      "Tenho língua, cadarço e sola. O que sou?",
+      "Tênis"
+    ],
+    [
+      "Sou um par que aquece pés dentro dos sapatos. O que sou?",
+      "Meias"
+    ],
+    [
+      "Tenho cinco lugares separados para os dedos de uma mão. O que sou?",
+      "Luva"
+    ],
+    [
+      "Abro uma pequena cobertura sobre sua cabeça quando chove. O que sou?",
+      "Guarda-chuva"
+    ],
+    [
+      "Seguro sua calça com uma fivela. O que sou?",
+      "Cinto"
+    ],
+    [
+      "Fico no nariz e ajudo dois olhos a enxergar. O que sou?",
+      "Óculos"
+    ],
+    [
+      "Sou uma superfície de vidro que devolve seu rosto sem guardar a imagem. O que sou?",
+      "Espelho"
+    ],
+    [
+      "Sou uma tela de fios que embala seu sono entre dois suportes. O que sou?",
+      "Rede de descanso"
+    ],
+    [
+      "Recebo sua cabeça toda noite e uso fronha. O que sou?",
+      "Travesseiro"
+    ],
+    [
+      "Sou fria por dentro e conservo alimentos na cozinha. O que sou?",
+      "Geladeira"
+    ],
+    [
+      "Giro minhas pás sem sair do lugar para refrescar o ambiente. O que sou?",
+      "Ventilador"
+    ],
+    [
+      "Tenho cerdas, cabo e varro o chão. O que sou?",
+      "Vassoura"
+    ],
+    [
+      "Engulo a poeira pelo cano e ronco pela casa. O que sou?",
+      "Aspirador de pó"
+    ],
+    [
+      "Tenho furos e separo a água do macarrão. O que sou?",
+      "Escorredor"
+    ],
+    [
+      "Sou cheio de furos, mas retenho água e faço espuma na louça. O que sou?",
+      "Esponja"
+    ],
+    [
+      "Tenho cabo e dentes que levam comida à boca. O que sou?",
+      "Garfo"
+    ],
+    [
+      "Tenho uma pequena concha e ajudo a tomar sopa. O que sou?",
+      "Colher"
+    ],
+    [
+      "Tenho bico e apito quando a água ferve. O que sou?",
+      "Chaleira"
+    ],
+    [
+      "Sou pequeno, entro numa fechadura e giro para abrir. O que sou?",
+      "Chave"
+    ],
+    [
+      "Conecto folhas com pequenos arcos de metal ao ser pressionado. O que sou?",
+      "Grampeador"
+    ],
+    [
+      "Tenho duas lâminas e dois anéis para os dedos. O que sou?",
+      "Tesoura"
+    ],
+    [
+      "Quanto mais escrevo, menor fico quando me apontam. O que sou?",
+      "Lápis"
+    ],
+    [
+      "Desapareço aos poucos enquanto faço sumir marcas de grafite. O que sou?",
+      "Borracha"
+    ],
+    [
+      "Tenho números em fila e ajudo a traçar retas. O que sou?",
+      "Régua"
+    ],
+    [
+      "Tenho um lápis preso a uma haste, giro em torno de uma ponta e desenho círculos. O que sou?",
+      "Compasso"
+    ],
+    [
+      "Guardo palavras em ordem alfabética com seus significados. O que sou?",
+      "Dicionário"
+    ],
+    [
+      "Tenho doze meses e perco a utilidade quando o ano muda. O que sou?",
+      "Calendário"
+    ],
+    [
+      "Sou uma capa de papel dobrado que viaja com um selo por fora, protegendo uma mensagem. O que sou?",
+      "Envelope"
+    ],
+    [
+      "Sou a pequena marca colada na correspondência para pagar a postagem. O que sou?",
+      "Selo postal"
+    ],
+    [
+      "Tenho lentes e congelo momentos em fotografias. O que sou?",
+      "Câmera"
+    ],
+    [
+      "Tenho teclas com letras e uma barra que cria espaços. O que sou?",
+      "Teclado"
+    ],
+    [
+      "Tenho um cursor como parceiro e o nome de um roedor em inglês. O que sou?",
+      "Mouse"
+    ],
+    [
+      "Transformo arquivos digitais em folhas com tinta. O que sou?",
+      "Impressora"
+    ],
+    [
+      "Levo a voz até uma caixa de som quando falam perto de mim. O que sou?",
+      "Microfone"
+    ],
+    [
+      "Tenho duas conchas que levam música só aos seus ouvidos. O que sou?",
+      "Fone de ouvido"
+    ],
+    [
+      "Sou um instrumento de seis cordas com boca redonda e braço comprido. O que sou?",
+      "Violão"
+    ],
+    [
+      "Tenho quatro cordas e canto sob um arco apoiado perto do queixo. O que sou?",
+      "Violino"
+    ],
+    [
+      "Tenho pele esticada e ressoo quando recebo batidas. O que sou?",
+      "Tambor"
+    ],
+    [
+      "Tenho foles, teclas e faço música quando me abrem e fecham. O que sou?",
+      "Sanfona"
+    ],
+    [
+      "Uso três cores para organizar o trânsito. O que sou?",
+      "Semáforo"
+    ],
+    [
+      "Sou um caminho de listras no asfalto para atravessar a rua. O que sou?",
+      "Faixa de pedestres"
+    ],
+    [
+      "Tenho dois pedais e duas rodas e avanço com a força das pernas. O que sou?",
+      "Bicicleta"
+    ],
+    [
+      "Tenho vagões e sigo sobre trilhos. O que sou?",
+      "Trem"
+    ],
+    [
+      "Tenho asas e turbinas, mas pouso numa pista em vez de um galho. O que sou?",
+      "Avião"
+    ],
+    [
+      "Subo e desço andares dentro de um prédio ao toque de botões. O que sou?",
+      "Elevador"
+    ],
+    [
+      "Tenho uma agulha que indica o norte magnético. O que sou?",
+      "Bússola"
+    ],
+    [
+      "Fico na costa e lanço luz para orientar navios. O que sou?",
+      "Farol"
+    ],
+    [
+      "Sou pesada e desço ao fundo para manter o barco no lugar. O que sou?",
+      "Âncora"
+    ],
+    [
+      "Uno duas margens sem precisar nadar. O que sou?",
+      "Ponte"
+    ],
+    [
+      "Sou feita de gotinhas e flutuo no céu antes da chuva. O que sou?",
+      "Nuvem"
+    ],
+    [
+      "Sou colorido, apareço com sol e gotas de água e pareço um arco. O que sou?",
+      "Arco-íris"
+    ],
+    [
+      "Sou o som que costuma chegar depois do clarão de uma tempestade. O que sou?",
+      "Trovão"
+    ],
+    [
+      "Acompanho você no sol e mudo de tamanho sem comer. O que sou?",
+      "Sombra"
+    ],
+    [
+      "Sou o satélite que muda de fase aos olhos de quem vive na Terra. O que sou?",
+      "Lua"
+    ],
+    [
+      "Sou a estrela que ilumina nossos dias. O que sou?",
+      "Sol"
+    ],
+    [
+      "Sou um grão que pode virar floresta quando plantado. O que sou?",
+      "Semente"
+    ],
+    [
+      "Sou água que virou pedra no congelador. O que sou?",
+      "Gelo"
+    ],
+    [
+      "Caio do céu em flocos de cristais brancos. O que sou?",
+      "Neve"
+    ],
+    [
+      "Sou uma montanha que pode expelir lava. O que sou?",
+      "Vulcão"
+    ],
+    [
+      "Sou uma porção de terra cercada de água por todos os lados. O que sou?",
+      "Ilha"
+    ],
+    [
+      "Desço de uma altura no curso de um rio e faço espuma nas pedras. O que sou?",
+      "Cachoeira"
+    ],
+    [
+      "Sou uma palavra de quatro letras que vira outra palavra ao contrário e liga Roma ao coração. O que sou?",
+      "Amor"
+    ],
+    [
+      "Estou no início de noite e no fim de hífen. O que sou?",
+      "Letra N"
+    ],
+    [
+      "Apareço duas vezes em arara e nenhuma em asa. O que sou?",
+      "Letra R"
+    ],
+    [
+      "Tenho dois bulbos de vidro e meço o tempo com areia. O que sou?",
+      "Ampulheta"
+    ]
+  ],
+  "12": [
+    [
+      "Gênesis 1:3 • Deus disse que houvesse ___, e assim aconteceu (adaptação)",
+      "luz"
+    ],
+    [
+      "Gênesis 1:27 • Deus criou o ser humano à sua ___ (adaptação)",
+      "imagem"
+    ],
+    [
+      "Gênesis 2:2 • No sétimo dia Deus ___ de toda a sua obra (adaptação)",
+      "descansou"
+    ],
+    [
+      "Gênesis 2:18 • Não é bom que o homem esteja ___ (adaptação)",
+      "só"
+    ],
+    [
+      "Gênesis 6:14 • Deus mandou Noé construir uma ___ de madeira (adaptação)",
+      "arca"
+    ],
+    [
+      "Gênesis 9:13 • Nas nuvens coloquei o meu ___ como sinal da aliança (adaptação)",
+      "arco"
+    ],
+    [
+      "Gênesis 12:2 • Farei de você uma grande ___ (adaptação)",
+      "nação"
+    ],
+    [
+      "Gênesis 15:5 • Olhe para o céu e conte as ___, se puder (adaptação)",
+      "estrelas"
+    ],
+    [
+      "Gênesis 22:8 • Deus providenciará o ___ para o sacrifício (adaptação)",
+      "cordeiro"
+    ],
+    [
+      "Gênesis 50:20 • Vocês planejaram o mal, mas Deus o transformou em ___ (adaptação)",
+      "bem"
+    ],
+    [
+      "Êxodo 3:5 • Tire as sandálias, porque o lugar onde está é terra ___ (adaptação)",
+      "santa"
+    ],
+    [
+      "Êxodo 14:14 • O Senhor lutará por vocês, e vocês ficarão em ___ (adaptação)",
+      "silêncio"
+    ],
+    [
+      "Êxodo 20:12 • Honre seu pai e sua ___ (adaptação)",
+      "mãe"
+    ],
+    [
+      "Êxodo 20:15 • Não ___ aquilo que pertence a outra pessoa (adaptação)",
+      "furte"
+    ],
+    [
+      "Levítico 19:18 • Ame o seu próximo como a você ___ (adaptação)",
+      "mesmo"
+    ],
+    [
+      "Números 6:24 • Que o Senhor o abençoe e o ___ (adaptação)",
+      "guarde"
+    ],
+    [
+      "Números 6:26 • Que o Senhor volte para você o seu rosto e lhe dê ___ (adaptação)",
+      "paz"
+    ],
+    [
+      "Deuteronômio 6:5 • Ame o Senhor com todo o coração, toda a alma e toda a sua ___ (adaptação)",
+      "força"
+    ],
+    [
+      "Deuteronômio 8:3 • O ser humano não vive somente de ___ (adaptação)",
+      "pão"
+    ],
+    [
+      "Deuteronômio 30:19 • Diante da vida e da morte, escolha a ___ (adaptação)",
+      "vida"
+    ],
+    [
+      "Josué 1:9 • Seja forte e ___, pois o Senhor está com você (adaptação)",
+      "corajoso"
+    ],
+    [
+      "Josué 24:15 • Eu e a minha casa serviremos ao ___ (adaptação)",
+      "Senhor"
+    ],
+    [
+      "Rute 1:16 • O seu povo será o meu povo e o seu Deus será o meu ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "1 Samuel 16:7 • As pessoas veem a aparência, mas o Senhor vê o ___ (adaptação)",
+      "coração"
+    ],
+    [
+      "1 Samuel 17:47 • A batalha pertence ao ___ (adaptação)",
+      "Senhor"
+    ],
+    [
+      "2 Samuel 22:2 • O Senhor é minha rocha, minha fortaleza e meu ___ (adaptação)",
+      "libertador"
+    ],
+    [
+      "1 Reis 3:9 • Salomão pediu um coração capaz de distinguir o bem do ___ (adaptação)",
+      "mal"
+    ],
+    [
+      "2 Crônicas 7:14 • Perdoarei o pecado do meu povo e sararei a sua ___ (adaptação)",
+      "terra"
+    ],
+    [
+      "Neemias 8:10 • A alegria do Senhor é a nossa ___ (adaptação)",
+      "força"
+    ],
+    [
+      "Jó 19:25 • Sei que meu Redentor ___ (adaptação)",
+      "vive"
+    ],
+    [
+      "Salmo 1:3 • Ele é como árvore plantada junto a correntes de ___ (adaptação)",
+      "água"
+    ],
+    [
+      "Salmo 4:8 • Em paz me deito e logo ___ (adaptação)",
+      "durmo"
+    ],
+    [
+      "Salmo 19:1 • Os céus anunciam a glória de ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "Salmo 23:2 • Ele me leva para junto de águas ___ (adaptação)",
+      "tranquilas"
+    ],
+    [
+      "Salmo 23:4 • Mesmo no vale da sombra da morte, não temerei nenhum ___ (adaptação)",
+      "mal"
+    ],
+    [
+      "Salmo 23:5 • O Senhor unge minha cabeça com ___ (adaptação)",
+      "óleo"
+    ],
+    [
+      "Salmo 27:1 • O Senhor é minha luz e minha ___ (adaptação)",
+      "salvação"
+    ],
+    [
+      "Salmo 30:5 • O choro pode durar uma noite, mas a alegria chega pela ___ (adaptação)",
+      "manhã"
+    ],
+    [
+      "Salmo 34:8 • Provem e vejam como o Senhor é ___ (adaptação)",
+      "bom"
+    ],
+    [
+      "Salmo 37:5 • Entregue ao Senhor o seu ___ e confie nele (adaptação)",
+      "caminho"
+    ],
+    [
+      "Salmo 42:1 • Como a corça anseia por água, minha alma anseia por ti, ó ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "Salmo 46:1 • Deus é o nosso refúgio e a nossa ___ (adaptação)",
+      "fortaleza"
+    ],
+    [
+      "Salmo 46:10 • Aquietem-se e saibam que eu sou ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "Salmo 51:10 • Cria em mim, ó Deus, um coração ___ (adaptação)",
+      "puro"
+    ],
+    [
+      "Salmo 56:3 • Quando eu sentir medo, em ti ___ (adaptação)",
+      "confiarei"
+    ],
+    [
+      "Salmo 90:12 • Ensina-nos a contar os nossos ___ (adaptação)",
+      "dias"
+    ],
+    [
+      "Salmo 91:1 • Quem habita no abrigo do Altíssimo descansa à sombra do ___ (adaptação)",
+      "Onipotente"
+    ],
+    [
+      "Salmo 91:11 • Deus dará ordens aos seus ___ para proteger você (adaptação)",
+      "anjos"
+    ],
+    [
+      "Salmo 100:2 • Sirvam ao Senhor com ___ (adaptação)",
+      "alegria"
+    ],
+    [
+      "Salmo 103:2 • Não se esqueça de nenhum dos seus ___ (adaptação)",
+      "benefícios"
+    ],
+    [
+      "Salmo 118:24 • Este é o ___ que o Senhor fez (adaptação)",
+      "dia"
+    ],
+    [
+      "Salmo 119:11 • Guardei a tua palavra no meu ___ para não pecar contra ti (adaptação)",
+      "coração"
+    ],
+    [
+      "Salmo 121:1 • Levanto os olhos para os ___ e pergunto de onde virá meu socorro (adaptação)",
+      "montes"
+    ],
+    [
+      "Salmo 121:2 • Meu socorro vem do Senhor, que fez o céu e a ___ (adaptação)",
+      "terra"
+    ],
+    [
+      "Salmo 122:1 • Fiquei alegre quando me convidaram para ir à ___ do Senhor (adaptação)",
+      "casa"
+    ],
+    [
+      "Salmo 126:5 • Os que semeiam com lágrimas colherão com ___ (adaptação)",
+      "alegria"
+    ],
+    [
+      "Salmo 127:1 • Se o Senhor não construir a ___, será inútil o trabalho dos construtores (adaptação)",
+      "casa"
+    ],
+    [
+      "Salmo 133:1 • Como é bom e agradável que os irmãos vivam em ___ (adaptação)",
+      "união"
+    ],
+    [
+      "Salmo 150:6 • Tudo o que respira louve ao ___ (adaptação)",
+      "Senhor"
+    ],
+    [
+      "Provérbios 1:7 • O temor do Senhor é o princípio do ___ (adaptação)",
+      "conhecimento"
+    ],
+    [
+      "Provérbios 3:5 • Confie no Senhor de todo o seu ___ (adaptação)",
+      "coração"
+    ],
+    [
+      "Provérbios 4:23 • Guarde o coração, pois dele procedem as fontes da ___ (adaptação)",
+      "vida"
+    ],
+    [
+      "Provérbios 15:1 • A resposta branda desvia a ___ (adaptação)",
+      "ira"
+    ],
+    [
+      "Provérbios 16:18 • O orgulho vem antes da ___ (adaptação)",
+      "destruição"
+    ],
+    [
+      "Provérbios 17:17 • Em todo tempo ama o ___ (adaptação)",
+      "amigo"
+    ],
+    [
+      "Provérbios 18:21 • A morte e a vida estão no poder da ___ (adaptação)",
+      "língua"
+    ],
+    [
+      "Provérbios 27:17 • Assim como o ferro afia o ___, uma pessoa afia outra (adaptação)",
+      "ferro"
+    ],
+    [
+      "Eclesiastes 3:1 • Para tudo há um ___ determinado (adaptação)",
+      "tempo"
+    ],
+    [
+      "Eclesiastes 4:9 • É melhor serem dois do que ___ (adaptação)",
+      "um"
+    ],
+    [
+      "Eclesiastes 4:12 • Um cordão de três dobras não se rompe com ___ (adaptação)",
+      "facilidade"
+    ],
+    [
+      "Eclesiastes 12:1 • Lembre-se do seu Criador nos dias da sua ___ (adaptação)",
+      "juventude"
+    ],
+    [
+      "Isaías 6:8 • Aqui estou, ___-me (adaptação)",
+      "envia"
+    ],
+    [
+      "Isaías 40:31 • Os que esperam no Senhor renovam as suas ___ (adaptação)",
+      "forças"
+    ],
+    [
+      "Isaías 41:10 • Não tenha ___, pois estou com você (adaptação)",
+      "medo"
+    ],
+    [
+      "Isaías 43:2 • Quando você passar pelas ___, estarei com você (adaptação)",
+      "águas"
+    ],
+    [
+      "Jeremias 1:5 • Antes de formar você no ventre, eu já o ___ (adaptação)",
+      "conhecia"
+    ],
+    [
+      "Jeremias 29:13 • Vocês me encontrarão quando me buscarem de todo o ___ (adaptação)",
+      "coração"
+    ],
+    [
+      "Lamentações 3:23 • As misericórdias se renovam a cada ___ (adaptação)",
+      "manhã"
+    ],
+    [
+      "Ezequiel 36:26 • Tirarei o coração de pedra e darei um coração de ___ (adaptação)",
+      "carne"
+    ],
+    [
+      "Habacuque 2:4 • O justo viverá pela sua ___ (adaptação)",
+      "fé"
+    ],
+    [
+      "Mateus 4:19 • Sigam-me, e eu farei de vocês pescadores de ___ (adaptação)",
+      "homens"
+    ],
+    [
+      "Mateus 5:4 • Felizes os que choram, pois serão ___ (adaptação)",
+      "consolados"
+    ],
+    [
+      "Mateus 5:9 • Felizes os pacificadores, pois serão chamados filhos de ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "Mateus 6:11 • Dá-nos hoje o nosso pão de cada ___ (adaptação)",
+      "dia"
+    ],
+    [
+      "Mateus 6:21 • Onde está seu tesouro, ali estará também seu ___ (adaptação)",
+      "coração"
+    ],
+    [
+      "Mateus 7:7 • Batam, e a porta será ___ (adaptação)",
+      "aberta"
+    ],
+    [
+      "Mateus 11:28 • Venham a mim os cansados e sobrecarregados, e eu lhes darei ___ (adaptação)",
+      "descanso"
+    ],
+    [
+      "Marcos 16:15 • Vão pelo mundo inteiro e anunciem o ___ a toda criatura (adaptação)",
+      "evangelho"
+    ],
+    [
+      "Lucas 1:37 • Para Deus nada é ___ (adaptação)",
+      "impossível"
+    ],
+    [
+      "João 3:16 • Deus amou tanto o mundo que deu seu Filho ___ (adaptação)",
+      "unigênito"
+    ],
+    [
+      "João 6:35 • Jesus declarou que é o pão da ___ (adaptação)",
+      "vida"
+    ],
+    [
+      "João 10:11 • O bom pastor dá a vida pelas ___ (adaptação)",
+      "ovelhas"
+    ],
+    [
+      "João 15:5 • Eu sou a videira, vocês são os ___ (adaptação)",
+      "ramos"
+    ],
+    [
+      "Atos 1:8 • Vocês receberão poder quando vier sobre vocês o Espírito ___ (adaptação)",
+      "Santo"
+    ],
+    [
+      "Romanos 10:17 • A fé vem pelo ___ da mensagem de Cristo (adaptação)",
+      "ouvir"
+    ],
+    [
+      "1 Coríntios 13:13 • Entre fé, esperança e amor, o maior é o ___ (adaptação)",
+      "amor"
+    ],
+    [
+      "Gálatas 5:22 • O fruto do Espírito é ___, alegria, paz e paciência (adaptação)",
+      "amor"
+    ],
+    [
+      "Efésios 6:17 • A espada do Espírito é a palavra de ___ (adaptação)",
+      "Deus"
+    ],
+    [
+      "Filipenses 4:13 • Tudo posso naquele que me ___ (adaptação)",
+      "fortalece"
+    ],
+    [
+      "Apocalipse 21:4 • Deus enxugará dos olhos deles toda ___ (adaptação)",
+      "lágrima"
+    ]
+  ]
+}
