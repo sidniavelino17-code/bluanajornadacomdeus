@@ -35,8 +35,8 @@ describe("Pegadinhas bíblicas", () => {
       pairs.add(key);
     }
     const triples = deck.filter(c=>c.scenes?.length===3);
-    expect(new Set(triples.map(c=>c.scenes?.slice().sort().join("|"))).size).toBe(7800);
-    for (const mode of [6,7,8,9]) expect(deck.filter(c=>c.mode===mode)).toHaveLength(2000);
+    expect(new Set(triples.map(c=>c.scenes?.slice().sort().join("|"))).size).toBe(40200);
+    for (const mode of [6,7,8,9]) expect(deck.filter(c=>c.mode===mode)).toHaveLength(10100);
     expect(pairs.size).toBe(4950);
   });
 });

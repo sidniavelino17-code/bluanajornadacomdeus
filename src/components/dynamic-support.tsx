@@ -67,9 +67,9 @@ function Library({user,initial}:{user:string;initial:number}){
 }
 
 function Deck({storage,group,favorites,star}:{storage:string;group:number;favorites:Entry[];star:(c:Entry)=>void}){
-  const [all]=useState(()=>group<0?favorites:build(group).map(c=>({...c,group})));
+  const [all]=useState(()=>group<0?favorites:build(group).map(c=>Object.assign(c,{group})));
   const [level,setLevel]=useState(0);
-  const [positions]=useState(()=>new Map(all.map((card,index)=>[card.q,index] as const)));
+  const [positions]=useState(()=>new Map(all.map((card,index)=>[card,index] as const)));
   const [seen]=useState(()=>{
     try{
       const saved=group<0?[]:JSON.parse(localStorage.getItem(storage)||"[]");
@@ -107,10 +107,15 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
   function advance(){visited(Math.max(last,i+1));go(i+1)}
   const [options,show]=useState(true);
   const [timed,time]=useState(false);
+  const [modeCounts]=useState(()=>{
+    const counts=Array<number>(10).fill(0);
+    if(group===23) for(const c of all) counts[c.generated?(c.mode??0):0]++;
+    return counts;
+  });
   const item=deck[i];
   useEffect(()=>{
     if(!item||group<0)return;
-    const index=positions.get(item.q);
+    const index=positions.get(item);
     if(index===undefined||seen.has(index))return;
     seen.add(index);
     try{localStorage.setItem(storage,JSON.stringify([...seen]))}catch{fail(true)}
@@ -132,7 +137,7 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
       <select value={mode} className="h-11 w-full rounded-xl border bg-card px-2" aria-label="Estilo da pegadinha"
         onChange={e=>change(0,false,+e.target.value)}>
         <option value={-1}>Misturar todos os estilos</option>
-        {[0,6,7,8,9,1,2,3,4,5].map(m=><option key={m} value={m}>{jokeModes[m]} · {all.filter(c=>inMode(c,m)).length}</option>)}
+        {[0,6,7,8,9,1,2,3,4,5].map(m=><option key={m} value={m}>{jokeModes[m]} · {modeCounts[m]}</option>)}
       </select>
       <p className="text-xs text-muted-foreground">Os desafios combinam pistas que podem reaparecer em outros trios. As falas são fictícias. Confira a passagem ao revelar a resposta.</p>
     </div>}

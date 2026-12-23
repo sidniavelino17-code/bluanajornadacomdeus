@@ -65,6 +65,11 @@ function appendTrios(cards: Card[]) {
   for(let d=1;d<=12;d++){
     for(let e=d+1;e<=13;e++) offsets.push([d,d+e]);
   }
+  // Append only, since saved progress uses card indices. The three
+  // circular gaps d < e < 100-d-e uniquely identify each rotation family.
+  for(let e=14;offsets.length<402;e++){
+    for(let d=1;d<e&&offsets.length<402;d++) offsets.push([d,d+e]);
+  }
   // 37 is coprime to 100. Each gap pattern has a unique largest gap.
   const get=(i:number)=>scenes[(i*37)%100];
   offsets.forEach(([d,e],round)=>{
@@ -79,7 +84,19 @@ function appendTrios(cards: Card[]) {
       };
       const list=(fn:(c:Story,k:number)=>string)=>trio.map((c,k)=>(k+1)+". "+fn(c,k)).join("\n");
       const pos=(round*7+i*5)%3;
-      if(mode===6){
+      if(n>=7800 && mode===6){
+        cards.push({...base,level:1,
+          q:"O grupo ficou sem foto de perfil! Qual destas mensagens seria de "+trio[pos].name+"?\n\n"+list(c=>"“"+c.line+"”"),
+          a:String(pos+1),options:["1","2","3"]});
+      } else if(n>=7800 && mode===7){
+        cards.push({...base,level:2,
+          q:"O museu misturou as etiquetas! Qual pista combina com "+trio[pos].name+"?\n\n"+list(c=>c.clue),
+          a:String(pos+1),options:["1","2","3"]});
+      } else if(n>=7800 && mode===8){
+        cards.push({...base,level:2,
+          q:"Duelo de humor! Cada jogador inventa um final antes de ouvir os trocadilhos.\n\n"+list(c=>c.setup),
+          a:list(c=>c.punch)});
+      } else if(mode===6){
         const cast=[...trio];
         if(n%2) cast.reverse();
         cast.push(...cast.splice(0,pos));
