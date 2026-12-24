@@ -91,17 +91,19 @@ export const palettes=[
 export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
 export const finishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
 const perFinish=styles.length*palettes.length*layouts.length;
-export const totalDesigns=perFinish*finishes.length;
+export const frames=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
+const perFrame=perFinish*finishes.length;
+export const totalDesigns=perFrame*frames.length;
 export function designAt(code:number){
  if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
- const finish=Math.floor((code-1)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
+ const frame=Math.floor((code-1)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
  const style=Math.floor(index/palettes.length)%styles.length;
  const layout=Math.floor(index/(styles.length*palettes.length));
  const [,background,second,accent]=palettes[palette]!;
- return {style,palette,layout,finish,background,second,accent};
+ return {style,palette,layout,finish,frame,background,second,accent};
 }
-export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish">){
- return a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
+export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame">){
+ return a.frame*perFrame+a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
 }
 export function invitation(input:string){
  const s=input.trim();
@@ -109,7 +111,7 @@ export function invitation(input:string){
  const when=s.match(/(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?:-feira)?(?:\s+às?\s+\d{1,2}(?:h|:)\d{0,2})?/i)?.[0]??s.match(/\d{1,2}(?:h|:)\d{0,2}/)?.[0];
  const color=/dourad/i.test(s)?0:Math.max(0,palettes.findIndex(p=>s.toLowerCase().includes(p[0].toLowerCase())));
  const p=palettes[color]!;
- return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,finish:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
+ return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,finish:0,frame:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
 }
 export type Art=ReturnType<typeof invitation>;
 function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
@@ -182,6 +184,52 @@ function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
     for(let j=0;j<2;j++)for(let top=y+.01*h;top<h;top+=.014*h)
      if(random()<.31)c.fillRect(x+w*(.005+j*.013),top,w*.007,h*.005);
    }break;
+ }
+ c.restore();
+}
+function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
+ if(!a.frame)return;
+ const u=Math.min(w,h);
+ c.save();
+ c.strokeStyle=a.accent;c.fillStyle=a.accent;c.lineWidth=.003;c.lineJoin="round";
+ for(let i=0;i<4;i++){
+  c.save();c.translate(i%2?w:0,i>=2?h:0);c.scale(i%2?-u:u,i>=2?-u:u);
+  function corner(x:number,y:number,len:number){
+   c.beginPath();c.moveTo(x,y+len);c.lineTo(x,y);c.lineTo(x+len,y);c.stroke();
+  }
+  function jewel(x:number,y:number,r:number){
+   c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillRect(-r,-r,2*r,2*r);c.restore();
+  }
+  switch(a.frame){
+   case 1:
+    corner(.02,.02,.17);corner(.03,.03,.105);
+    jewel(.048,.048,.008);jewel(.207,.02,.005);jewel(.02,.207,.005);break;
+   case 2:
+    c.beginPath();c.moveTo(0,0);c.lineTo(.21,0);c.lineTo(0,.16);c.closePath();c.fill();
+    c.fillStyle=a.second;c.beginPath();c.moveTo(0,0);c.lineTo(.126,0);c.lineTo(0,.096);c.fill();
+    c.beginPath();c.moveTo(0,.177);c.lineTo(.232,0);c.stroke();break;
+   case 3:
+    c.beginPath();c.moveTo(.015,.22);c.lineTo(.015,.082);
+    c.arc(.015,.015,.067,Math.PI/2,0,true);c.lineTo(.22,.015);c.stroke();
+    for(let j=0;j<5;j++){
+     const t=j*Math.PI/8;
+     jewel(.015+.05*Math.cos(t),.015+.05*Math.sin(t),j===2?.006:.003);
+    }break;
+   case 4:
+    c.lineWidth=.007;corner(.022,.022,.087);
+    c.globalAlpha=.55;c.lineWidth=.002;corner(.035,.035,.055);
+    for(let j=0;j<6;j++){
+     c.globalAlpha=1-j*.13;
+     c.fillRect(.124+j*.022,.019,.011,.006);
+     c.fillRect(.019,.124+j*.022,.006,.011);
+    }break;
+  }
+  c.restore();
+ }
+ if(a.frame===3){
+  c.lineWidth=u*.0015;c.globalAlpha=.7;
+  c.beginPath();c.moveTo(.015*u,.22*u);c.lineTo(.015*u,h-.22*u);
+  c.moveTo(w-.015*u,.22*u);c.lineTo(w-.015*u,h-.22*u);c.stroke();
  }
  c.restore();
 }
@@ -283,6 +331,7 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   case 17:band(mid-.03,.32,.035,.93,.83);side(.035,mid-.19,.32);rule(dateY+.048,.09,.36);titleSize=.125;break;
  }
  c.restore();
+ frame(c,a,w,h);
  if(logo){
   const z=u*a.logoSize/100/Math.max(logo.width,logo.height);
   const lw=logo.width*z,lh=logo.height*z;

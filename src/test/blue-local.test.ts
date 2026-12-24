@@ -9,7 +9,9 @@ describe("Assistente local",()=>{
   expect(new Set(styles).size).toBe(108);
   expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
   expect(new Set(layouts).size).toBe(18);
-  expect(totalDesigns).toBe(466560);
+  expect(totalDesigns).toBe(2332800);
+  expect(designAt(466560)).toMatchObject({style:107,palette:29,layout:17,finish:7,frame:0});
+  expect(designAt(466561)).toMatchObject({style:0,palette:0,layout:0,finish:0,frame:1});
   expect(designAt(58320)).toMatchObject({style:107,palette:29,layout:17,finish:0});
   expect(designAt(58321)).toMatchObject({style:0,palette:0,layout:0,finish:1});
   for(let n=1;n<=totalDesigns;n++)if(designNumber(designAt(n))!==n)throw new Error(String(n));
