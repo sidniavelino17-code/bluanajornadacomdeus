@@ -94,8 +94,7 @@ export function roteiroCategories(meeting: Meeting): MeetingCategory[] {
 export function categoriesFor(meeting: Meeting): readonly MeetingCategory[] {
  const stages=roteiroCategories(meeting);
  const before=STANDARD_CATEGORIES.filter(c=>c.id==="antes");
- const extras=(meeting.kind==="fju"?FJU_CATEGORIES:STANDARD_CATEGORIES).filter(c=>c.id!=="antes"&&!stages.some(s=>s.id===c.id));
- return [...before,...stages,...extras];
+ return [...before,...stages];
 }
 export function meetingStageLabel(meeting: Meeting | undefined, id: string): string {
  return (meeting && roteiroCategories(meeting).find(c=>c.id===id)?.label) || categoryLabel(id);

@@ -52,7 +52,7 @@ describe("reuniões e categorias", () => {
     ];
     expect(MEETINGS.map(m=>roteiroCategories(m).map(c=>c.label))).toEqual(expected);
     for(const m of MEETINGS){
-      expect(categoriesFor(m)[0]?.id).toBe("antes");
+      expect(categoriesFor(m).map(c=>c.id)).toEqual(["antes",...roteiroCategories(m).map(c=>c.id)]);
       expect(roteiroCategories(m).some(c=>isIndependentCategory(c.id))).toBe(false);
     }
   });

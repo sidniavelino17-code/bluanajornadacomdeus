@@ -1,6 +1,6 @@
 import { useAgendaLayout } from "@/components/agenda-layout";
 import { LiveMeeting } from "@/components/live-meeting";
-import { categoryLabel, meetingStageLabel, roteiroCategories, isIndependentCategory } from "@/lib/meetings";
+import { categoryLabel, meetingStageLabel, roteiroCategories } from "@/lib/meetings";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { format } from "date-fns";
@@ -334,7 +334,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const queryClient = useQueryClient();
   const player = usePlayer();
   const allAllowed = useAllowedSongs(meeting.id);
-  const allowed = new Map([...allAllowed].filter(([,song])=>!isIndependentCategory(song.category)));
+  const stageIds = new Set(roteiroCategories(meeting).map(stage=>stage.id));
+  const allowed = new Map([...allAllowed].filter(([,song])=>stageIds.has(song.category)));
   const { data: setlist } = useSuspenseQuery(setlistQuery(meeting.id));
   const { data: slots } = useSuspenseQuery(slotsQuery(meeting.id));
   const [picker, setPicker] = useState(false);
@@ -570,7 +571,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
               song: null,
               category: "",
               onSaved: (song) => {
-                if (song.meetings.includes(meeting.id) && !isIndependentCategory(song.category)) {
+                if (song.meetings.includes(meeting.id) && stageIds.has(song.category)) {
                   void run(() => addSetlistItems(meeting.id, [song.id], nextPosition));
                 }
               },
