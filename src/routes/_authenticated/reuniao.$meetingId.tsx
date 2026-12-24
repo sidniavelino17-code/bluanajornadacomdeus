@@ -418,7 +418,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
             onClick={() => setLive(queue)}><Play /> Iniciar reunião</Button>
           <Button className="min-h-12" variant="secondary" aria-label="Adicionar música ao roteiro" onClick={() => setPicker(true)}><Plus /></Button>
         </div>
-        {live && <LiveMeeting meeting={meeting} songs={live} close={() => setLive(null)} />}
+        {live && <LiveMeeting userEmail={userEmail} meeting={meeting} songs={live} close={() => setLive(null)} />}
       </> : <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Roteiro de reprodução</h2>
