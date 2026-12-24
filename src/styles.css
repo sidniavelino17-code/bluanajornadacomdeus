@@ -171,3 +171,51 @@
 @media (prefers-reduced-motion: reduce) {
   .bluana-mascot-float { animation: none; }
 }
+
+/* Appearance applies to the authenticated shell and portaled dialogs. */
+html[data-blusize="1"] {font-size:110%}
+html[data-blusize="2"] {font-size:120%}
+html[data-bluradius="1"] {--radius:0px}
+html[data-bluradius="2"] {--radius:8px}
+html[data-bluradius="3"] {--radius:22px}
+html[data-blumotion="false"] *,html[data-blumotion="false"] *::before,html[data-blumotion="false"] *::after {
+  animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;
+}
+[data-blu] .blu-shell {background-image:radial-gradient(ellipse at top right,color-mix(in srgb,var(--primary) 12%, transparent),transparent 38rem)}
+[data-blu] .blu-shell>nav a.text-primary {background:color-mix(in srgb,var(--primary) 15%,transparent);border-radius:var(--radius);font-weight:800}
+[data-blu] .blu-shell main :is(.bg-card.border,.rounded-2xl.border,.rounded-3xl.border) {border-radius:var(--radius)}
+[data-blugrid="1"] .blu-shell main :is(.bg-card.border,.rounded-2xl.border) {border-inline-start:3px solid var(--primary)}
+[data-blugrid="2"] .blu-shell main :is(.bg-card.border,.rounded-2xl.border) {box-shadow:0 6px 16px #0003}
+[data-blugrid="3"] .blu-shell main :is(.bg-card.border,.rounded-2xl.border) {background-image:linear-gradient(115deg,color-mix(in srgb,var(--primary) 12%,transparent),transparent)}
+[data-blugrid="3"] .blu-shell main h1 {border-inline-start:4px solid var(--primary);padding-inline-start:.65rem}
+[data-bluspace="1"] .blu-shell main {padding-inline:.65rem;padding-top:.75rem}
+[data-bluspace="1"] .blu-shell main :is(.bg-card.border.p-4,.rounded-2xl.border.p-5,.blu-tiles>*) {padding:.65rem;min-height:2.75rem}
+[data-bluspace="1"] .blu-shell main .blu-tiles {gap:.45rem}
+[data-bluspace="2"] .blu-shell main .blu-tiles {gap:1rem}
+[data-bluspace="2"] .blu-shell main .bg-card.border.p-4 {padding:1.25rem}
+[data-blugrid="1"] .blu-tiles {grid-template-columns:minmax(0,1fr)}
+:is([data-blugrid="2"],[data-blugrid="3"]) .blu-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-blugrid="3"] .blu-tiles>:first-child {grid-column:1/-1}
+:is([data-blugrid="2"],[data-blugrid="3"]) .blu-tiles>.flex {flex-direction:column;text-align:center;padding:.75rem}
+:is([data-blugrid="2"],[data-blugrid="3"]) .blu-tiles>.flex>svg:last-child {display:none}
+@media(width < 64rem){
+  [data-blunav="1"] .blu-shell>nav {inset-inline:2vw;bottom:0;border:1px solid var(--border);border-radius:1.35rem;box-shadow:0 -4px 22px #0005}
+  [data-blunav="2"] .blu-shell>nav {top:4.25rem;bottom:auto;height:3.75rem;padding-bottom:0;border-bottom:1px solid var(--border)}
+  [data-blunav="2"] .blu-shell>header:not(.hidden) {margin-bottom:3.75rem}
+  [data-blunav="2"] .blu-shell>[aria-label="Player"] {bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  [data-blunav="3"] .blu-shell>nav:not(.hidden) {display:flex;overflow-x:auto;gap:.5rem;align-items:center;padding-inline:.5rem}
+  [data-blunav="3"] .blu-shell>nav a {flex:none;flex-direction:row;gap:.4rem;font-size:.8rem;padding:.65rem;background:var(--card);border-radius:var(--radius)}
+  [data-blu] .blu-shell>nav a span {overflow-wrap:anywhere}
+  [data-blu] .blu-shell>header>div {padding-inline:.6rem;gap:.35rem}
+}
+
+[data-blugrid="1"] .blu-shell>main {max-width:58rem}
+[data-blugrid="2"] .blu-shell>main {max-width:88rem}
+[data-blugrid="3"] .blu-shell>main {max-width:70rem}
+[data-blunav="1"] .blu-shell>header>div {border-radius:1rem;background:color-mix(in srgb,var(--card) 80%,transparent)}
+[data-blunav="2"] .blu-shell>header {border-bottom:2px solid var(--primary)}
+[data-blunav="3"] .blu-shell>header {background:linear-gradient(110deg,var(--card),var(--background))}
+@media(width < 23rem){
+  [data-blu] .blu-shell>header .bluana-mascot-float {display:none}
+  .blu-tiles>* {min-width:0;overflow-wrap:anywhere}
+}

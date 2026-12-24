@@ -57,7 +57,7 @@ function BiblePage() {
       </div>
 
       <section className={card} aria-label="Progresso bíblico">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="blu-tiles grid gap-4 sm:grid-cols-2">
           <div><p className="text-sm text-muted-foreground">Bíblia completa</p><p className="mt-1 text-2xl font-bold">{Math.floor(read.size / 1189 * 100)}% <span className="text-sm font-normal text-muted-foreground">• {read.size} de 1189 capítulos</span></p></div>
           <div><p className="text-sm text-muted-foreground">Plano anual</p><p className="mt-1 text-2xl font-bold">{done} <span className="text-sm font-normal text-muted-foreground">de 365 dias concluídos</span></p></div>
         </div>

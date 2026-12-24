@@ -195,7 +195,7 @@ function DynamicsPage() {
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
       {!category && !term ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="blu-tiles grid grid-cols-2 gap-3 sm:grid-cols-3">
           {categories.map(({ id, icon: Icon }) => (
             <button key={id} disabled={!catalog[id]} onClick={() => setCategory(id)}
               className="space-y-2 rounded-2xl border bg-card p-4 text-left hover:border-primary disabled:opacity-60">

@@ -77,7 +77,7 @@ function MeetingAssistantPage() {
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">O que vamos preparar?</p>
           <h2 id="task-heading" className="mt-1 text-xl font-bold">Escolha uma ajuda</h2>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="blu-tiles grid gap-2 sm:grid-cols-2">
           {tasks.map((item) => {
             const Icon = item.icon;
             const selected = task === item.id;

@@ -1,3 +1,4 @@
+import { Appearance, useLook } from "@/components/appearance";
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
 
@@ -36,25 +37,28 @@ const DESKTOP_NAV = [
 
 function AppLayout() {
   const { pathname } = useLocation();
+  const {userEmail}=Route.useRouteContext();
+  const visual=useLook(userEmail);
+  const tabs=visual.look.order.map(i=>NAV[i]);
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
     <PlayerProvider>
       <RecorderProvider>
-        <div className="min-h-dvh bg-background">
+        <div className="blu-shell min-h-dvh bg-background">
           <header className={pulpit ? "hidden" : "sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl"}>
             <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
               <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Bluana, início">
                 <Logo className="size-11 rounded-full ring-2 ring-primary/30" />
                 <span className="min-w-0">
-                  <span className="block font-display text-xl font-bold leading-tight tracking-tight">Bluana</span>
-                  <span className="block text-xs text-muted-foreground">Central de reuniões</span>
+                  <span className="hidden min-[390px]:block font-display text-xl font-bold leading-tight tracking-tight">Bluana</span>
+                  <span className="hidden sm:block text-xs text-muted-foreground">Central de reuniões</span>
                 </span>
               </Link>
-              <nav aria-label="Principal" className="hidden items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
+              <nav aria-label="Principal" className="hidden min-w-0 overflow-x-auto whitespace-nowrap items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
                 <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
                 </a>
-                {DESKTOP_NAV.map((item) => (
+                {(visual.look.order.join() === "0,1,2,3,4,5" ? DESKTOP_NAV : [...tabs, ...DESKTOP_NAV.slice(5,7)]).map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                     className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     activeProps={{ className: "bg-primary/10 text-primary" }}>
@@ -62,8 +66,9 @@ function AppLayout() {
                   </Link>
                 ))}
               </nav>
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <div className="bluana-mascot-float relative flex h-14 w-11 items-end justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#071b45]/80 shadow-[0_0_18px_rgba(37,99,235,.22)] sm:h-[3.7rem] sm:w-12" aria-label="Mascote Bluana">
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Appearance {...visual} labels={NAV.map(item=>item.label)}/>
+                {visual.look.mascot && <div className="bluana-mascot-float relative flex h-14 w-11 items-end justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#071b45]/80 shadow-[0_0_18px_rgba(37,99,235,.22)] sm:h-[3.7rem] sm:w-12" aria-label="Mascote Bluana">
                   <img
                     src={`data:image/webp;base64,${mascotBase64.trim()}`}
                     alt="Mascote Bluana"
@@ -72,7 +77,7 @@ function AppLayout() {
                     decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
-                </div>
+                </div>}
                 <Link to="/ajustes" aria-label="Abrir ajustes"
                   className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary">
                   <Settings className="size-5" aria-hidden="true" />
@@ -89,7 +94,7 @@ function AppLayout() {
 
           <nav aria-label="Navegação inferior"
             className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
-            {NAV.map((item) => (
+            {tabs.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
