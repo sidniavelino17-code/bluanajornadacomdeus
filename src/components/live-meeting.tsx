@@ -16,6 +16,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [summaryStatus, setSummaryStatus] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [checked, setChecked] = useState<boolean[]>([false,false,false,false,false]);
   const checklist = ["Conferir sequência do roteiro","Verificar fundos rápidos","Conferir volume do aparelho","Preparar referências bíblicas","Conferir avisos e anotações"];
@@ -58,6 +60,13 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   useEffect(() => { row.current?.scrollIntoView({ block: "nearest" }); }, [index]);
   function play(i: number) {
     if (songs[i]) p.playQueue(songs, i, meeting.id);
+  }
+  const summary = [meeting.name, new Date(start).toLocaleString("pt-BR"), `Duração da sessão: ${Math.floor(seconds/60)} min ${seconds%60} s`, `Faixas iniciadas: ${played.length}/${songs.length}`, ...played.map(i=>songs[i]?.title).filter(Boolean), "", "Anotações:", notes || "Sem anotações"].join("\n");
+  function exportSummary() {
+    const url = URL.createObjectURL(new Blob([summary], {type:"text/plain;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href=url; link.download=`bluana-reuniao-${start}.txt`; link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="flex h-[96dvh] w-[96vw] max-w-xl flex-col gap-2 overflow-y-auto rounded-2xl p-3">
@@ -104,6 +113,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
         </Button>
         <Button className="h-14" variant="outline" aria-label="Próxima" disabled={!current || !next} onClick={() => play(index+1)}><SkipForward /></Button>
       </div>
+      <Button variant="outline" aria-expanded={summaryOpen} onClick={()=>{setSummaryOpen(v=>!v);setSummaryStatus("");}}>Resumo da reunião</Button>
+      {summaryOpen && <section className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Resumo da sessão</h2><p className="text-xs text-muted-foreground">Copie ou exporte antes de fechar. Esta ação não encerra a reprodução.</p><pre className="whitespace-pre-wrap break-words text-sm">{summary}</pre><div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setSummaryStatus("Resumo copiado.");}catch{setSummaryStatus("Não foi possível copiar. Use exportar.");}}}>Copiar resumo</Button><Button onClick={exportSummary}>Exportar TXT</Button></div><p role="status" className="text-xs">{summaryStatus}</p></section>}
     </DialogContent>
   </Dialog>;
 }
