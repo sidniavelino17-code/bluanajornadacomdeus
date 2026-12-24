@@ -37,9 +37,9 @@ function Home() {
   const totalMeetingSongs = songs.length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 rounded-3xl" style={look.background?{backgroundImage:"linear-gradient(#041129aa,#041129aa),url("+look.background+")",backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
-      <HomeStudio first/>
-      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-primary/35 bg-gradient-to-br from-[#071b45] via-[#07132f] to-[#030817] p-6 shadow-[0_18px_60px_-28px_rgba(0,120,255,.55)] sm:p-9">
+    <div className="blu-home mx-auto max-w-6xl space-y-7 rounded-3xl" style={look.background?{backgroundImage:"linear-gradient(#041129aa,#041129aa),url("+look.background+")",backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
+      <div className="blu-home-studio"><HomeStudio first/></div>
+      <section className="blu-home-hero relative isolate overflow-hidden rounded-[1.75rem] border border-primary/35 bg-gradient-to-br from-[#071b45] via-[#07132f] to-[#030817] p-6 shadow-[0_18px_60px_-28px_rgba(0,120,255,.55)] sm:p-9">
         <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-blue-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-24 left-1/3 -z-10 size-64 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-cyan-300 sm:text-sm">
@@ -64,7 +64,7 @@ function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="areas-title">
+      <section className="blu-home-tools" aria-labelledby="areas-title">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">Seu espaço de trabalho</p>
@@ -99,7 +99,7 @@ function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="quick-title">
+      <section className="blu-home-quick" aria-labelledby="quick-title">
         <div className="mb-3 flex items-center gap-2">
           <Mic2 className="size-5 text-cyan-300" />
           <h2 id="quick-title" className="text-lg font-bold sm:text-xl">Acesso rápido</h2>
@@ -117,7 +117,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-card via-card to-blue-950/50 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+      <section className="blu-home-prepare overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-card via-card to-blue-950/50 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><CheckCircle2 className="size-7" /></span>
           <div className="min-w-0">
@@ -129,7 +129,7 @@ function Home() {
           Ver agenda <ChevronRight className="size-4" />
         </Link>
       </section>
-      <HomeStudio/>
+      <div className="blu-home-extra"><HomeStudio/></div>
       <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
         <Logo className="size-5 rounded-full" /> Bluana · Central de reuniões
       </div>
