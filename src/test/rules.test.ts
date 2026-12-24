@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseLyrics } from "@/lib/lyrics";
-import { FJU_CATEGORIES, MEETINGS, STANDARD_CATEGORIES, categoriesFor, songsForMeeting } from "@/lib/meetings";
+import { MEETINGS, categoriesFor, songsForMeeting, roteiroCategories, isIndependentCategory } from "@/lib/meetings";
 import { moveItem, nextIndex, prevIndex } from "@/lib/queue";
 
 describe("separação por reunião", () => {
@@ -39,19 +39,22 @@ describe("reuniões e categorias", () => {
     ]);
   });
 
-  it("FJU usa categorias próprias e as demais usam as seis padrão", () => {
-    const fju = MEETINGS.find((m) => m.id === "fju")!;
-    const seg = MEETINGS.find((m) => m.id === "prosperidade")!;
-    expect(categoriesFor(fju)).toBe(FJU_CATEGORIES);
-    expect(categoriesFor(seg).map((c) => c.label)).toEqual(STANDARD_CATEGORIES.map((c) => c.label));
-    expect(STANDARD_CATEGORIES.map((c) => c.label)).toEqual([
-      "Antes da Reunião",
-      "Início da Reunião",
-      "Primícias",
-      "Busca",
-      "Pós-Busca",
-      "Fundos de Oração",
-    ]);
+  it("mantém os oito roteiros na ordem definida e preparação separada",()=>{
+    const expected=[
+      ["Início","Clamor","Primícias/Oferta","Oração Pós Palestra"],
+      ["Início","Corinhos","Oração de Entrega"],
+      ["Início da Reunião","Primícias","Busca","Pós Busca"],
+      ["Início da Reunião","Oração Pela Família/ Casais","Primícias/Oferta","Busca"],
+      ["Início","Corinhos","Primícias/Oferta","Oração de Entrega"],
+      ["Clamor/início","Primícias","Oração de Entrega"],
+      ["Início da Reunião","Oração Milagre","Família","Primícias","Entrega (Fogueira Santa)","Busca","Pós Busca"],
+      ["Início","Agitação","Busca"]
+    ];
+    expect(MEETINGS.map(m=>roteiroCategories(m).map(c=>c.label))).toEqual(expected);
+    for(const m of MEETINGS){
+      expect(categoriesFor(m)[0]?.id).toBe("antes");
+      expect(roteiroCategories(m).some(c=>isIndependentCategory(c.id))).toBe(false);
+    }
   });
 });
 
