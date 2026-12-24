@@ -22,6 +22,7 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const [showAudio, setShowAudio] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const historyKey = "bluana:command-history:v1:" + userEmail;
+  const [history,setHistory] = useState<HistoryEntry[]>(()=>readHistory(historyKey));
   const [historyOpen,setHistoryOpen] = useState(false);
   const [analyticsOpen,setAnalyticsOpen] = useState(false);
   const [calendarOpen,setCalendarOpen] = useState(false);
@@ -33,7 +34,6 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const backupInput = useRef<HTMLInputElement>(null);
   function exportHistory() { const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,entries:readHistory(historyKey)},null,2)],{type:"application/json"})); const link=document.createElement("a");link.href=url;link.download="bluana-history-backup.json";link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000); }
   async function restoreHistory(file: File) { try { if(!userEmail || file.size>5*1024*1024) throw new Error(); const data=JSON.parse(await file.text()); if(data?.version!==1 || !Array.isArray(data.entries) || data.entries.length>100) throw new Error(); const entries: HistoryEntry[]=data.entries.map((v: HistoryEntry)=>{if(!v || !Number.isSafeInteger(v.id) || typeof v.name!=="string" || typeof v.date!=="string" || !Number.isFinite(Date.parse(v.date)) || typeof v.summary!=="string") throw new Error();return {id:v.id,name:v.name,date:v.date,summary:v.summary,durationSeconds:typeof v.durationSeconds==="number"&&Number.isFinite(v.durationSeconds)&&v.durationSeconds>=0?v.durationSeconds:undefined,tracks:Array.isArray(v.tracks)?v.tracks.filter(t=>typeof t==="string"):undefined,references:Array.isArray(v.references)?v.references.filter(t=>typeof t==="string").slice(0,50):undefined,notes:typeof v.notes==="string"?v.notes:undefined};}); const merged=new Map(readHistory(historyKey).map(v=>[v.id,v])); for(const v of entries) if(!merged.has(v.id)) merged.set(v.id,v); if(merged.size>100){setHistoryStatus("O backup ultrapassa o limite de 100 relatórios. Libere espaço antes de importar.");return;} if(window.confirm(`Importar ${merged.size-readHistory(historyKey).length} novos relatórios? Os registros existentes serão preservados.`))persistHistory([...merged.values()].sort((a,b)=>b.id-a.id)); } catch {setHistoryStatus("Backup inválido ou incompatível. Nenhum relatório foi alterado.");} }
-  const [history,setHistory] = useState<HistoryEntry[]>(()=>readHistory(historyKey));
   const [search,setSearch] = useState("");
   const [dateFrom,setDateFrom] = useState("");
   const [dateTo,setDateTo] = useState("");
