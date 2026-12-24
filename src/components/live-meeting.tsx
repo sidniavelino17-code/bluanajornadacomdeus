@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { SkipBack, SkipForward, Play, Pause } from "lucide-react";
+import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioLines, VolumeX, Copy, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PrayerShortcuts } from "@/components/prayer-shortcuts";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,15 @@ import { meetingStageLabel, type Meeting } from "@/lib/meetings";
 export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs: Song[]; close: () => void }) {
   const p = usePlayer();
   const [manual, setManual] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [showAudio, setShowAudio] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>([false,false,false,false,false]);
+  const checklist = ["Conferir sequência do roteiro","Verificar fundos rápidos","Conferir volume do aparelho","Preparar referências bíblicas","Conferir avisos e anotações"];
   const [start] = useState(Date.now);
   const [seconds, setSeconds] = useState(0);
   const row = useRef<HTMLButtonElement>(null);
@@ -20,8 +29,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const next = songs[index + 1];
   const [played, setPlayed] = useState<number[]>([]);
   useEffect(() => {
-    if (same && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
-  }, [same, index, p.isPlaying, p.prayerBackground]);
+    if (same && index >= 0 && index < songs.length && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
+  }, [same, index, songs.length, p.isPlaying, p.prayerBackground]);
   useEffect(() => {
     const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
     let alive = true;
@@ -52,8 +61,11 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   }
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="flex h-[96dvh] w-[96vw] max-w-xl flex-col gap-2 overflow-y-auto rounded-2xl p-3">
-      <DialogTitle className="pr-9 text-base">{meeting.name} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</DialogTitle>
+      <DialogTitle className="pr-9 text-base flex items-center gap-2"><AudioLines className="size-5 text-primary"/> BluAna Command</DialogTitle>
+      <div className="rounded-xl border border-primary/30 bg-card p-3"><p className="text-xs text-muted-foreground">REUNIÃO AO VIVO</p><div className="flex items-center justify-between gap-2"><h2 className="font-bold">{meeting.name}</h2><span className="flex items-center gap-1 tabular-nums text-sm"><Timer className="size-4"/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</span></div><progress className="mt-2 h-2 w-full accent-blue-500" aria-label="Faixas iniciadas" max={Math.max(1,songs.length)} value={played.length}/><p className="text-xs text-muted-foreground">{played.length} de {songs.length} faixas iniciadas</p></div>
       <DialogDescription className="sr-only">Modo reunião. Fechar mantém o áudio.</DialogDescription>
+      <Button variant="outline" aria-expanded={preparing} onClick={()=>setPreparing(v=>!v)}>{preparing?"Fechar preparação":"Preparar reunião"} · {checked.filter(Boolean).length}/{checklist.length}</Button>
+      {preparing && <section aria-label="Conferência da reunião" className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Lista de preparação</h2><p className="text-xs text-muted-foreground">Conferência manual desta sessão. Não altera o roteiro nem o áudio.</p>{checklist.map((item,i)=><label key={item} className="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-blue-500" checked={checked[i]} onChange={e=>{const value=e.target.checked;setChecked(old=>old.map((v,j)=>j===i?value:v));}}/>{item}</label>)}<Button variant="outline" size="sm" onClick={()=>setChecked(checklist.map(()=>false))}>Limpar conferência</Button></section>}
       <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-950 p-3 text-white">
         <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || (current ? `${meetingStageLabel(meeting,current.category)} · ${current.title}` : "Roteiro pronto")}</p>
         <p className="truncate text-xs">{p.prayerBackground && current ? "Retomar · " + current.title :
@@ -66,7 +78,9 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
           {manual ? "Manual · pausa ao fim" : "Automático"}
         </Button>
       </div>
-      <div className="min-h-32 flex-1 space-y-1 overflow-y-auto overscroll-contain">
+      <div className="grid grid-cols-2 gap-2"><Button variant="outline" aria-pressed={showNotes} onClick={()=>setShowNotes(v=>!v)}><NotebookPen className="size-4"/> Anotações</Button><Button variant="outline" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?"Mostrar roteiro":"Concentração"}</Button></div>
+      {showNotes && <label className="text-sm">Anotações temporárias<textarea className="mt-1 w-full rounded-lg border bg-background p-2" rows={3} value={notes} onChange={e=>{setNotes(e.target.value);setCopied(false);setCopyError(false);}} placeholder="Notas desta sessão (não são salvas)"/><Button type="button" variant="outline" size="sm" disabled={!notes.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(notes);setCopied(true);setCopyError(false);}catch{setCopyError(true);}}}><Copy className="size-4"/>{copied?"Copiado":"Copiar notas"}</Button>{copyError && <span role="status" className="block text-xs">Não foi possível copiar automaticamente. Selecione o texto para copiar.</span>}</label>}
+      <div hidden={focus} className="min-h-32 flex-1 space-y-1 overflow-y-auto overscroll-contain">
         {songs.map((song,i) => <button key={i} ref={index === i ? row : undefined}
           aria-current={index === i ? "true" : undefined} onClick={() => i === index ? p.toggle() : play(i)}
           className={"flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left " + (index === i ? "bg-primary text-primary-foreground" : i === index + 1 ? "border border-primary/60 bg-primary/10" : "bg-card")}>
@@ -77,14 +91,16 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       <div className="[&_section]:mt-0 [&_section]:p-2 [&_h2]:text-sm [&_section>div:nth-child(2)]:mt-1 [&_section>div:nth-child(2)>button]:min-h-12 [&_section>div:nth-child(2)>button]:gap-1 [&_section>div:nth-child(2)>button]:py-2 [&_section>div:nth-child(2)_svg]:hidden [&_section>p]:hidden [&_section>button]:mt-1 [&_section>button]:min-h-9">
         <PrayerShortcuts meetingId={meeting.id} live />
       </div>
-      <label className="flex items-center gap-3 text-sm">{p.prayerBackground ? "Fundo" : "Volume"}
+      <div className="grid grid-cols-2 gap-2"><Button variant="outline" aria-pressed={showAudio} onClick={()=>setShowAudio(v=>!v)}><Volume2 className="size-4"/> Mesa de áudio</Button><Button variant="outline" disabled={!p.isPlaying && !p.loading && !p.fading} onClick={()=>p.pause()}><ShieldCheck className="size-4"/> Pausa imediata</Button></div>
+      {showAudio && <div className="grid grid-cols-2 gap-2 rounded-xl border p-2"><Button variant="outline" aria-pressed={p.muted} onClick={()=>p.toggleMute()}><VolumeX className="size-4"/>{p.muted?"Restaurar som":"Silenciar"}</Button><Button variant="outline" disabled={!p.isPlaying && !p.fading} onClick={()=>p.fading?p.cancelFade():p.fadeOutForPrayer()}>{p.fading?"Cancelar redução":"Reduzir e pausar"}</Button>{[0.25,0.5,0.75,1].map(v=><Button key={v} variant="outline" size="sm" disabled={p.fading || p.loading} onClick={()=>p.setVolume(v,true)}>{Math.round(v*100)}%</Button>)}</div>}
+      <label className="flex items-center gap-3 text-sm"><Volume2 className="size-4"/>{p.prayerBackground ? "Fundo" : "Volume"}
         <input className="h-9 min-w-0 flex-1 accent-blue-500" type="range" value={p.muted ? 0 : p.volume} disabled={p.fading || p.loading}
           min="0" max="1" step="0.01" onChange={e => p.setVolume(Number(e.target.value), true)}/>
       </label>
       <div className="grid grid-cols-[1fr_2fr_1fr] gap-2 pb-[env(safe-area-inset-bottom)]">
         <Button className="h-14" variant="outline" aria-label="Anterior" disabled={index <= 0} onClick={() => play(index-1)}><SkipBack /></Button>
-        <Button className="h-14" onClick={() => current ? p.toggle() : play(0)}>
-          {current && !p.prayerBackground && p.isPlaying ? <><Pause />Pausar</> : <><Play />{current ? "Retomar" : "Tocar"}</>}
+        <Button className="h-14" disabled={!current && !p.prayerBackground && !songs.length} onClick={() => current || p.prayerBackground ? p.toggle() : play(0)}>
+          {(current || p.prayerBackground) && p.isPlaying ? <><Pause />Pausar</> : <><Play />{current ? "Retomar" : "Tocar"}</>}
         </Button>
         <Button className="h-14" variant="outline" aria-label="Próxima" disabled={!current || !next} onClick={() => play(index+1)}><SkipForward /></Button>
       </div>
