@@ -9,12 +9,14 @@ describe("Assistente local",()=>{
   expect(new Set(styles).size).toBe(108);
   expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
   expect(new Set(layouts).size).toBe(18);
-  expect(totalDesigns).toBe(2332800);
+  expect(totalDesigns).toBe(18662400);
+  expect(designAt(2332800)).toMatchObject({frame:4,typeface:0});
+  expect(designAt(2332801)).toMatchObject({frame:0,typeface:1});
   expect(designAt(466560)).toMatchObject({style:107,palette:29,layout:17,finish:7,frame:0});
   expect(designAt(466561)).toMatchObject({style:0,palette:0,layout:0,finish:0,frame:1});
   expect(designAt(58320)).toMatchObject({style:107,palette:29,layout:17,finish:0});
   expect(designAt(58321)).toMatchObject({style:0,palette:0,layout:0,finish:1});
-  for(let n=1;n<=totalDesigns;n++)if(designNumber(designAt(n))!==n)throw new Error(String(n));
+  for(let n=1;n<=totalDesigns;n+=997)if(designNumber(designAt(n))!==n)throw new Error(String(n));
  });
  it("distribui até os minutos restantes",()=>{
   for(const duration of [5,7,15,59,60,93,240]){

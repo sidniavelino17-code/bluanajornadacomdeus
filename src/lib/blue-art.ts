@@ -93,17 +93,19 @@ export const finishes=["Original","Aurora de luz","Montanhas","Cristal facetado"
 const perFinish=styles.length*palettes.length*layouts.length;
 export const frames=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
 const perFrame=perFinish*finishes.length;
-export const totalDesigns=perFrame*frames.length;
+export const lettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
+const perLettering=perFrame*frames.length;
+export const totalDesigns=perLettering*lettering.length;
 export function designAt(code:number){
  if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
- const frame=Math.floor((code-1)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
+ const typeface=Math.floor((code-1)/perLettering),frame=Math.floor(((code-1)%perLettering)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
  const style=Math.floor(index/palettes.length)%styles.length;
  const layout=Math.floor(index/(styles.length*palettes.length));
  const [,background,second,accent]=palettes[palette]!;
- return {style,palette,layout,finish,frame,background,second,accent};
+ return {style,palette,layout,finish,frame,typeface,background,second,accent};
 }
-export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame">){
- return a.frame*perFrame+a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
+export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame"|"typeface">){
+ return a.typeface*perLettering+a.frame*perFrame+a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
 }
 export function invitation(input:string){
  const s=input.trim();
@@ -111,7 +113,7 @@ export function invitation(input:string){
  const when=s.match(/(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?:-feira)?(?:\s+às?\s+\d{1,2}(?:h|:)\d{0,2})?/i)?.[0]??s.match(/\d{1,2}(?:h|:)\d{0,2}/)?.[0];
  const color=/dourad/i.test(s)?0:Math.max(0,palettes.findIndex(p=>s.toLowerCase().includes(p[0].toLowerCase())));
  const p=palettes[color]!;
- return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,finish:0,frame:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
+ return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,finish:0,frame:0,typeface:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
 }
 export type Art=ReturnType<typeof invitation>;
 function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
@@ -275,19 +277,54 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
  let width=.82;
  function block(text:string,y:number,size:number,height:number,color:string,weight=700){
   if(!text.trim())return;
+  const mode=weight===900?a.typeface:0;
+  if(mode===7)text=text.toLocaleUpperCase("pt-BR");
+  const limit=w*width*(mode===5?.9:mode===2?.92:mode?.96:1);
   let fs=size*u,lines:string[]=[];
   for(;fs>=6;fs-=2){
-   c.font=weight+" "+fs+"px "+a.font;lines=[];
+   c.font=mode===2?"italic 700 "+fs+"px Georgia, serif":weight+" "+fs+"px "+a.font;lines=[];
    let line="";
    for(const word of text.trim().split(/\s+/)){
     const next=(line+" "+word).trim();
-    if(line&&c.measureText(next).width>w*width){lines.push(line);line=word}else line=next;
+    if(line&&c.measureText(next).width>limit){lines.push(line);line=word}else line=next;
    }
    lines.push(line);
-   if(lines.length*fs*1.1<=h*height&&lines.every(v=>c.measureText(v).width<=w*width))break;
+   if(lines.length*fs*1.1<=h*height&&lines.every(v=>c.measureText(v).width<=limit))break;
   }
   c.fillStyle=color;
-  lines.forEach((l,i)=>c.fillText(l,x,h*y+(i-(lines.length-1)/2)*fs*1.1,w*width));
+  lines.forEach((l,i)=>{
+   const cy=h*y+(i-(lines.length-1)/2)*fs*1.1;
+   if(!mode){c.fillText(l,x,cy,limit);return}
+   c.save();
+   const span=Math.min(c.measureText(l).width,limit);
+   const start=c.textAlign==="left"?x:x-span/2;
+   const contrast=color===a.accent?a.ink:a.accent;
+   c.lineJoin="round";
+   if(mode===1){
+    c.fillStyle=a.background;c.fillText(l,x+fs*.06,cy+fs*.06,limit);
+    c.shadowColor="transparent";c.fillStyle=contrast;c.fillText(l,x+fs*.031,cy+fs*.031,limit);c.fillStyle=color;
+   }else if(mode===2){
+    c.lineWidth=fs*.025;c.strokeStyle=a.background;c.strokeText(l,x,cy,limit);
+   }else if(mode===3){
+    c.lineWidth=fs*.105;c.strokeStyle=contrast;c.strokeText(l,x,cy,limit);
+    c.shadowColor="transparent";c.lineWidth=fs*.072;c.strokeStyle=a.background;c.strokeText(l,x,cy,limit);
+   }else if(mode===4){
+    c.shadowColor=a.accent;c.shadowBlur=fs*.18*ratio;c.shadowOffsetY=0;
+    c.strokeStyle=a.accent;c.lineWidth=.025*fs;c.strokeText(l,x,cy,limit);
+    c.fillStyle=a.background;c.fillText(l,x,cy,limit);
+    c.shadowColor="transparent";c.lineWidth=.017*fs;c.strokeStyle=color;c.strokeText(l,x,cy,limit);
+    c.restore();return;
+   }else if(mode===5){
+    c.shadowColor="transparent";c.fillStyle=a.accent;
+    c.fillRect(start-.1*fs,cy-.51*fs,span+.2*fs,1.02*fs);c.fillStyle=a.background;
+   }else if(mode===6){
+    const g=c.createLinearGradient(start,cy,start+span,cy);g.addColorStop(0,color);g.addColorStop(.65,contrast);g.addColorStop(1,color);
+    c.fillStyle=g;
+   }else if(mode===7){
+    c.fillStyle=a.accent;c.fillRect(start,cy+fs*.44,span,fs*.042);c.fillStyle=color;
+   }
+   c.fillText(l,x,cy,limit);c.restore();
+  });
  }
  const k=a.layout;
  const mid=Math.max(k===0?.35:.36,Math.min(.53,a.offset/100));
