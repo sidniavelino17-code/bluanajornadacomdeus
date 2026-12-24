@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { VariantToggle } from "@/components/variant-toggle";
 import { pageHead } from "@/lib/head";
-import { getMeeting } from "@/lib/meetings";
+import { getMeeting, meetingStageLabel, isIndependentCategory } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 
@@ -206,14 +206,15 @@ function NowPlaying() {
         )}
 
             <div className="mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Roteiro · fila de reprodução</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{p.queue.every(q=>isIndependentCategory(q.category)) ? "Reprodução separada" : "Roteiro · fila de reprodução"}</h2>
               {p.prayerBackground && <p role="status" className="mt-2 text-sm text-muted-foreground">Fundo rápido tocando. Sua sequência permanece aqui.</p>}
               <ol className="mt-2 grid max-h-64 gap-1 overflow-y-auto">
                 {p.queue.map((q, i) => (
                   <li key={`${q.id}-${i}`} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-1.5", i === p.index && "bg-primary/15")}>
                     <button type="button" className="min-w-0 text-left" onClick={() => p.jumpTo(i)} aria-label={`Tocar ${q.title} da fila`}>
+                      <span className="block text-xs text-muted-foreground">{meetingStageLabel(meeting,q.category)}</span>
                       <span className="block whitespace-normal [overflow-wrap:anywhere] text-sm font-medium">
-                        <span className="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>
+                        <span className="mr-2 tabular-nums text-muted-foreground">{!isIndependentCategory(q.category) && `${i + 1}.`}</span>
                         {q.title}
                       </span>
                     </button>
