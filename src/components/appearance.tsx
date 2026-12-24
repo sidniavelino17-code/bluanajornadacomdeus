@@ -10,7 +10,7 @@ const premiumLayouts=Array.from({length:100},(_,i)=>({
   name:premiumFamilies[Math.floor(i/20)]+" · "+premiumShapes[Math.floor(i/4)%5]+" · "+premiumColumns[i%4]+" col.",
   finish:Math.floor(i/20),shape:Math.floor(i/4)%5,columns:premiumColumns[i%4],
 }));
-const SIGNATURE_ID=layouts.length+premiumLayouts.length;
+export const SIGNATURE_ID=layouts.length+premiumLayouts.length;
 const colors=["Padrão","Azul céu","Turquesa","Lilás","Dourado"];
 const tones=["","#77caff","#57e2d1","#c5acff","#ffcf72"];
 const navs=["Rodapé","Flutuante","Topo","Faixa rolável"];
@@ -18,7 +18,7 @@ const grids=["Original","Lista","Duas colunas","Destaque"];
 const corners=["Padrão","Retos","Suaves","Redondos"];
 const density=["Padrão","Compacto","Espaçoso"];
 const sizes=["Padrão","Maior","Extra grande"];
-function preset(id:number):{id:number;nav:number;grid:number;color:number;radius:number;space:number;size:number;mascot:boolean;motion:boolean;order:number[]}{
+export function preset(id:number):{id:number;nav:number;grid:number;color:number;radius:number;space:number;size:number;mascot:boolean;motion:boolean;order:number[]}{
   const k=Math.max(0,id-1);
   if(id===SIGNATURE_ID)return {...preset(0),id,space:1};
   if(id>=layouts.length)return {...preset(0),id};
@@ -26,13 +26,16 @@ function preset(id:number):{id:number;nav:number;grid:number;color:number;radius
     radius:id?k%3+1:0,space:id?(k%3===0?1:2):0,size:0,mascot:true,motion:true,order:[0,1,2,3,4,5]};
 }
 type Look=ReturnType<typeof preset>;
-function read(key:string){
+export function parseLook(raw:string|null){
   try{
-    const v=JSON.parse(localStorage.getItem(key)||"null");
+    const v=JSON.parse(raw||"null");
     if(v&&Number.isInteger(v.id)&&(layouts[v.id]||premiumLayouts[v.id-layouts.length]||v.id===SIGNATURE_ID)&&Array.isArray(v.order)&&v.order.slice().sort().join()==="0,1,2,3,4,5"&&v.order.every(Number.isInteger)
       &&Object.entries({nav:navs,grid:grids,color:colors,radius:corners,space:density,size:sizes}).every(([k,items])=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<items.length)&&typeof v.mascot==="boolean"&&typeof v.motion==="boolean")return v as Look;
   }catch{return preset(0)}
   return preset(0);
+}
+function read(key:string){
+  try{return parseLook(localStorage.getItem(key));}catch{return preset(0);}
 }
 export function useLook(user:string){
   const key="bluana:visual:1:"+user;
