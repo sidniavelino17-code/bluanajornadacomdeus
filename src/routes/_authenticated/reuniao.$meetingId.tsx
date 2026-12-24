@@ -1,6 +1,6 @@
 import { useAgendaLayout } from "@/components/agenda-layout";
 import { LiveMeeting } from "@/components/live-meeting";
-import { categoryLabel } from "@/lib/meetings";
+import { categoryLabel, meetingStageLabel, roteiroCategories, isIndependentCategory } from "@/lib/meetings";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { format } from "date-fns";
@@ -333,7 +333,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const modelKey = "bluana:model:" + userEmail + ":" + meeting.id;
   const queryClient = useQueryClient();
   const player = usePlayer();
-  const allowed = useAllowedSongs(meeting.id);
+  const allAllowed = useAllowedSongs(meeting.id);
+  const allowed = new Map([...allAllowed].filter(([,song])=>!isIndependentCategory(song.category)));
   const { data: setlist } = useSuspenseQuery(setlistQuery(meeting.id));
   const { data: slots } = useSuspenseQuery(slotsQuery(meeting.id));
   const [picker, setPicker] = useState(false);
@@ -345,6 +346,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
     return song ? [{ item, song }] : [];
   });
   const queue = entries.map((e) => e.song);
+  const before = [...allAllowed.values()].filter(song=>song.category === "antes");
 
   const run = async (fn: () => Promise<void>) => {
     try {
@@ -357,8 +359,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   };
 
   const move = (from: number, to: number) => {
-    setUndo(entries.map(e => e.item));
-    const reordered = moveItem(entries, from, to).map((e, position) => ({ ...e.item, position }));
+    setUndo(setlist);
+    const reordered = [...moveItem(entries, from, to).map(e=>e.item), ...setlist.filter(row=>!entries.some(e=>e.item.id===row.id))].map((row,position)=>({...row,position}));
     queryClient.setQueryData<SetlistItem[]>(key, reordered);
     void run(() => saveSetlistOrder(reordered));
   };
@@ -368,7 +370,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const fillFromCategories = () => {
     const present = new Set(entries.map((e) => e.song.id));
     const ids: string[] = [];
-    for (const category of categoriesFor(meeting)) {
+    for (const category of roteiroCategories(meeting)) {
       for (const slot of slots.filter((s) => s.category_id === category.id)) {
         if (allowed.has(slot.song_id) && !present.has(slot.song_id)) {
           present.add(slot.song_id);
@@ -402,6 +404,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const missing = queue.filter(song => !song.audio_path && !song.backing_path && !song.chorus_path);
   return (
     <section aria-label="Roteiro de reprodução" className="rounded-2xl border border-border bg-card p-4">
+      <div className="mb-4 rounded-xl border border-border p-3"><h2 className="font-semibold">Antes da reunião · separado</h2><p className="text-xs text-muted-foreground">Não faz parte do roteiro oficial.</p>{before.map(song=><Button key={song.id} variant="ghost" className="w-full justify-start" onClick={()=>player.playQueue([song],0,meeting.id)}><Play />{song.title}</Button>)}</div>
+      <div className="mb-3 flex flex-wrap gap-1">{roteiroCategories(meeting).map((stage,i)=><span key={stage.id} className="rounded-md bg-secondary px-2 py-1 text-xs">{i+1}. {stage.label}</span>)}</div>
       {simple ? <>
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Roteiro · {queue.length}</h2>
@@ -441,7 +445,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
                   disabled={edit || (!song.audio_path && !song.backing_path && !song.chorus_path)}
                   onClick={() => player.playQueue(queue,i,meeting.id)}>
                   <span className="text-primary">{i+1}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-xs text-muted-foreground">{categoryLabel(song.category) || song.artist}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-xs text-muted-foreground">{meetingStageLabel(meeting,song.category) || song.artist}</span>
                   <span className="block truncate font-semibold">{song.title}</span></span>
                   {!edit && <Play className="size-4" />}
                 </button>
@@ -559,14 +563,14 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
           meeting={meeting}
           title="Adicionar ao roteiro"
           addedIds={entries.map((e) => e.song.id)}
-          onPick={(song) => void run(() => addSetlistItems(meeting.id, [song.id], nextPosition))}
+          onPick={(song) => {if(allowed.has(song.id)) void run(() => addSetlistItems(meeting.id, [song.id], nextPosition)); else toast("Esta música fica fora do roteiro oficial.");}}
           onCreateNew={() => {
             setPicker(false);
             openForm({
               song: null,
               category: "",
               onSaved: (song) => {
-                if (song.meetings.includes(meeting.id)) {
+                if (song.meetings.includes(meeting.id) && !isIndependentCategory(song.category)) {
                   void run(() => addSetlistItems(meeting.id, [song.id], nextPosition));
                 }
               },
