@@ -219,3 +219,10 @@ html[data-blumotion="false"] *,html[data-blumotion="false"] *::before,html[data-
   [data-blu] .blu-shell>header .bluana-mascot-float {display:none}
   .blu-tiles>* {min-width:0;overflow-wrap:anywhere}
 }
+
+/* Hide the complete Lovable branding container globally. */
+#lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
