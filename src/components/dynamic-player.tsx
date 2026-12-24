@@ -5,6 +5,55 @@ import {usePlayer} from "@/lib/player";
 import {clip,moods,cues} from "@/lib/dynamic-audio";
 import {Play,Pause,SkipBack,SkipForward,ChevronDown,ChevronUp,Heart} from "lucide-react";
 
+const slots=[...moods,...cues];
+type Sounds=Record<number,File>;
+function localSounds(user:string,change?:{slot:number;file?:File}){
+  return new Promise<Sounds>((resolve,reject)=>{
+    const open=indexedDB.open("bluana:sons:"+user,1);
+    open.onupgradeneeded=()=>open.result.createObjectStore("sounds");
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result;
+      try{
+        const tx=db.transaction("sounds",change?"readwrite":"readonly");
+        const store=tx.objectStore("sounds");
+        const files:Sounds={};
+        tx.oncomplete=()=>resolve(files);
+        tx.onabort=()=>reject(tx.error);
+        if(change){
+          if(change.file)store.put(change.file,change.slot);
+          else store.delete(change.slot);
+        }
+        const cursor=store.openCursor();
+        cursor.onsuccess=()=>{
+          const row=cursor.result;
+          if(row){files[Number(row.key)]=row.value;row.continue()}
+        };
+      }catch(error){reject(error)}finally{db.close()}
+    };
+  });
+}
+
+function checkSound(file:File){
+  return new Promise<void>((resolve,reject)=>{
+    const audio=new Audio();
+    const url=URL.createObjectURL(file);
+    const timeout=window.setTimeout(()=>finish(false),15000);
+    function finish(ok:boolean){
+      clearTimeout(timeout);
+      audio.onloadeddata=audio.onerror=null;
+      audio.removeAttribute("src");
+      audio.load();
+      URL.revokeObjectURL(url);
+      if(ok)resolve();else reject(new Error("audio"));
+    }
+    audio.preload="auto";
+    audio.onloadeddata=()=>finish(true);
+    audio.onerror=()=>finish(false);
+    audio.src=url;
+  });
+}
+
 type Track={id:string; title:string; path?:string; url?:string};
 export function DynamicPlayer({user}:{user:string}){
   const main=usePlayer();
@@ -37,9 +86,54 @@ export function DynamicPlayer({user}:{user:string}){
   const stopping=useRef(false);
   const loaded=useRef("");
   const target=volume/100*(quiet?.2:1);
+  const [editing,edit]=useState(false);
+  const [slot,pick]=useState(moods.length);
+  const [busy,wait]=useState(true);
+  const [status,report]=useState("");
+  const [custom,display]=useState<Sounds>({});
+  const overrides=useRef<Sounds>({});
+  const session=useRef(0);
+  useEffect(()=>{
+    const current=++session.current;
+    wait(true);
+    localSounds(user).then(files=>{
+      if(current!==session.current)return;
+      overrides.current=files;
+      display(files);
+      loaded.current="";
+    }).catch(()=>{
+      if(current===session.current)warn("Não foi possível abrir os sons salvos neste navegador.");
+    }).finally(()=>{if(current===session.current)wait(false)});
+    return ()=>{session.current++};
+  },[user]);
+  async function replaceSound(file?:File){
+    const current=session.current;
+    wait(true);report("Salvando…");
+    try{
+      if(file)await checkSound(file);
+      if(current!==session.current)return;
+      const files=await localSounds(user,{slot,file});
+      if(current!==session.current)return;
+      const key=String(slot);
+      const old=urls.current.get(key);
+      if(loaded.current===key){pause();loaded.current=""}
+      if(old){
+        if(fx.current?.src===old)fx.current.pause();
+        urls.current.delete(key);
+        URL.revokeObjectURL(old);
+      }
+      overrides.current=files;
+      display(files);
+      report(file?"Som salvo neste aparelho.":"Som original restaurado.");
+    }catch(error){
+      if(current===session.current)report(error instanceof Error&&error.message==="audio"
+        ?"Não foi possível abrir o áudio. Tente um MP3 ou WAV."
+        :"Não foi possível salvar. Confira o espaço e as permissões do navegador.");
+    }finally{if(current===session.current)wait(false)}
+  }
   function source(id:number){
     const k=String(id);
-    if(!urls.current.has(k))urls.current.set(k,URL.createObjectURL(clip(id)));
+    if(!urls.current.has(k))urls.current.set(k,URL.createObjectURL(overrides.current[id]??clip(id)));
     return urls.current.get(k)!;
   }
   function adjust(to:number,stop=false){
@@ -121,7 +215,7 @@ export function DynamicPlayer({user}:{user:string}){
       void a.play().catch(e=>{if(e.name!=="AbortError"){setSuspense(false);warn("Toque em um fundo para ativar o áudio.")}});
     }
     return ()=>a.pause();
-  },[auto,suspense]);
+  },[auto,suspense,custom[1]]);
   useEffect(()=>{
     clock.current!.volume=target;
     adjust(auto&&suspense?target*.15:target);
@@ -159,7 +253,32 @@ export function DynamicPlayer({user}:{user:string}){
           add(old=>[...old,t]);void play(t);e.target.value="";
         }}/></label>
       </div>
-      <p>Arquivos do celular ficam até fechar o assistente.</p>
+      <p>+ Celular adiciona uma faixa só para esta sessão.</p>
+      <button type="button" className={cell+" w-full font-semibold"} aria-expanded={editing} onClick={()=>edit(!editing)}>
+        {editing?"Fechar edição":"Editar sons"}
+      </button>
+      {editing&&<div className="space-y-2 rounded-xl bg-blue-950/70 p-3">
+        <label className="block">Escolha o som que deseja trocar
+          <select className="mt-1 block w-full rounded-lg bg-blue-900 p-2 text-sm" disabled={busy} value={slot} onChange={e=>{pick(+e.target.value);report("")}}>
+            {["Fundos","Efeitos rápidos"].map((group,g)=><optgroup key={group} label={group}>
+              {slots.map((name,i)=>(i<moods.length)===(g===0)&&<option key={i} value={i}>{name}{custom[i]?" • Meu som":""}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <p className="break-all">{custom[slot]?.name||"Som original"}</p>
+        <label className={cell+" relative block text-center text-sm font-semibold focus-within:ring-2"}>
+          Escolher áudio do celular
+          <input className="absolute inset-0 h-full w-full opacity-0" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" disabled={busy}
+            onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void replaceSound(file)}}/>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy} className={cell} onClick={()=>slot<moods.length?void play(tracks[slot],true):effect(slot-moods.length)}>Ouvir</button>
+          <button type="button" className={cell} onClick={()=>{pause();fx.current?.pause()}}>Parar</button>
+          {custom[slot]&&<button type="button" disabled={busy} className={cell} onClick={()=>void replaceSound()}>Restaurar original</button>}
+        </div>
+        <p role="status">{status}</p>
+        <p>Os sons ficam salvos neste navegador. Limpar os dados do site apaga as trocas.</p>
+      </div>}
       <div className="flex items-center gap-2">Volume <input className="min-w-0 flex-1" aria-label="Volume" type="range" value={volume} onChange={e=>level(+e.target.value)}/>{volume}%</div>
       <div className="grid grid-cols-3 gap-1">
         <button className={cell} aria-pressed={random} onClick={()=>{mix(!random);if(!random)loop(false)}}>Aleatório</button>
