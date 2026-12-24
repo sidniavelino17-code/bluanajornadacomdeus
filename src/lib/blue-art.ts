@@ -297,11 +297,64 @@ function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
 }
 export const sizes=[[1080,1350],[1080,1920],[1080,1080],[1920,1080],[1240,1754]] as const;
 export const styles=["Órbita","Amanhecer","Moldura","Ondas","Diagonal","Constelação","Arcos","Feixes","Horizonte","Mosaico","Ritmo","Portal",...families.slice(1).flatMap(f=>arrangements.map(name=>f+" · "+name)),...families.slice(-4).flatMap(f=>["Laterais","Cascata","Dupla","Círculo"].map(n=>f+" · "+n))];
-export function familyOf(style:number){
- return style<12?0:style<524?1+Math.floor((style-12)/8):61+Math.floor((style-524)/4);
+export const patterns=["Pérolas","Losangos","Estrelas de quatro pontas","Argolas","Cruzes","Triângulos","Folhagem","Confetes","Colmeia","Faíscas","Ondulação"];
+export const placements=["Céu","Rodapé","Laterais","Diagonal","Órbita","Cantos opostos","Cortina","Caminho","Tapete"];
+export const variations=1+patterns.length*placements.length;
+export const familyCount=families.length*variations;
+export const styleCount=styles.length*variations;
+export function variationName(v:number){
+ if(!v)return "Original";
+ return patterns[(v-1)%patterns.length]+" · "+placements[Math.floor((v-1)/patterns.length)];
 }
+export function familyOf(style:number){
+ const base=style%styles.length;
+ return Math.floor(style/styles.length)*families.length+(base<12?0:base<524?1+Math.floor((base-12)/8):61+Math.floor((base-524)/4));
+}
+const groups=families.map(()=>[] as number[]);
+styles.forEach((_,i)=>groups[familyOf(i)]!.push(i));
 export function familyStyles(family:number){
- return styles.map((_,i)=>i).filter(i=>familyOf(i)===family);
+ const offset=Math.floor(family/families.length)*styles.length;
+ return groups[family%families.length]!.map(i=>i+offset);
+}
+function patternLayer(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
+ const v=Math.floor(a.style/styles.length);
+ if(!v)return;
+ const shape=(v-1)%patterns.length,mode=Math.floor((v-1)/patterns.length);
+ const u=Math.min(w,h),tau=2*Math.PI;
+ c.save();c.fillStyle=a.accent;c.strokeStyle=a.accent;c.lineCap="round";c.lineJoin="round";
+ function stamp(x:number,y:number,r:number,angle=0,opacity=.45){
+  c.save();c.translate(x*w,y*h);c.rotate(angle);c.scale(r*u,r*u);c.lineWidth=.19;c.globalAlpha=opacity;
+  c.beginPath();
+  switch(shape){
+   case 0:c.arc(0,0,.7,0,tau);c.fill();break;
+   case 1:c.moveTo(0,-1);c.lineTo(.65,0);c.lineTo(0,1);c.lineTo(-.65,0);c.closePath();c.stroke();break;
+   case 2:for(let j=0;j<4;j++){c.rotate(tau/4);c.moveTo(0,-1.2);c.quadraticCurveTo(.08,-.08,1.2,0);c.lineTo(0,0);c.closePath()}c.fill();break;
+   case 3:c.arc(0,0,1,0,tau);c.stroke();c.beginPath();c.arc(0,0,.43,0,tau);c.stroke();break;
+   case 4:c.fillRect(-.16,-1,.32,2);c.fillRect(-.77,-.42,1.54,.32);break;
+   case 5:c.moveTo(-.92,.75);c.lineTo(0,-.88);c.lineTo(.92,.75);c.closePath();c.fill();break;
+   case 6:c.moveTo(-.8,.8);c.quadraticCurveTo(-1,-.8,.8,-.8);c.quadraticCurveTo(1,.8,-.8,.8);c.fill();break;
+   case 7:c.rotate(.55);c.fillRect(-.85,-.9,.52,1.5);c.fillRect(.27,-.45,.45,1.44);break;
+   case 8:for(let j=0;j<6;j++)c.lineTo(Math.cos(j*tau/6),Math.sin(j*tau/6));c.closePath();c.stroke();break;
+   case 9:for(let j=0;j<8;j++){c.rotate(tau/8);c.moveTo(0,.37);c.lineTo(0,1.18)}c.stroke();break;
+   case 10:for(const y of [-.3,.3]){c.moveTo(-1,y);c.bezierCurveTo(-.35,y-.96,.35,y+.96,1,y)}c.stroke();break;
+  }
+  c.restore();
+ }
+ for(let i=0;i<24;i++){
+  const t=(i+.5)/24,s=.009+.007*(i%3),q=Math.sin(t*tau);
+  switch(mode){
+   case 0:stamp(t,.04+.14*((i*13)%23)/23,s,t,.63);break;
+   case 1:stamp(t,.982-.009*Math.abs(q),s*.57,tau*t);break;
+   case 2:for(const x of [.04,.96])stamp(x,t,.014,0,i%2?.36:.69);break;
+   case 3:stamp(t,.86-.73*t,s*1.5,.45,.22);stamp(t,.93-.73*t,.011,.45,.34);break;
+   case 4:stamp(.5+.45*Math.cos(t*tau),.49+.39*q,.022,t*tau);break;
+   case 5:for(const side of [0,1])stamp(Math.abs(side-.36*t),Math.abs(side-.04-.19*(1-t)*((i*7)%11)/11),s,t,.55);break;
+   case 6:for(let j=0;j<3;j++)stamp(t,.026+.048*j+.045*q*q,.012,0,.6-.15*j);break;
+   case 7:stamp(.5+.43*Math.sin(t*tau*1.5),t,.024,t*tau,.33);break;
+   case 8:for(let j=0;j<4;j++)stamp((i%6+.5)/6,(Math.floor(i/6)+j*4+.5)/16,.021,i%2?.4:0,.21);break;
+  }
+ }
+ c.restore();
 }
 export const palettes=[
  ["Azul e ouro","#041434","#12439b","#ffd374"],["Oceano","#041830","#085f82","#70efe7"],["Violeta","#160e36","#623296","#f7baff"],["Vinho","#300f24","#891c44","#ffcfac"],["Floresta","#041f20","#126343","#ceff98"],["Grafite","#08090f","#363746","#ffda76"],["Pôr do sol","#45133c","#ab4222","#ffe67a"],["Rosa","#320c37","#8d235a","#ffb7e9"],["Royal","#041444","#183ab3","#a3cfff"],["Terra","#27180e","#75402b","#ffdfa0"], 
@@ -319,7 +372,7 @@ const perFrame=perFinish*finishes.length;
 export const lettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
 const perLettering=perFrame*frames.length;
 const perBatch=perLettering*lettering.length;
-export const totalDesigns=perBatch*styles.length/batch;
+export const totalDesigns=perBatch*styleCount/batch;
 export function designAt(code:number){
  if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
  const typeface=Math.floor(((code-1)%perBatch)/perLettering),frame=Math.floor(((code-1)%perLettering)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
@@ -460,7 +513,7 @@ function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  c.restore();
 }
 export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,logo?:HTMLImageElement,thumb=0){
- const [w,h]=sizes[a.format]!,u=Math.min(w,h),m=a.style;
+ const [w,h]=sizes[a.format]!,u=Math.min(w,h),m=a.style%styles.length;
  const ratio=thumb?thumb/Math.max(w,h):1;
  c.canvas.width=Math.round(w*ratio);c.canvas.height=Math.round(h*ratio);c.scale(ratio,ratio);
  const gradient=c.createLinearGradient(0,0,w*.65,h);
@@ -472,11 +525,12 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.globalAlpha=a.shade/100;c.fillStyle=gradient;c.fillRect(0,0,w,h);c.globalAlpha=1;
  }
  backdrop(c,a,w,h);
+ patternLayer(c,a,w,h);
  c.save();c.strokeStyle=a.accent;c.fillStyle=a.accent;c.globalAlpha=.28;c.lineWidth=u*.002;
  function circle(x:number,y:number,r:number,fill=false){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill)c.fill();else c.stroke()
  }
- if(m>=12)decorate(c,a,w,h);
+ if(m>=12)decorate(c,{...a,style:m},w,h);
  else for(let i=0;i<24;i++){
   const t=i/24;
   c.beginPath();

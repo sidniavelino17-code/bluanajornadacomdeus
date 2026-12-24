@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {familyCount,styleCount,variations,variationName,familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -12,7 +12,7 @@ export function Designer({theme="",label="Designer",initial=false}:{theme?:strin
  <Dialog open={open} onOpenChange={toggle}>
  <DialogContent className="flex max-h-[94dvh] w-[96vw] flex-col gap-2 overflow-hidden rounded-2xl p-3 sm:max-w-3xl">
  <DialogTitle>BluAna Designer</DialogTitle>
- <DialogDescription>{families.length} famílias · {styles.length} estilos · {palettes.length} paletas · {layouts.length} layouts · {finishes.length} fundos · {frames.length} molduras · {lettering.length} títulos</DialogDescription>
+ <DialogDescription>{familyCount.toLocaleString("pt-BR")} famílias · {styleCount.toLocaleString("pt-BR")} estilos · {palettes.length} paletas · {layouts.length} layouts · {finishes.length} fundos · {frames.length} molduras · {lettering.length} títulos</DialogDescription>
  <Editor theme={theme}/>
  </DialogContent></Dialog></>
 }
@@ -36,7 +36,9 @@ function Editor({theme}:{theme:string}){
  const [gallery,expand]=useState(false);
  const [search,filter]=useState("");
  const clean=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
- const [family,browse]=useState(1);
+ const [family,browse]=useState(0);
+ const variation=Math.floor(family/families.length);
+ const themeId=family%families.length;
  const [brief,type]=useState(theme);
  const [a,set]=useState(()=>invitation(theme));
  const [photo,bg]=useState<HTMLImageElement>();
@@ -79,6 +81,7 @@ function Editor({theme}:{theme:string}){
   <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
   <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
  </div>
+ <p className="text-xs text-primary">{families[familyOf(a.style)%families.length]} · {variationName(Math.floor(a.style/styles.length))}</p>
  <label className="block">Estilo do título
   <select className={box} value={a.typeface} onChange={e=>change({typeface:+e.target.value})}>{lettering.map((name,i)=><option key={i} value={i}>{name}</option>)}</select>
  </label>
@@ -103,16 +106,24 @@ function Editor({theme}:{theme:string}){
   <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
   <input className={box} type="search" aria-label="Pesquisar famílias" placeholder="Buscar família, ex. Bíblia ou louvor" value={search} onChange={e=>filter(e.target.value)}/>
   {search.trim()&&<div className="mt-2 flex flex-wrap gap-2">
-    {families.map((f,i)=>clean(f).includes(clean(search))?<button key={f} type="button" className={btn} onClick={()=>{browse(i);filter("")}}>{f}</button>:null)}
+    {families.map((f,i)=>clean(f).includes(clean(search))?<button key={f} type="button" className={btn} onClick={()=>{browse(i+variation*families.length);filter("")}}>{f}</button>:null)}
     <span className="hidden only:block">Nenhuma família encontrada.</span>
   </div>}
-  <select aria-label="Família de modelos" className={box} value={family} onChange={e=>browse(+e.target.value)}>
+  <p className="mt-2 text-xs">Escolha um dos 65 temas e uma das 100 variações. Toque na miniatura para aplicar.</p>
+  <select aria-label="Família de modelos" className={box} value={themeId} onChange={e=>browse(+e.target.value+variation*families.length)}>
    {families.map((f,i)=><option key={f} value={i}>{f} · {familyStyles(i).length}</option>)}
   </select>
+  <select aria-label="Variação da família" className={box} value={variation} onChange={e=>browse(themeId+Number(e.target.value)*families.length)}>
+   {Array.from({length:variations},(_,i)=><option key={i} value={i}>{i+1}. {variationName(i)}</option>)}
+  </select>
+  <div className="mt-2 flex items-center justify-between">
+   <button className={btn} type="button" onClick={()=>browse((family+familyCount-families.length)%familyCount)}>‹ Anterior</button>
+   <button className={btn} type="button" onClick={()=>browse((family+families.length)%familyCount)}>Próxima ›</button>
+  </div>
   <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
   {gallery&&familyStyles(family).map(id=>{
     return <button type="button" aria-pressed={a.style===id} key={id} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15" onClick={()=>change({style:id})}>
-     <Sample art={a} id={id}/>{styles[id]?.split(" · ").pop()}
+     <Sample art={a} id={id}/>{styles[id%styles.length]?.split(" · ").pop()}
     </button>
   })}
   </div>
@@ -127,7 +138,7 @@ function Editor({theme}:{theme:string}){
  <select className={box} aria-label="Formato" value={a.format} onChange={e=>change({format:+e.target.value})}>
  {["Feed","Story e Status","Quadrado","Telão","Cartaz"].map((x,i)=><option key={x} value={i}>{x} · {sizes[i]!.join(" × ")}</option>)}</select>
  <div className="grid grid-cols-2 gap-2">
- <select className={box} aria-label="Estilo" value={a.style} onChange={e=>{browse(familyOf(+e.target.value));change({style:+e.target.value})}}>{styles.map((x,i)=><option key={x} value={i}>{x}</option>)}</select>
+ <select className={box} aria-label="Estilo" value={a.style%styles.length} onChange={e=>{const style=Number(e.target.value)+Math.floor(a.style/styles.length)*styles.length;browse(familyOf(style));change({style})}}>{styles.map((x,i)=><option key={x} value={i}>{x}</option>)}</select>
  <select className={box} aria-label="Paleta" value={a.palette} onChange={e=>{const i=+e.target.value,p=palettes[i]!;change({palette:i,background:p[1],second:p[2],accent:p[3]})}}>{palettes.map((x,i)=><option key={i} value={i}>{x[0]}</option>)}</select>
  </div>
  {field("kicker","Evento")}{field("title","Tema")}{field("when","Data e hora")}{field("where","Endereço")}{field("footer","Chamada")}
