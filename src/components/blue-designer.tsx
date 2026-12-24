@@ -48,8 +48,8 @@ function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
  const [page,setPage]=useState(0);
  const [code,enter]=useState("");
- function choose(number:number){
-   if(!Number.isInteger(number)||number<1||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
+ function choose(number:bigint){
+   if(number<1n||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
    const next=designAt(number);
    browse(familyOf(next.style));setPage(pageOf(next.style));
    change(next);enter("");
@@ -101,8 +101,8 @@ function Editor({theme}:{theme:string}){
  <p role="status" className="text-center text-xs">{message} {status}</p>
  <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1 text-sm">
  <div className="flex items-center justify-between gap-2">
-  <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
-  <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
+  <span className="text-sm font-semibold">Modelo #{designNumber(a).toString()}</span>
+  <button type="button" className={btn} onClick={()=>choose(1n+((designNumber(a)+BigInt(Math.floor(Math.random()*Number(totalDesigns-1n))))%totalDesigns))}>Sortear modelo</button>
  </div>
  <p className="text-xs text-primary">{families[familyOf(a.style)%families.length]} · {variationName(Math.floor((a.style%originalCount)/styles.length))} · {pageName(pageOf(a.style))}</p>
  <label className="block">Estilo do título
@@ -123,7 +123,7 @@ function Editor({theme}:{theme:string}){
   <summary className="cursor-pointer font-bold text-primary">Galeria · {totalDesigns.toLocaleString("pt-BR")} combinações</summary>
   <div className="mt-2 flex items-center gap-2">
    <input className={box} inputMode="numeric" aria-label="Número do modelo" placeholder="Nº do modelo" value={code} onChange={e=>enter(e.target.value.replace(/\D/g,""))}/>
-   <button className={btn} type="button" onClick={()=>choose(Number(code))}>Aplicar</button>
+   <button className={btn} type="button" onClick={()=>choose(BigInt(code||"0"))}>Aplicar</button>
   </div>
   <p className="mt-2 text-xs">O número recupera estilo, efeito do título, layout, moldura, efeito de fundo e paleta padrão. Textos, fotos e logo continuam na arte.</p>
   <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
