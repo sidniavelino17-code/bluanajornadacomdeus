@@ -464,25 +464,36 @@ export const palettes=[
  ["Aço","#0b1521","#425468","#eaf4ff"],["Aurora","#120a29","#225284","#86ffbb"],["Oliva","#101907","#495328","#fff2b2"],["Framboesa","#260922","#861952","#ffd3ba"],["Catedral","#051828","#263458","#f4daaf"]
 ] as const;
 export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
-export const finishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
+const basefinishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
+export const finishes=[...basefinishes,...["Bruma suave","Raios diagonais","Halo central","Pontos luminosos"].flatMap(effect=>basefinishes.map(name=>name+" · "+effect))];
 const batch=108;
 const perFinish=batch*palettes.length*layouts.length;
-export const frames=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
-const perFrame=perFinish*finishes.length;
-export const lettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
-const perLettering=perFrame*frames.length;
-const perBatch=perLettering*lettering.length;
-export const totalDesigns=perBatch*styleCount/batch;
-export function designAt(code:number){
- if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
- const typeface=Math.floor(((code-1)%perBatch)/perLettering),frame=Math.floor(((code-1)%perLettering)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
- const style=Math.floor((code-1)/perBatch)*batch+Math.floor(index/palettes.length)%batch;
+const baseframes=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
+export const frames=[...baseframes,...["Traço fino","Duplo contorno","Pontilhado","Arcos de canto"].flatMap(effect=>baseframes.map(name=>name+" · "+effect))];
+const perFrame=perFinish*basefinishes.length;
+const baselettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
+export const lettering=[...baselettering,...["Sombra longa","Placa suave","Traço luminoso","Faixas laterais"].flatMap(effect=>baselettering.map(name=>name+" · "+effect))];
+const perLettering=perFrame*baseframes.length;
+const perBatch=perLettering*baselettering.length;
+const originalDesigns=BigInt(perBatch)*BigInt(styleCount)/BigInt(batch);
+export const totalDesigns=originalDesigns*125n;
+export function designAt(input:number|string|bigint){
+ const code=BigInt(input);
+ if(code<1n||code>totalDesigns)throw new RangeError("Modelo inválido");
+ const variant=Number((code-1n)/originalDesigns),local=Number((code-1n)%originalDesigns);
+ const typeface=Math.floor((local%perBatch)/perLettering)+8*Math.floor(variant/25);
+ const frame=Math.floor((local%perLettering)/perFrame)+5*Math.floor(variant/5)%25;
+ const finish=Math.floor((local%perFrame)/perFinish)+8*(variant%5);
+ const index=local%perFinish,palette=index%palettes.length;
+ const style=Math.floor(local/perBatch)*batch+Math.floor(index/palettes.length)%batch;
  const layout=Math.floor(index/(batch*palettes.length));
  const [,background,second,accent]=palettes[palette]!;
  return {style,palette,layout,finish,frame,typeface,background,second,accent};
 }
 export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame"|"typeface">){
- return Math.floor(a.style/batch)*perBatch+a.typeface*perLettering+a.frame*perFrame+a.finish*perFinish+(a.layout*batch+a.style%batch)*palettes.length+a.palette+1;
+ const variant=Math.floor(a.typeface/8)*25+Math.floor(a.frame/5)*5+Math.floor(a.finish/8);
+ const local=Math.floor(a.style/batch)*perBatch+(a.typeface%8)*perLettering+(a.frame%5)*perFrame+(a.finish%8)*perFinish+(a.layout*batch+a.style%batch)*palettes.length+a.palette+1;
+ return BigInt(variant)*originalDesigns+BigInt(local);
 }
 export function invitation(input:string){
  const s=input.trim();
@@ -495,6 +506,7 @@ export function invitation(input:string){
 export type Art=ReturnType<typeof invitation>;
 function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  if(!a.finish)return;
+ const variant=Math.floor(a.finish/8);
  c.save();
  const u=Math.min(w,h);
  let seed=1234;
@@ -507,7 +519,7 @@ function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  function fill(color:string,alpha:number){
   c.closePath();c.globalAlpha=alpha;c.fillStyle=color;c.fill();
  }
- switch(a.finish){
+ switch(a.finish%8){
   case 1:
    glow(.96*w,.12*h,.74*u,a.accent,.51);
    glow(.03*w,.82*h,.83*u,a.second,.85);
@@ -564,10 +576,15 @@ function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
      if(random()<.31)c.fillRect(x+w*(.005+j*.013),top,w*.007,h*.005);
    }break;
  }
+ if(variant===1){glow(w*.18,h*.22,u*.62,a.accent,.24);glow(w*.85,h*.8,u*.55,a.second,.5)}
+ if(variant===2){c.globalAlpha=.14;c.strokeStyle=a.accent;c.lineWidth=u*.008;for(let i=-4;i<12;i++){c.beginPath();c.moveTo(i*w/8,0);c.lineTo((i+5)*w/8,h);c.stroke()}}
+ if(variant===3){c.globalAlpha=.22;c.strokeStyle=a.accent;c.lineWidth=u*.003;for(let i=1;i<=5;i++){c.beginPath();c.ellipse(w/2,h/2,u*(.23+i*.055),u*(.23+i*.055),0,0,Math.PI*2);c.stroke()}}
+ if(variant===4){c.fillStyle=a.accent;c.globalAlpha=.25;for(let i=0;i<65;i++){c.beginPath();c.arc(random()*w,random()*h,u*(.002+random()*.006),0,Math.PI*2);c.fill()}}
  c.restore();
 }
 function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  if(!a.frame)return;
+ const variant=Math.floor(a.frame/5);
  const u=Math.min(w,h);
  c.save();
  c.strokeStyle=a.accent;c.fillStyle=a.accent;c.lineWidth=.003;c.lineJoin="round";
@@ -579,7 +596,7 @@ function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
   function jewel(x:number,y:number,r:number){
    c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillRect(-r,-r,2*r,2*r);c.restore();
   }
-  switch(a.frame){
+  switch(a.frame%5){
    case 1:
     corner(.02,.02,.17);corner(.03,.03,.105);
     jewel(.048,.048,.008);jewel(.207,.02,.005);jewel(.02,.207,.005);break;
@@ -603,9 +620,13 @@ function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
      c.fillRect(.019,.124+j*.022,.006,.011);
     }break;
   }
+  if(variant===1){c.lineWidth=.0015;corner(.045,.045,.22)}
+  if(variant===2){c.lineWidth=.004;corner(.04,.04,.18);corner(.055,.055,.13)}
+  if(variant===3){for(let j=0;j<9;j++){jewel(.04+j*.018,.04,.003);jewel(.04,.058+j*.018,.003)}}
+  if(variant===4){c.lineWidth=.003;for(let j=1;j<=3;j++){c.beginPath();c.arc(.035,.035,.035*j,0,Math.PI/2);c.stroke()}}
   c.restore();
  }
- if(a.frame===3){
+ if(a.frame%5===3){
   c.lineWidth=u*.0015;c.globalAlpha=.7;
   c.beginPath();c.moveTo(.015*u,.22*u);c.lineTo(.015*u,h-.22*u);
   c.moveTo(w-.015*u,.22*u);c.lineTo(w-.015*u,h-.22*u);c.stroke();
@@ -657,7 +678,8 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
  let width=.82;
  function block(text:string,y:number,size:number,height:number,color:string,weight=700){
   if(!text.trim())return;
-  const mode=weight===900?a.typeface:0;
+  const mode=weight===900?a.typeface%8:0;
+  const variant=weight===900?Math.floor(a.typeface/8):0;
   if(mode===7)text=text.toLocaleUpperCase("pt-BR");
   const limit=w*width*(mode===5?.9:mode===2?.92:mode?.96:1);
   let fs=size*u,lines:string[]=[];
@@ -674,12 +696,16 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.fillStyle=color;
   lines.forEach((l,i)=>{
    const cy=h*y+(i-(lines.length-1)/2)*fs*1.1;
-   if(!mode){c.fillText(l,x,cy,limit);return}
+   if(!mode&&!variant){c.fillText(l,x,cy,limit);return}
    c.save();
    const span=Math.min(c.measureText(l).width,limit);
    const start=c.textAlign==="left"?x:x-span/2;
    const contrast=color===a.accent?a.ink:a.accent;
    c.lineJoin="round";
+   if(variant===1){c.fillStyle=a.background;for(let j=6;j>=1;j--)c.fillText(l,x+fs*.015*j,cy+fs*.015*j,limit);c.fillStyle=color}
+   if(variant===2){c.fillStyle=a.second;c.fillRect(start-fs*.12,cy-fs*.55,span+fs*.24,fs*1.1);c.fillStyle=color}
+   if(variant===3){c.shadowColor=a.accent;c.shadowBlur=fs*.14*ratio;c.strokeStyle=a.accent;c.lineWidth=fs*.045;c.strokeText(l,x,cy,limit)}
+   if(variant===4){c.fillStyle=a.accent;c.fillRect(start-fs*.12,cy-fs*.4,fs*.045,fs*.8);c.fillRect(start+span+fs*.075,cy-fs*.4,fs*.045,fs*.8);c.fillStyle=color}
    if(mode===1){
     c.fillStyle=a.background;c.fillText(l,x+fs*.06,cy+fs*.06,limit);
     c.shadowColor="transparent";c.fillStyle=contrast;c.fillText(l,x+fs*.031,cy+fs*.031,limit);c.fillStyle=color;
