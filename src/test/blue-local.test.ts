@@ -11,13 +11,13 @@ describe("Assistente local",()=>{
   expect(new Set(families.flatMap((_,i)=>familyStyles(i))).size).toBe(540);
   expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
   expect(new Set(layouts).size).toBe(18);
-  expect(totalDesigns).toBe(9331200000);
-  expect(familyCount).toBe(6500);
-  expect(styleCount).toBe(54000);
+  expect(totalDesigns).toBe(933120000000);
+  expect(familyCount).toBe(650000);
+  expect(styleCount).toBe(5400000);
   for(let i=0;i<familyCount;i++){
     for(const style of familyStyles(i))if(familyOf(style)!==i)throw Error(String(i));
   }
-  for(const n of [93312000,93312001,4294967296,totalDesigns]) expect(designNumber(designAt(n))).toBe(n);
+  for(const n of [93312000,93312001,4294967296,9331200000,9331200001,totalDesigns]) expect(designNumber(designAt(n))).toBe(n);
   expect(designAt(18662401).style).toBe(108);
   expect(designAt(2332800)).toMatchObject({frame:4,typeface:0});
   expect(designAt(2332801)).toMatchObject({frame:0,typeface:1});
@@ -25,7 +25,7 @@ describe("Assistente local",()=>{
   expect(designAt(466561)).toMatchObject({style:0,palette:0,layout:0,finish:0,frame:1});
   expect(designAt(58320)).toMatchObject({style:107,palette:29,layout:17,finish:0});
   expect(designAt(58321)).toMatchObject({style:0,palette:0,layout:0,finish:1});
-  for(let n=1;n<=totalDesigns;n+=99991)if(designNumber(designAt(n))!==n)throw new Error(String(n));
+  for(let n=1;n<=totalDesigns;n+=9999991)if(designNumber(designAt(n))!==n)throw new Error(String(n));
  });
  it("distribui até os minutos restantes",()=>{
   for(const duration of [5,7,15,59,60,93,240]){

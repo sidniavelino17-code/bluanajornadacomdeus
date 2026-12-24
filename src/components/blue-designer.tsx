@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {familyCount,styleCount,variations,variationName,familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {familyCount,styleCount,patternCount,lineCount,patternName,lineName,variationName,familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -24,6 +24,26 @@ function Sample({art,id}:{art:Art;id:number}){
  },[art,id]);
  return <canvas ref={ref} aria-hidden="true" className="mx-auto mb-1 h-24 w-full rounded-lg object-contain"/>
 }
+function Gallery({family,art,pick}:{family:number;art:Art;pick:(id:number)=>void}){
+ const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  const buttons=Array.from(ref.current?.querySelectorAll("button")??[]);
+  const seen=new Set<string>();
+  buttons.sort((x,y)=>Number(y.getAttribute("aria-pressed")==="true")-Number(x.getAttribute("aria-pressed")==="true"));
+  for(const button of buttons){
+   const canvas=button.querySelector("canvas");
+   if(!canvas)continue;
+   const image=canvas.toDataURL("image/png");
+   button.hidden=seen.has(image);
+   seen.add(image);
+  }
+ },[art,family]);
+ return <div ref={ref} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+ {familyStyles(family).map(id=><button key={id} type="button" aria-pressed={art.style===id} onClick={()=>pick(id)} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15">
+ <Sample art={art} id={id}/>{styles[id%styles.length]?.split(" · ").pop()}
+ </button>)}
+ </div>
+}
 function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
  const [code,enter]=useState("");
@@ -39,6 +59,8 @@ function Editor({theme}:{theme:string}){
  const [family,browse]=useState(0);
  const variation=Math.floor(family/families.length);
  const themeId=family%families.length;
+ const pattern=variation%patternCount,trace=Math.floor(variation/patternCount);
+ function view(p:number,l:number){browse(themeId+(p+l*patternCount)*families.length)}
  const [brief,type]=useState(theme);
  const [a,set]=useState(()=>invitation(theme));
  const [photo,bg]=useState<HTMLImageElement>();
@@ -109,24 +131,21 @@ function Editor({theme}:{theme:string}){
     {families.map((f,i)=>clean(f).includes(clean(search))?<button key={f} type="button" className={btn} onClick={()=>{browse(i+variation*families.length);filter("")}}>{f}</button>:null)}
     <span className="hidden only:block">Nenhuma família encontrada.</span>
   </div>}
-  <p className="mt-2 text-xs">Escolha um dos 65 temas e uma das 100 variações. Toque na miniatura para aplicar.</p>
+  <p className="mt-2 text-xs">Combine um dos 65 temas com um padrão e um traçado. Toque na miniatura para aplicar.</p>
   <select aria-label="Família de modelos" className={box} value={themeId} onChange={e=>browse(+e.target.value+variation*families.length)}>
    {families.map((f,i)=><option key={f} value={i}>{f} · {familyStyles(i).length}</option>)}
   </select>
-  <select aria-label="Variação da família" className={box} value={variation} onChange={e=>browse(themeId+Number(e.target.value)*families.length)}>
-   {Array.from({length:variations},(_,i)=><option key={i} value={i}>{i+1}. {variationName(i)}</option>)}
+  <select aria-label="Padrão da família" className={box} value={pattern} onChange={e=>view(+e.target.value,trace)}>
+   {Array.from({length:patternCount},(_,i)=><option key={i} value={i}>{i+1}. {patternName(i)}</option>)}
+  </select>
+  <select aria-label="Traçado da família" className={box} value={trace} onChange={e=>view(pattern,+e.target.value)}>
+   {Array.from({length:lineCount},(_,i)=><option key={i} value={i}>{i+1}. {lineName(i)}</option>)}
   </select>
   <div className="mt-2 flex items-center justify-between">
    <button className={btn} type="button" onClick={()=>browse((family+familyCount-families.length)%familyCount)}>‹ Anterior</button>
    <button className={btn} type="button" onClick={()=>browse((family+families.length)%familyCount)}>Próxima ›</button>
   </div>
-  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-  {gallery&&familyStyles(family).map(id=>{
-    return <button type="button" aria-pressed={a.style===id} key={id} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15" onClick={()=>change({style:id})}>
-     <Sample art={a} id={id}/>{styles[id%styles.length]?.split(" · ").pop()}
-    </button>
-  })}
-  </div>
+  {gallery&&<Gallery family={family} art={a} pick={style=>change({style})}/>}
   <p className="mb-2 mt-3 text-xs">Paleta · {palettes[a.palette]?.[0]}</p>
   <div className="grid grid-cols-6 gap-2">
   {palettes.map(([label,background,second,accent],palette)=><button type="button" key={label} title={label} aria-label={label} aria-pressed={a.palette===palette} className="h-9 rounded-lg border aria-pressed:ring-2 aria-pressed:ring-primary" style={{background:"linear-gradient(125deg,"+background+","+second+" 68%,"+accent+" 69%)"}} onClick={()=>change({palette,background,second,accent})}/>)}
