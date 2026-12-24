@@ -43,7 +43,7 @@ function Home() {
         <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-blue-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-24 left-1/3 -z-10 size-64 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-cyan-300 sm:text-sm">
-          <Sparkles className="size-4" /> Bem-vindo ao BluAna — V16
+          <Sparkles className="size-4" /> Bem-vindo ao BluAna — V17
         </div>
         <h1 className="mt-4 max-w-2xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
           Tudo em um <span className="bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text italic text-transparent">só lugar.</span>
