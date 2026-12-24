@@ -48,8 +48,8 @@ function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
  const [page,setPage]=useState(0);
  const [code,enter]=useState("");
- function choose(number:number){
-   if(!Number.isInteger(number)||number<1||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
+ function choose(number:bigint){
+   if(number<1n||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
    const next=designAt(number);
    browse(familyOf(next.style));setPage(pageOf(next.style));
    change(next);enter("");
@@ -101,18 +101,21 @@ function Editor({theme}:{theme:string}){
  <p role="status" className="text-center text-xs">{message} {status}</p>
  <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1 text-sm">
  <div className="flex items-center justify-between gap-2">
-  <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
-  <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
+  <span className="text-sm font-semibold">Modelo #{designNumber(a).toString()}</span>
+  <button type="button" className={btn} onClick={()=>choose(1n+((designNumber(a)+((BigInt(Math.floor(Math.random()*4294967296))*4294967296n+BigInt(Math.floor(Math.random()*4294967296)))% (totalDesigns-1n)))%totalDesigns))}>Sortear modelo</button>
  </div>
  <p className="text-xs text-primary">{families[familyOf(a.style)%families.length]} · {variationName(Math.floor((a.style%originalCount)/styles.length))} · {pageName(pageOf(a.style))}</p>
  <label className="block">Estilo do título
-  <select className={box} value={a.typeface} onChange={e=>change({typeface:+e.target.value})}>{lettering.map((name,i)=><option key={i} value={i}>{name}</option>)}</select>
+  <select aria-label="Família visual" className={box} value={Math.floor(a.typeface/40)} onChange={e=>change({typeface:+e.target.value*40+a.typeface%40})}>{Array.from({length:100},(_,i)=><option key={i} value={i}>Coleção {i+1}</option>)}</select>
+  <select className={box} value={a.typeface} onChange={e=>change({typeface:+e.target.value})}>{lettering.slice(Math.floor(a.typeface/40)*40,(Math.floor(a.typeface/40)+1)*40).map((name,i)=><option key={i} value={Math.floor(a.typeface/40)*40+i}>{name}</option>)}</select>
  </label>
  <label className="block">Moldura
-  <select className={box} value={a.frame} onChange={e=>change({frame:+e.target.value})}>{frames.map((name,i)=><option key={i} value={i}>{name}</option>)}</select>
+  <select aria-label="Família visual" className={box} value={Math.floor(a.frame/25)} onChange={e=>change({frame:+e.target.value*25+a.frame%25})}>{Array.from({length:100},(_,i)=><option key={i} value={i}>Coleção {i+1}</option>)}</select>
+  <select className={box} value={a.frame} onChange={e=>change({frame:+e.target.value})}>{frames.slice(Math.floor(a.frame/25)*25,(Math.floor(a.frame/25)+1)*25).map((name,i)=><option key={i} value={Math.floor(a.frame/25)*25+i}>{name}</option>)}</select>
  </label>
  <label className="block">Efeito de fundo
-  <select className={box} value={a.finish} onChange={e=>change({finish:+e.target.value})}>{finishes.map((name,i)=><option key={name} value={i}>{name}</option>)}</select>
+  <select aria-label="Família visual" className={box} value={Math.floor(a.finish/40)} onChange={e=>change({finish:+e.target.value*40+a.finish%40})}>{Array.from({length:100},(_,i)=><option key={i} value={i}>Coleção {i+1}</option>)}</select>
+  <select className={box} value={a.finish} onChange={e=>change({finish:+e.target.value})}>{finishes.slice(Math.floor(a.finish/40)*40,(Math.floor(a.finish/40)+1)*40).map((name,i)=><option key={i} value={Math.floor(a.finish/40)*40+i}>{name}</option>)}</select>
  </label>
  <label className="block">Layout do texto
   <select className={box} value={a.layout} onChange={e=>change({layout:+e.target.value})}>
@@ -123,7 +126,7 @@ function Editor({theme}:{theme:string}){
   <summary className="cursor-pointer font-bold text-primary">Galeria · {totalDesigns.toLocaleString("pt-BR")} combinações</summary>
   <div className="mt-2 flex items-center gap-2">
    <input className={box} inputMode="numeric" aria-label="Número do modelo" placeholder="Nº do modelo" value={code} onChange={e=>enter(e.target.value.replace(/\D/g,""))}/>
-   <button className={btn} type="button" onClick={()=>choose(Number(code))}>Aplicar</button>
+   <button className={btn} type="button" onClick={()=>choose(BigInt(code||"0"))}>Aplicar</button>
   </div>
   <p className="mt-2 text-xs">O número recupera estilo, efeito do título, layout, moldura, efeito de fundo e paleta padrão. Textos, fotos e logo continuam na arte.</p>
   <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
