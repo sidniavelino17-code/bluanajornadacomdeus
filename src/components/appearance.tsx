@@ -10,6 +10,7 @@ const premiumLayouts=Array.from({length:100},(_,i)=>({
   name:premiumFamilies[Math.floor(i/20)]+" · "+premiumShapes[Math.floor(i/4)%5]+" · "+premiumColumns[i%4]+" col.",
   finish:Math.floor(i/20),shape:Math.floor(i/4)%5,columns:premiumColumns[i%4],
 }));
+const SIGNATURE_ID=layouts.length+premiumLayouts.length;
 const colors=["Padrão","Azul céu","Turquesa","Lilás","Dourado"];
 const tones=["","#77caff","#57e2d1","#c5acff","#ffcf72"];
 const navs=["Rodapé","Flutuante","Topo","Faixa rolável"];
@@ -19,6 +20,7 @@ const density=["Padrão","Compacto","Espaçoso"];
 const sizes=["Padrão","Maior","Extra grande"];
 function preset(id:number):{id:number;nav:number;grid:number;color:number;radius:number;space:number;size:number;mascot:boolean;motion:boolean;order:number[]}{
   const k=Math.max(0,id-1);
+  if(id===SIGNATURE_ID)return {...preset(0),id,space:1};
   if(id>=layouts.length)return {...preset(0),id};
   return {id,nav:Math.floor(k/3),grid:id?k%3+1:0,color:id?[1,2,3,1,4,2,3,1,4,2,1,3][k]:0,
     radius:id?k%3+1:0,space:id?(k%3===0?1:2):0,size:0,mascot:true,motion:true,order:[0,1,2,3,4,5]};
@@ -27,7 +29,7 @@ type Look=ReturnType<typeof preset>;
 function read(key:string){
   try{
     const v=JSON.parse(localStorage.getItem(key)||"null");
-    if(v&&Number.isInteger(v.id)&&(layouts[v.id]||premiumLayouts[v.id-layouts.length])&&Array.isArray(v.order)&&v.order.slice().sort().join()==="0,1,2,3,4,5"&&v.order.every(Number.isInteger)
+    if(v&&Number.isInteger(v.id)&&(layouts[v.id]||premiumLayouts[v.id-layouts.length]||v.id===SIGNATURE_ID)&&Array.isArray(v.order)&&v.order.slice().sort().join()==="0,1,2,3,4,5"&&v.order.every(Number.isInteger)
       &&Object.entries({nav:navs,grid:grids,color:colors,radius:corners,space:density,size:sizes}).every(([k,items])=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<items.length)&&typeof v.mascot==="boolean"&&typeof v.motion==="boolean")return v as Look;
   }catch{return preset(0)}
   return preset(0);
@@ -41,6 +43,7 @@ export function useLook(user:string){
     const active=look.id||look.grid||look.nav||look.color||look.radius||look.space||look.size||!look.motion;
     if(!active)return;
     root.dataset.blu="on";
+    if(look.id===SIGNATURE_ID)root.dataset.blusignature="on";
     const premium=premiumLayouts[look.id-layouts.length];
     if(premium){root.dataset.blupremium=String(premium.finish);root.dataset.blushape=String(premium.shape);root.dataset.blucols=String(premium.columns);}
     for(const k of ["grid","nav","radius","space","size","motion","id"] as const)root.dataset["blu"+k]=String(look[k]);
@@ -50,7 +53,7 @@ export function useLook(user:string){
       root.style.setProperty("--ring",tones[look.color]);
     }
     return ()=>{
-      for(const k of ["","grid","nav","radius","space","size","motion","id","premium","shape","cols"])delete root.dataset["blu"+k];
+      for(const k of ["","grid","nav","radius","space","size","motion","id","premium","shape","cols","signature"])delete root.dataset["blu"+k];
       for(const v of ["--primary","--primary-foreground","--ring"])root.style.removeProperty(v);
     };
   },[look]);
@@ -84,6 +87,12 @@ export function Appearance({look,save,labels}:ReturnType<typeof useLook>&{labels
         <DialogTitle>Personalizar visual</DialogTitle>
         <DialogDescription>Escolha um layout e ajuste os detalhes. Salvo neste navegador para sua conta.</DialogDescription>
         <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-1">
+          <button type="button" aria-pressed={v.id===SIGNATURE_ID} onClick={()=>set({...preset(SIGNATURE_ID),order:v.order,motion:v.motion,mascot:v.mascot,size:v.size})} className="w-full rounded-2xl border border-sky-500/40 bg-[#0b1c36] p-4 text-left aria-pressed:ring-2 aria-pressed:ring-primary">
+            <span className="block text-xs font-semibold uppercase tracking-widest text-sky-300">Layout exclusivo</span>
+            <span className="mt-1 block text-xl font-bold text-white">BluAna Signature</span>
+            <span className="mt-1 block text-xs text-slate-300">Nova central, atalhos em relevo e identidade azul-marinho.</span>
+            <span aria-hidden="true" className="mt-3 grid grid-cols-2 gap-2">{Array.from({length:6},(_,i)=><span key={i} className="h-8 rounded-xl border border-slate-600 bg-[#142946] shadow-[0_3px_0_#344963]"/>)}</span>
+          </button>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {layouts.map((label,i)=>{
               const p=i===v.id?v:preset(i);
