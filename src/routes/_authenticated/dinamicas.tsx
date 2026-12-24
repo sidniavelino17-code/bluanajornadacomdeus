@@ -1,3 +1,6 @@
+import {Studio} from "@/components/studio-ui";
+import {useStudio} from "@/components/studio-store";
+import {fresh,type Item as StudioItem} from "@/lib/studio";
 import eventos from "@/data/dinamicas/eventos.json";
 import competicoes from "@/data/dinamicas/competicoes.json";
 import datas from "@/data/dinamicas/datas.json";
@@ -110,7 +113,14 @@ const activities = categories.flatMap(({ id }) =>
     example: id === "Quebra-gelo" ? examples[i - 20] : undefined,
   }))
 );
-type Activity = (typeof activities)[number];
+type Activity = (typeof activities)[number] & {custom?:StudioItem};
+function personal(x:StudioItem,base?:Activity):Activity{
+  const steps=x.body.split("\n").filter(t=>t.trim());
+  return {title:x.title,steps:steps.length?steps:[x.goal||x.title],goal:x.goal,people:x.people||"Qualquer quantidade",time:x.time||"Livre",materials:x.materials||"Não informado",tip:x.tip,free:x.free,category:base?.category??"Integração",key:base?.key??"studio:"+x.id,example:base?.example,custom:x};
+}
+function editable(x:Activity):StudioItem{
+ return x.custom??{...fresh(),id:"base:"+x.key,title:x.title,body:x.steps.join("\n"),goal:x.goal,people:x.people,time:x.time,materials:x.materials,tip:x.tip,free:x.free,folder:x.category};
+}
 
 const quick: Array<[CategoryId,string,string,string,string,string]> = [
   ["Jogos e desafios","Palma proibida","Animar com atenção e ritmo.","Combine que uma palma significa braços para cima e duas significam braços cruzados.","Alterne os sinais por um minuto. Quem copiar as palmas vira o próximo líder.","Termine com três palmas. Como ninguém combinou esse sinal, o desafio é ficar parado!"],
@@ -154,7 +164,7 @@ function suitability(a:Activity,n:number,minutes:number,material:number,goal:num
   return true;
 }
 
-function Improviso({done,start}:{done:string[];start:(a:Activity)=>void}){
+function Improviso({activities,done,start}:{activities:Activity[];done:string[];start:(a:Activity)=>void}){
   const [number,people]=useState("10");
   const [minutes,duration]=useState(10);
   const [material,materials]=useState(0);
@@ -198,6 +208,8 @@ function clock(ms: number) {
 }
 
 function Guide({ item, finish, user }: { user:string; item: Activity; finish: () => void }) {
+  const {a:{look},all}=useStudio();
+  const attachments=all.filter(x=>item.custom?.pack&&x.pack===item.custom.pack&&x.id!==item.custom.id);
   const stage=useRef<HTMLDivElement>(null);
   const [round,advance]=useState(1);
   const [cards,showCards]=useState(false);
@@ -229,26 +241,28 @@ function Guide({ item, finish, user }: { user:string; item: Activity; finish: ()
       <Button variant="outline" onClick={toggle}>{start === null ? "Retomar" : "Pausar"}</Button>
     </div>
     <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-sm">
-      <DynamicPlayer user={user}/>
+      {!look.tools.includes("Player")&&<DynamicPlayer user={user}/>}
+      {item.custom?.media.map((src,i)=><div key={i}>{src.startsWith("data:audio")?<audio controls preload="none" className="w-full" src={src}/>:src.startsWith("data:video")?<video controls className="w-full" src={src}/>:<img src={src} alt={item.title}/>}</div>)}
       <div className="flex items-center justify-between gap-2">
         <strong aria-live="polite">Rodada {round}</strong>
         <Button variant="secondary" onClick={()=>{advance(r=>r+1);setStep(0)}}>Próxima rodada</Button>
       </div>
-      <details className="rounded-xl border bg-card p-3">
+      <details hidden={look.tools.includes("Contagem")} className="rounded-xl border bg-card p-3">
         <summary className="cursor-pointer font-bold">Contagem regressiva</summary>
-        <div className="mt-3"><Timer key={round}/></div>
+        <div className="mt-3"><Timer key={round} initial={item.custom?.seconds}/></div>
       </details>
-      <details className="rounded-xl border bg-card p-3">
+      <details hidden={look.tools.includes("Placar")} className="rounded-xl border bg-card p-3">
         <summary className="cursor-pointer font-bold">Placar, equipes e sorteios</summary>
-        <div className="mt-3"><Tools central/></div>
+        <div className="mt-3"><Tools central points={item.custom?.points}/></div>
       </details>
       <p><strong>Materiais</strong><br />{item.materials}</p>
       <div ref={stage} aria-live="polite" className="space-y-2 rounded-2xl border border-primary/30 bg-card p-4">
         <p className="font-bold text-primary">Passo {step + 1} de {item.steps.length}</p>
         <p className="text-lg leading-relaxed">{item.steps[step].replace(/^\d+\.\s*/, "")}</p>
       </div>
-      <details className="rounded-xl border p-3" onToggle={e=>{if(e.currentTarget.open)showCards(true)}}>
+      <details hidden={look.tools.includes("Materiais")} className="rounded-xl border p-3" onToggle={e=>{if(e.currentTarget.open)showCards(true)}}>
         <summary className="cursor-pointer font-bold text-primary">Materiais do assistente</summary>
+        {attachments.map(x=><details key={x.id} className="my-2 rounded-xl border p-2"><summary>{x.title}</summary><p className="whitespace-pre-wrap">{x.body}</p>{x.answer&&<details><summary>Resposta</summary>{x.answer}</details>}{x.media.filter(src=>src.startsWith("data:audio")).map((src,i)=><audio key={i} controls preload="none" className="w-full" src={src}/>)}</details>)}
         {cards&&<div className="mt-3"><RelatedCards user={user} title={item.title} category={item.category}/></div>}
       </details>
       {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
@@ -276,6 +290,8 @@ function Original({id}:{id:string}){
 }
 
 function Collections(){
+  const {all}=useStudio();
+  const overrides=new Map(all.map(x=>[x.id,x] as const));
   const [selected,select]=useState("");
   const [search,find]=useState("");
   const term=normalizeSearch(search.trim());
@@ -295,10 +311,14 @@ function Collections(){
           <Original id={id}/>
           <Input aria-label={"Buscar em "+label} placeholder="Buscar nesta coleção" value={search} onChange={e=>find(e.target.value)}/>
           <div className="space-y-2 text-sm">
-            {items.map((item,i)=>term&&!normalizeSearch([item.title,item.goal,item.materials,...item.steps,item.tip].join(" ")).includes(term)?null:
+            {items.map((original,i)=>{const v=overrides.get("base:extra:"+id+":"+i);return v?{...v,steps:v.body.split("\n")}:original}).map((item,i)=>term&&!normalizeSearch([item.title,item.goal,item.materials,...item.steps,item.tip].join(" ")).includes(term)?null:
               <details key={i} className="rounded-xl border bg-background open:border-primary/60">
                 <summary className="cursor-pointer p-3 font-bold marker:text-primary">{i+1}. {item.title}</summary>
                 <div className="space-y-3 px-3 pb-4 leading-relaxed">
+                  <Studio label="Editar no Estúdio" source={overrides.get("base:extra:"+id+":"+i)??{
+                    ...fresh(id==="roteiros"?"Roteiro":reflection?"Mensagem":"Material"),id:"base:extra:"+id+":"+i,folder:label,
+                    title:item.title,body:item.steps.join("\n"),goal:item.goal,tip:item.tip,materials:item.materials,free:item.free,people:item.people,time:item.time
+                  }}/>
                   <p className="text-primary">{[item.people,item.time].filter(Boolean).join(" · ")}</p>
                   <p><strong>{reflection?"Versículo base":"Objetivo"}</strong><br/>{item.goal}</p>
                   <p><strong>Materiais</strong><br/>{item.materials}</p>
@@ -317,6 +337,12 @@ function Collections(){
 }
 
 function DynamicsPage() {
+  const {all}=useStudio();
+  const [mine,onlyMine]=useState(false);
+  const games=all.filter(x=>x.type==="Brincadeira"&&!x.id.startsWith("base:extra:"));
+  const changes=new Map(games.map(x=>[x.id,x] as const));
+  const personalGames=games.filter(x=>!x.id.startsWith("base:")).map(x=>personal(x));
+  const combined:Activity[]=[...personalGames,...activities.map(x=>{const v=changes.get("base:"+x.key);return v?personal(v,x):x})];
   const { userEmail } = Route.useRouteContext();
   const storage = "bluana:dinamicas:realizadas:" + userEmail;
   const [done, setDone] = useState<string[]>(() => {
@@ -331,7 +357,7 @@ function DynamicsPage() {
   const [active, setActive] = useState<Activity | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const term = normalizeSearch(query.trim());
-  const results = activities.filter(a => (!category || category === a.category) &&
+  const results = combined.filter(a => (!mine||a.custom) && (!category || (category === a.category&&!a.key.startsWith("studio:"))) &&
     (!term || normalizeSearch([a.title, a.materials, a.goal, a.category].join(" ")).includes(term)));
   function finish(item: Activity) {
     const next = [...new Set([...done, item.key])];
@@ -349,14 +375,14 @@ function DynamicsPage() {
       <header className="space-y-3 rounded-3xl bg-gradient-to-br from-[#071b45] to-[#030817] p-5 text-white">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-blue-100"><ArrowLeft className="size-4" />Início</Link>
         <h1 className="text-2xl font-black">Dinâmicas e Brincadeiras</h1>
-        <p className="text-sm text-cyan-200">{activities.length} atividades · {done.length} realizadas</p>
+        <p className="text-sm text-cyan-200">{combined.length} atividades · {done.length} realizadas</p>
       </header>
-      <Improviso done={done} start={item=>{setActive(item);setMessage("")}}/>
+      <Improviso activities={combined} done={done} start={item=>{setActive(item);setMessage("")}}/>
       <Support user={userEmail} />
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
-      {!category && !term ? (<>
+      {!mine && !category && !term ? (<>
 
         <div className="blu-tiles grid grid-cols-2 gap-3 sm:grid-cols-3">
           {categories.map(({ id, icon: Icon }) => (
@@ -368,12 +394,13 @@ function DynamicsPage() {
             </button>
           ))}
         </div>
+        {games.length>0&&<Button className="w-full" onClick={()=>onlyMine(true)}>Brincadeiras do Estúdio · {games.length}</Button>}
         <Collections/>
         </>
       ) : (
         <section className="space-y-3">
-          <Button variant="outline" onClick={() => { setCategory(null); setQuery(""); setMessage(""); }}><ArrowLeft />Categorias</Button>
-          <h2 className="font-bold">{category ?? "Resultados"} · {results.length}</h2>
+          <Button variant="outline" onClick={() => { onlyMine(false);setCategory(null); setQuery(""); setMessage(""); }}><ArrowLeft />Categorias</Button>
+          <h2 className="font-bold">{mine?"Estúdio":category ?? "Resultados"} · {results.length}</h2>
           {category==="Eventos especiais"&&<Original id="eventos"/>}
           {!results.length && <p>Tente outra palavra ou volte às categorias.</p>}
           {results.map(item => (
@@ -387,6 +414,7 @@ function DynamicsPage() {
                 <p><strong>Materiais</strong><br />{item.materials}</p>
                 {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
                 <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar brincadeira</Button>
+                <Studio source={editable(item)} label="Editar no Estúdio"/>
                 <Support user={userEmail} title={item.title} category={item.category} />
                 <h3 className="font-bold text-primary">Como realizar</h3>
                 {item.steps.map((step, i) => <p key={i}>{step}</p>)}

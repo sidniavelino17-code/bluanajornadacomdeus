@@ -1,3 +1,4 @@
+import {StudioProvider,useStudio} from "@/components/studio-store";
 import { Appearance, useLook } from "@/components/appearance";
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, CalendarDays, Disc3, Home, Library, NotebookPen, Settings, Sparkles } from "lucide-react";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
-    return { userEmail: data.user.email ?? "" };
+    return { studioUserId:data.user.id,userEmail: data.user.email ?? "" };
   },
   component: AppLayout,
 });
@@ -35,11 +36,16 @@ const DESKTOP_NAV = [
   NAV[5],
 ];
 
-function AppLayout() {
+function AppLayout(){
+  const {studioUserId}=Route.useRouteContext();
+  return <StudioProvider key={studioUserId} id={studioUserId}><Frame/></StudioProvider>
+}
+function Frame() {
+  const {a:{look}}=useStudio();
   const { pathname } = useLocation();
   const {userEmail}=Route.useRouteContext();
   const visual=useLook(userEmail);
-  const tabs=visual.look.order.map(i=>NAV[i]);
+  const tabs=visual.look.order.map(i=>NAV[i]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to));
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
     <PlayerProvider>
@@ -58,11 +64,11 @@ function AppLayout() {
                 <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
                 </a>
-                {(visual.look.order.join() === "0,1,2,3,4,5" ? DESKTOP_NAV : [...tabs, ...DESKTOP_NAV.slice(5,7)]).map((item) => (
+                {(visual.look.order.join() === "0,1,2,3,4,5" ? DESKTOP_NAV : [...tabs, ...DESKTOP_NAV.slice(5,7)]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to)).map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                     className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     activeProps={{ className: "bg-primary/10 text-primary" }}>
-                    <item.icon className="size-4" aria-hidden="true" />{item.label}
+                    <item.icon className="size-4" aria-hidden="true" />{look.labels[item.to]||item.label}
                   </Link>
                 ))}
               </nav>
@@ -92,14 +98,14 @@ function AppLayout() {
 
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
-          <nav aria-label="Navegação inferior"
+          <nav style={{gridTemplateColumns:"repeat("+tabs.length+",minmax(0,1fr))"}} aria-label="Navegação inferior"
             className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {tabs.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5" aria-hidden="true" />
-                <span className="text-center leading-tight">{item.label}</span>
+                <span className="text-center leading-tight">{look.labels[item.to]||item.label}</span>
               </Link>
             ))}
           </nav>

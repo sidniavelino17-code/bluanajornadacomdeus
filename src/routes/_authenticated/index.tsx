@@ -1,3 +1,5 @@
+import {HomeStudio} from "@/components/studio-ui";
+import {useStudio} from "@/components/studio-store";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
@@ -30,11 +32,13 @@ const shortcuts = [
 ];
 
 function Home() {
+  const {a:{look}}=useStudio();
   const { data: songs } = useSuspenseQuery(songsQuery);
   const totalMeetingSongs = songs.length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7">
+    <div className="mx-auto max-w-6xl space-y-7 rounded-3xl" style={look.background?{backgroundImage:"linear-gradient(#041129aa,#041129aa),url("+look.background+")",backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
+      <HomeStudio first/>
       <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-primary/35 bg-gradient-to-br from-[#071b45] via-[#07132f] to-[#030817] p-6 shadow-[0_18px_60px_-28px_rgba(0,120,255,.55)] sm:p-9">
         <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-blue-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-24 left-1/3 -z-10 size-64 rounded-full bg-cyan-500/15 blur-3xl" />
@@ -68,7 +72,7 @@ function Home() {
           </div>
         </div>
         <div className="blu-tiles grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map((item) => (
+          {shortcuts.filter(x=>!look.hidden.includes(x.to)).map((item) => (
             <Link key={item.to} to={item.to}
               className="group relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-[0_12px_35px_-20px_rgba(0,130,255,.7)] sm:min-h-36 sm:gap-4 sm:p-5">
               <div aria-hidden="true" className={cn("absolute inset-0 bg-gradient-to-br to-transparent opacity-70", item.glow)} />
@@ -76,7 +80,7 @@ function Home() {
                 <item.icon className="size-7 sm:size-8" aria-hidden="true" />
               </span>
               <span className="relative min-w-0 flex-1">
-                <span className="block text-sm font-bold leading-tight sm:text-lg">{item.label}</span>
+                <span className="block text-sm font-bold leading-tight sm:text-lg">{look.labels[item.to]||item.label}</span>
                 <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-sm">{item.detail}</span>
               </span>
               <ChevronRight className="relative size-5 shrink-0 text-primary/80 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -125,6 +129,7 @@ function Home() {
           Ver agenda <ChevronRight className="size-4" />
         </Link>
       </section>
+      <HomeStudio/>
       <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
         <Logo className="size-5 rounded-full" /> Bluana · Central de reuniões
       </div>

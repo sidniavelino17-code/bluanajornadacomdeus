@@ -187,8 +187,8 @@ function Face({card,options,timed}:{card:Entry;options:boolean;timed:boolean}){
   </div>
 }
 
-export function Timer(){
-  const [limit,set]=useState(30);
+export function Timer({initial=30}:{initial?:number}={}){
+  const [limit,set]=useState(initial);
   const [base,save]=useState(0);
   const [start,run]=useState(0);
   const [now,tick]=useState(0);
@@ -206,7 +206,7 @@ export function Timer(){
   function reset(){save(0);run(0)}
   return <div className="flex flex-wrap items-center gap-2">
     <select className="rounded-lg border bg-card p-2" aria-label="Tempo" value={limit} onChange={e=>{reset();set(+e.target.value)}}>
-      {[0,15,30,60,120,300].map(n=><option key={n} value={n}>{n?n+" s":"Cronômetro"}</option>)}
+      {Array.from(new Set([0,15,30,60,120,300,initial])).sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n?n+" s":"Cronômetro"}</option>)}
     </select>
     <strong role="timer">{limit&&value===0?"Tempo!":value+" s"}</strong>
     <Button disabled={!!limit&&!value} onClick={()=>{const t=Date.now();if(start){save(base+t-start);run(0)}else{tick(t);run(t)}}}>{start?"Pausar":"Iniciar"}</Button>
@@ -232,7 +232,7 @@ function sound(i:number){
   setTimeout(()=>void ctx.close(),(end-ctx.currentTime)*1000);
 }
 
-export function Tools({central=false}:{central?:boolean}={}){
+export function Tools({central=false,points=1}:{central?:boolean;points?:number}={}){
   const [names,write]=useState("");
   const [count,set]=useState(2);
   const [output,display]=useState("");
@@ -276,9 +276,9 @@ export function Tools({central=false}:{central?:boolean}={}){
     {output&&<p role="status" className="whitespace-pre-line break-words rounded-xl bg-primary/10 p-4 text-lg font-bold">{output}</p>}
     <h3 className="font-bold">Placar</h3>
     {scores.slice(0,count).map((n,i)=><div key={i} className="flex items-center justify-between gap-2">Equipe {i+1}
-      <Button aria-label={"Diminuir equipe "+(i+1)} variant="outline" disabled={!n} onClick={()=>score(scores.map((v,j)=>j===i?v-1:v))}>−</Button>
+      <Button aria-label={"Diminuir equipe "+(i+1)} variant="outline" disabled={!n} onClick={()=>score(scores.map((v,j)=>j===i?Math.max(0,v-points):v))}>−</Button>
       <strong className="text-xl">{n}</strong>
-      <Button aria-label={"Aumentar equipe "+(i+1)} onClick={()=>score(scores.map((v,j)=>j===i?v+1:v))}>+</Button>
+      <Button aria-label={"Aumentar equipe "+(i+1)} onClick={()=>score(scores.map((v,j)=>j===i?v+points:v))}>+</Button>
     </div>)}
     <Button variant="outline" onClick={()=>score(scores.map(()=>0))}>Zerar placar</Button>
     <div className="grid grid-cols-2 gap-2">{["Verdadeiro","Falso"].map(v=><Button key={v} onClick={()=>raise(flag===v?"":v)}>{v}</Button>)}</div>
