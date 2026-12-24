@@ -1,7 +1,92 @@
+export const families=["Originais","Fé e cruz","Ramos","Estrelas","Flores","Vitral","Festa","Louvor","Corações","Coroas","Sol","Cristais","Chamas"];
+const arrangements=["Brasão","Cantos","Guirlanda","Faixa","Chuva","Selo","Moldura dupla","Lateral"];
+function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
+ const id=a.style-12,kind=Math.floor(id/8),layout=id%8,u=Math.min(w,h),tau=2*Math.PI;
+ c.save();c.lineJoin="round";c.lineCap="round";c.strokeStyle=a.accent;c.fillStyle=a.accent;
+ function motif(x:number,y:number,r:number,angle=0,alpha=.8){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(r,r);c.globalAlpha=alpha;c.lineWidth=.052;
+  function line(...p:number[]){
+   c.beginPath();c.moveTo(p[0]!,p[1]!);for(let j=2;j<p.length;j+=2)c.lineTo(p[j]!,p[j+1]!);c.stroke();
+  }
+  function oval(x:number,y:number,rx:number,ry:number,tilt=0,fill=false){
+   c.beginPath();c.ellipse(x,y,rx,ry,tilt,0,tau);if(fill)c.fill();else c.stroke();
+  }
+  function rays(n:number,inner:number,outer:number){
+   for(let i=0;i<n;i++){c.rotate(tau/n);line(0,inner,0,outer)}
+  }
+  switch(kind){
+   case 0:
+    c.fillRect(-.09,-.85,.18,1.8);c.fillRect(-.57,-.32,1.14,.18);
+    c.translate(0,-.23);rays(16,.69,.82);break;
+   case 1:
+    line(0,-.9,0,.95);oval(0,-.69,.12,.26,0,true);
+    for(let i=0;i<4;i++)for(const sign of [-1,1])oval(.25*sign,i*.32-.38,.3,.103,sign*-.62,true);
+    break;
+   case 2:
+    for(let i=0;i<4;i++){c.rotate(tau/4);c.beginPath();c.moveTo(0,0);c.lineTo(-.17,.17);c.quadraticCurveTo(0,.44,0,1);c.quadraticCurveTo(0,.44,.17,.17);c.fill()}
+    c.rotate(tau/8);rays(4,.3,.63);break;
+   case 3:
+    for(let i=0;i<10;i++){c.rotate(tau/10);oval(0,.55,.18,.4)}
+    oval(0,0,.19,.19,0,true);break;
+   case 4:
+    oval(0,0,.98,.98);oval(0,0,.88,.88);
+    for(let i=0;i<8;i++){c.rotate(tau/8);line(0,.12,.24,.57,0,.88,-.24,.57,0,.12)}
+    break;
+   case 5:
+    for(let i=0;i<9;i++){c.rotate(2.4);c.fillRect(.3+i*.053,-.12,.13,.24);oval(0,i*.08+.2,.055,.055,0,true)}break;
+   case 6:
+    c.lineWidth=.11;line(-.52,.6,-.52,-.52,.56,-.85,.56,.32);line(-.52,-.29,.56,-.62);
+    oval(-.72,.63,.28,.19,-.36,true);oval(.35,.36,.28,.19,-.36,true);break;
+   case 7:
+    c.beginPath();c.moveTo(0,.85);c.bezierCurveTo(-2,-.6,-.54,-1.17,0,-.43);c.bezierCurveTo(.54,-1.17,2,-.6,0,.85);c.stroke();break;
+   case 8:
+    line(-.7,.46,-.94,-.47,-.42,-.04,0,-.73,.42,-.04,.94,-.47,.7,.46,-.7,.46);line(-.65,.66,.65,.66);
+    for(const j of [-1,0,1])oval(j*.94,j?-.57:-.83,.09,.09,0,true);break;
+   case 9:
+    oval(0,0,.44,.44,0,true);rays(24,.56,.78);rays(12,.82,.98);break;
+   case 10:
+    line(-.95,-.25,-.55,-.68,.55,-.68,.95,-.25,0,.85,-.95,-.25,.95,-.25);
+    line(-.55,-.68,-.34,-.25,0,.85,.34,-.25,.55,-.68);line(-.34,-.25,0,-.68,.34,-.25);break;
+   case 11:
+    c.beginPath();c.moveTo(0,.95);c.bezierCurveTo(-1.47,.54,-.1,-.44,-.36,-1);c.quadraticCurveTo(.32,-.57,.2,.04);c.quadraticCurveTo(.55,-.22,.45,-.52);c.bezierCurveTo(1.1,.23,.52,.91,0,.95);c.stroke();
+    c.beginPath();c.moveTo(0,.87);c.quadraticCurveTo(-.43,.56,0,.14);c.quadraticCurveTo(.43,.56,0,.87);c.fill();break;
+  }
+  c.restore();
+ }
+ function rule(y:number){
+  c.globalAlpha=.48;for(const side of [.09,.61])c.fillRect(side*w,h*y,.3*w,u*.002);
+ }
+ switch(layout){
+  case 0:motif(w*.5,h*.136,u*.084);rule(.14);break;
+  case 1:motif(.09*w,.095*h,u*.156,-.28,.6);motif(.93*w,.88*h,u*.18,.28,.46);break;
+  case 2:
+   for(let i=0;i<15;i++){const t=(i-7)*.18;motif(w*(.5+.43*Math.sin(t)),h*(.35-.28*Math.cos(t)),u*.028,t*.6,i===7?1:.6)}break;
+  case 3:
+   c.globalAlpha=.12;c.fillRect(0,h*.074,w,h*.12);
+   for(let i=0;i<9;i++)motif(w*(i+.5)/9,h*.134,u*(i===4?.048:.029),0,i===4?1:.54);
+   break;
+  case 4:
+   for(let i=0;i<65;i++)motif(((i*47)%67)/67*w,((i*31)%71)/71*h,u*(.012+.008*(i%4)),Math.sin(i)*.5,i%4===0?.35:.16);break;
+  case 5:motif(.5*w,.5*h,u*.44,0,.16);motif(.5*w,.13*h,u*.049);rule(.13);rule(.65);break;
+  case 6:
+   c.globalAlpha=.54;c.lineWidth=.0017*u;
+   for(const v of [.026,.035])c.strokeRect(v*u,v*u,w-2*v*u,h-2*v*u);
+   for(const x of [.08,.92])for(const y of [.09,.91])motif(w*x,h*y,u*.04);
+   break;
+  case 7:
+   for(let i=0;i<11;i++)motif(.046*w,(i+.5)*h/11,u*.028,0,i%2?.35:.85);
+   c.globalAlpha=.55;c.fillRect(.082*w,.025*h,.0018*u,.95*h);break;
+ }
+ c.restore();
+}
 export const sizes=[[1080,1350],[1080,1920],[1080,1080],[1920,1080],[1240,1754]] as const;
-export const styles=["Órbita","Amanhecer","Moldura","Ondas","Diagonal","Constelação","Arcos","Feixes","Horizonte","Mosaico","Ritmo","Portal"];
+export const styles=["Órbita","Amanhecer","Moldura","Ondas","Diagonal","Constelação","Arcos","Feixes","Horizonte","Mosaico","Ritmo","Portal",...families.slice(1).flatMap(f=>arrangements.map(name=>f+" · "+name))];
 export const palettes=[
- ["Azul e ouro","#041434","#12439b","#ffd374"],["Oceano","#041830","#085f82","#70efe7"],["Violeta","#160e36","#623296","#f7baff"],["Vinho","#300f24","#891c44","#ffcfac"],["Floresta","#041f20","#126343","#ceff98"],["Grafite","#08090f","#363746","#ffda76"],["Pôr do sol","#45133c","#ab4222","#ffe67a"],["Rosa","#320c37","#8d235a","#ffb7e9"],["Royal","#041444","#183ab3","#a3cfff"],["Terra","#27180e","#75402b","#ffdfa0"]
+ ["Azul e ouro","#041434","#12439b","#ffd374"],["Oceano","#041830","#085f82","#70efe7"],["Violeta","#160e36","#623296","#f7baff"],["Vinho","#300f24","#891c44","#ffcfac"],["Floresta","#041f20","#126343","#ceff98"],["Grafite","#08090f","#363746","#ffda76"],["Pôr do sol","#45133c","#ab4222","#ffe67a"],["Rosa","#320c37","#8d235a","#ffb7e9"],["Royal","#041444","#183ab3","#a3cfff"],["Terra","#27180e","#75402b","#ffdfa0"], 
+ ["Safira","#040d23","#244ec0","#a2eaff"],["Esmeralda","#031f21","#007965","#ffd893"],["Noite de gala","#100f15","#433121","#efc688"],["Lavanda","#160f30","#4f4297","#ece0ff"],["Canela","#230d0b","#8d3724","#ffd5ad"],
+ ["Jade","#041919","#155f54","#afffd8"],["Uva","#250633","#741859","#ffd0ef"],["Petróleo","#021928","#165367","#efda96"],["Cereja","#300a17","#9b1834","#ffdfa1"],["Céu estrelado","#050920","#333875","#e1ddff"],
+ ["Açaí","#200e22","#5b2c53","#d8ffa2"],["Fogo","#230608","#a32b10","#ffde72"],["Floresta azul","#031427","#146b69","#b8faff"],["Cobre","#170e19","#654235","#ffbc90"],["Neon","#0b061e","#3f187c","#49ffdd"],
+ ["Aço","#0b1521","#425468","#eaf4ff"],["Aurora","#120a29","#225284","#86ffbb"],["Oliva","#101907","#495328","#fff2b2"],["Framboesa","#260922","#861952","#ffd3ba"],["Catedral","#051828","#263458","#f4daaf"]
 ] as const;
 export function invitation(input:string){
  const s=input.trim();
@@ -12,9 +97,10 @@ export function invitation(input:string){
  return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
 }
 export type Art=ReturnType<typeof invitation>;
-export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,logo?:HTMLImageElement){
+export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,logo?:HTMLImageElement,thumb=0){
  const [w,h]=sizes[a.format]!,u=Math.min(w,h),m=a.style;
- c.canvas.width=w;c.canvas.height=h;
+ const ratio=thumb?thumb/Math.max(w,h):1;
+ c.canvas.width=Math.round(w*ratio);c.canvas.height=Math.round(h*ratio);c.scale(ratio,ratio);
  const gradient=c.createLinearGradient(0,0,w*.65,h);
  gradient.addColorStop(0,a.second);gradient.addColorStop(1,a.background);
  c.fillStyle=gradient;c.fillRect(0,0,w,h);
@@ -27,7 +113,8 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
  function circle(x:number,y:number,r:number,fill=false){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill)c.fill();else c.stroke()
  }
- for(let i=0;i<24;i++){
+ if(m>=12)decorate(c,a,w,h);
+ else for(let i=0;i<24;i++){
   const t=i/24;
   c.beginPath();
   switch(m){
@@ -76,7 +163,7 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.fillStyle=color;
   lines.forEach((l,i)=>c.fillText(l,x,h*y+(i-(lines.length-1)/2)*fs*1.1,w*.82));
  }
- if(a.shadow){c.shadowColor="#0009";c.shadowBlur=14;c.shadowOffsetY=5}
+ if(a.shadow){c.shadowColor="#0009";c.shadowBlur=14*ratio;c.shadowOffsetY=5*ratio}
  const mid=a.offset/100;
  block(a.kicker.toLocaleUpperCase("pt-BR"),mid-.228,.036,.065,a.accent);
  block(a.title,mid-.03,.116*a.scale/100,.285,a.ink,900);

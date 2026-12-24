@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -12,12 +12,22 @@ export function Designer({theme="",label="Designer",initial=false}:{theme?:strin
  <Dialog open={open} onOpenChange={toggle}>
  <DialogContent className="flex max-h-[94dvh] w-[96vw] flex-col gap-2 overflow-hidden rounded-2xl p-3 sm:max-w-3xl">
  <DialogTitle>BluAna Designer</DialogTitle>
- <DialogDescription>Arte no aparelho · 12 estilos e 10 paletas</DialogDescription>
+ <DialogDescription>Arte no aparelho · {styles.length} estilos e {palettes.length} paletas</DialogDescription>
  <Editor theme={theme}/>
  </DialogContent></Dialog></>
 }
+function Sample({art,id}:{art:Art;id:number}){
+ const ref=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  const ctx=ref.current?.getContext("2d");
+  if(ctx)draw(ctx,{...art,style:id},undefined,undefined,180);
+ },[art,id]);
+ return <canvas ref={ref} aria-hidden="true" className="mx-auto mb-1 h-24 w-full rounded-lg object-contain"/>
+}
 function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
+ const [gallery,expand]=useState(false);
+ const [family,browse]=useState(1);
  const [brief,type]=useState(theme);
  const [a,set]=useState(()=>invitation(theme));
  const [photo,bg]=useState<HTMLImageElement>();
@@ -56,6 +66,25 @@ function Editor({theme}:{theme:string}){
  <div className="flex shrink-0 flex-wrap justify-center gap-1">{["PNG","JPG","PDF","Acervo"].map(v=><button key={v} type="button" className={btn} disabled={v==="Acervo"&&!ready} onClick={()=>void output(v)}>{v}</button>)}</div>
  <p role="status" className="text-center text-xs">{message} {status}</p>
  <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1 text-sm">
+ <details className="rounded-xl border p-3" onToggle={e=>expand(e.currentTarget.open)}>
+  <summary className="cursor-pointer font-bold text-primary">Galeria · {styles.length*palettes.length} combinações</summary>
+  <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
+  <select aria-label="Família de modelos" className={box} value={family} onChange={e=>browse(+e.target.value)}>
+   {families.map((f,i)=><option key={f} value={i}>{f} · {i?8:12}</option>)}
+  </select>
+  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+  {gallery&&Array.from({length:family?8:12},(_,i)=>{
+    const id=family?12+(family-1)*8+i:i;
+    return <button type="button" aria-pressed={a.style===id} key={id} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15" onClick={()=>change({style:id})}>
+     <Sample art={a} id={id}/>{styles[id]?.split(" · ").pop()}
+    </button>
+  })}
+  </div>
+  <p className="mb-2 mt-3 text-xs">Paleta · {palettes[a.palette]?.[0]}</p>
+  <div className="grid grid-cols-6 gap-2">
+  {palettes.map(([label,background,second,accent],palette)=><button type="button" key={label} title={label} aria-label={label} aria-pressed={a.palette===palette} className="h-9 rounded-lg border aria-pressed:ring-2 aria-pressed:ring-primary" style={{background:"linear-gradient(125deg,"+background+","+second+" 68%,"+accent+" 69%)"}} onClick={()=>change({palette,background,second,accent})}/>)}
+  </div>
+ </details>
  <textarea className={box} placeholder="Convite para jovens, sábado às 18h, tema Vencendo o Medo, azul e dourado" value={brief} onChange={e=>type(e.target.value)}/>
  <button type="button" className={btn} disabled={!brief.trim()} onClick={()=>change(invitation(brief))}>Montar convite</button>
  <button type="button" className={btn} disabled={!previous.current.length} onClick={()=>set(previous.current.shift()!)}>Desfazer</button>

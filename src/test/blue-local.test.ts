@@ -6,7 +6,9 @@ describe("Assistente local",()=>{
   const v=invitation("Convite para jovens, sábado às 18h, tema Vencendo o Medo, azul e dourado");
   expect(v.title).toBe("Vencendo o Medo");
   expect(v.when).toBe("sábado às 18h");
-  expect(styles.length*palettes.length).toBe(120);
+  expect(new Set(styles).size).toBe(108);
+  expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
+  expect(styles.length*palettes.length).toBe(3240);
  });
  it("distribui até os minutos restantes",()=>{
   for(const duration of [5,7,15,59,60,93,240]){
