@@ -18,10 +18,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Prepare Android SDK already installed on runner
-        run: |
-          sdkmanager --version
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
       - name: Prepare isolated Capacitor shell
         run: |
           mkdir -p /tmp/bluana-android/www
