@@ -16,6 +16,14 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [customize, setCustomize] = useState(false);
+  const [referencesOpen, setReferencesOpen] = useState(false);
+  const [referenceInput, setReferenceInput] = useState("");
+  const [references, setReferences] = useState<string[]>([]);
+  const [showPreparation, setShowPreparation] = useState(true);
+  const [showProgress, setShowProgress] = useState(true);
+  const [summaryStatus, setSummaryStatus] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [checked, setChecked] = useState<boolean[]>([false,false,false,false,false]);
   const checklist = ["Conferir sequência do roteiro","Verificar fundos rápidos","Conferir volume do aparelho","Preparar referências bíblicas","Conferir avisos e anotações"];
@@ -59,13 +67,24 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   function play(i: number) {
     if (songs[i]) p.playQueue(songs, i, meeting.id);
   }
+  const summary = [meeting.name, new Date(start).toLocaleString("pt-BR"), `Duração da sessão: ${Math.floor(seconds/60)} min ${seconds%60} s`, `Faixas iniciadas: ${played.length}/${songs.length}`, ...played.map(i=>songs[i]?.title).filter(Boolean), "", "Referências bíblicas:", ...references, "", "Anotações:", notes || "Sem anotações"].join("\n");
+  function exportSummary(format: "txt" | "json" = "txt") {
+    const report = {version:1, meetingId:meeting.id, meetingName:meeting.name, startedAt:new Date(start).toISOString(), durationSeconds:seconds, totalTracks:songs.length, startedTracks:played.map(i=>({id:songs[i]?.id,title:songs[i]?.title})), references, notes, preparation:checklist.map((label,i)=>({label,checked:checked[i]}))};
+    const content = format === "json" ? JSON.stringify(report,null,2) : summary;
+    const url = URL.createObjectURL(new Blob([content], {type:format === "json" ? "application/json" : "text/plain;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href=url; link.download=`bluana-reuniao-${start}.${format}`; link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="flex h-[96dvh] w-[96vw] max-w-xl flex-col gap-2 overflow-y-auto rounded-2xl p-3">
       <DialogTitle className="pr-9 text-base flex items-center gap-2"><AudioLines className="size-5 text-primary"/> BluAna Command</DialogTitle>
-      <div className="rounded-xl border border-primary/30 bg-card p-3"><p className="text-xs text-muted-foreground">REUNIÃO AO VIVO</p><div className="flex items-center justify-between gap-2"><h2 className="font-bold">{meeting.name}</h2><span className="flex items-center gap-1 tabular-nums text-sm"><Timer className="size-4"/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</span></div><progress className="mt-2 h-2 w-full accent-blue-500" aria-label="Faixas iniciadas" max={Math.max(1,songs.length)} value={played.length}/><p className="text-xs text-muted-foreground">{played.length} de {songs.length} faixas iniciadas</p></div>
+      <div className="rounded-xl border border-primary/30 bg-card p-3"><p className="text-xs text-muted-foreground">REUNIÃO AO VIVO</p><div className="flex items-center justify-between gap-2"><h2 className="font-bold">{meeting.name}</h2><span className="flex items-center gap-1 tabular-nums text-sm"><Timer className="size-4"/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</span></div>{showProgress && <><progress className="mt-2 h-2 w-full accent-blue-500" aria-label="Faixas iniciadas" max={Math.max(1,songs.length)} value={played.length}/><p className="text-xs text-muted-foreground">{played.length} de {songs.length} faixas iniciadas</p></>}</div>
       <DialogDescription className="sr-only">Modo reunião. Fechar mantém o áudio.</DialogDescription>
-      <Button variant="outline" aria-expanded={preparing} onClick={()=>setPreparing(v=>!v)}>{preparing?"Fechar preparação":"Preparar reunião"} · {checked.filter(Boolean).length}/{checklist.length}</Button>
-      {preparing && <section aria-label="Conferência da reunião" className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Lista de preparação</h2><p className="text-xs text-muted-foreground">Conferência manual desta sessão. Não altera o roteiro nem o áudio.</p>{checklist.map((item,i)=><label key={item} className="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-blue-500" checked={checked[i]} onChange={e=>{const value=e.target.checked;setChecked(old=>old.map((v,j)=>j===i?value:v));}}/>{item}</label>)}<Button variant="outline" size="sm" onClick={()=>setChecked(checklist.map(()=>false))}>Limpar conferência</Button></section>}
+      <Button variant="outline" aria-expanded={customize} onClick={()=>setCustomize(v=>!v)}>Personalizar painel</Button>
+      {customize && <section className="space-y-2 rounded-xl border bg-card p-3" aria-label="Personalizar painel"><p className="text-xs text-muted-foreground">Preferências desta sessão. Os controles essenciais permanecem disponíveis.</p>{[{label:"Indicador de progresso",value:showProgress,set:setShowProgress},{label:"Preparação",value:showPreparation,set:setShowPreparation},{label:"Anotações abertas",value:showNotes,set:setShowNotes},{label:"Mesa de áudio aberta",value:showAudio,set:setShowAudio}].map(item=><label key={item.label} className="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-blue-500" checked={item.value} onChange={e=>item.set(e.target.checked)}/>{item.label}</label>)}<Button variant="outline" size="sm" onClick={()=>{setShowProgress(true);setShowPreparation(true);setShowNotes(false);setShowAudio(false);}}>Restaurar painel</Button></section>}
+      {showPreparation && <Button variant="outline" aria-expanded={preparing} onClick={()=>setPreparing(v=>!v)}>{preparing?"Fechar preparação":"Preparar reunião"} · {checked.filter(Boolean).length}/{checklist.length}</Button>}
+      {showPreparation && preparing && <section aria-label="Conferência da reunião" className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Lista de preparação</h2><p className="text-xs text-muted-foreground">Conferência manual desta sessão. Não altera o roteiro nem o áudio.</p>{checklist.map((item,i)=><label key={item} className="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-blue-500" checked={checked[i]} onChange={e=>{const value=e.target.checked;setChecked(old=>old.map((v,j)=>j===i?value:v));}}/>{item}</label>)}<Button variant="outline" size="sm" onClick={()=>setChecked(checklist.map(()=>false))}>Limpar conferência</Button></section>}
       <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-950 p-3 text-white">
         <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || (current ? `${meetingStageLabel(meeting,current.category)} · ${current.title}` : "Roteiro pronto")}</p>
         <p className="truncate text-xs">{p.prayerBackground && current ? "Retomar · " + current.title :
@@ -104,6 +123,10 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
         </Button>
         <Button className="h-14" variant="outline" aria-label="Próxima" disabled={!current || !next} onClick={() => play(index+1)}><SkipForward /></Button>
       </div>
+      <Button variant="outline" aria-expanded={referencesOpen} onClick={()=>setReferencesOpen(v=>!v)}>Referências bíblicas · {references.length}</Button>
+      {referencesOpen && <section className="space-y-2 rounded-xl border bg-card p-3"><h2 className="font-bold">Referências da reunião</h2><p className="text-xs text-muted-foreground">Organize as passagens para consulta. As referências são incluídas no resumo exportado.</p><label className="block text-sm">Nova referência<input className="mt-1 w-full rounded-lg border bg-background p-2" value={referenceInput} maxLength={160} placeholder="Ex.: João 14:26" onChange={e=>setReferenceInput(e.target.value)}/></label><Button disabled={!referenceInput.trim() || references.length>=50 || references.includes(referenceInput.trim())} onClick={()=>{setReferences(old=>[...old,referenceInput.trim()]);setReferenceInput("");}}>Adicionar referência</Button>{references.map((ref,i)=><div key={ref} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="min-w-0 break-words text-sm">{ref}</span><Button variant="ghost" size="sm" aria-label={`Remover ${ref}`} onClick={()=>setReferences(old=>old.filter((_,j)=>j!==i))}>Remover</Button></div>)}</section>}
+      <Button variant="outline" aria-expanded={summaryOpen} onClick={()=>{setSummaryOpen(v=>!v);setSummaryStatus("");}}>Resumo da reunião</Button>
+      {summaryOpen && <section className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Resumo da sessão</h2><p className="text-xs text-muted-foreground">Copie ou exporte antes de fechar. Esta ação não encerra a reprodução.</p><pre className="whitespace-pre-wrap break-words text-sm">{summary}</pre><div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setSummaryStatus("Resumo copiado.");}catch{setSummaryStatus("Não foi possível copiar. Use exportar.");}}}>Copiar resumo</Button><Button onClick={()=>exportSummary("txt")}>Exportar TXT</Button><Button variant="outline" onClick={()=>exportSummary("json")}>Exportar dados (JSON)</Button></div><p role="status" className="text-xs">{summaryStatus}</p></section>}
     </DialogContent>
   </Dialog>;
 }
