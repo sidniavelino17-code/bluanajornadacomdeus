@@ -102,7 +102,7 @@ function Frame() {
             className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {tabs.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
+                className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5" aria-hidden="true" />
                 <span className="text-center leading-tight">{look.labels[item.to]||item.label}</span>
