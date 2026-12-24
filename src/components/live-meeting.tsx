@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioLines } from "lucide-react";
+import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioLines, VolumeX, Copy, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PrayerShortcuts } from "@/components/prayer-shortcuts";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,9 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const [notes, setNotes] = useState("");
   const [showNotes, setShowNotes] = useState(false);
   const [focus, setFocus] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [showAudio, setShowAudio] = useState(false);
   const [start] = useState(Date.now);
   const [seconds, setSeconds] = useState(0);
   const row = useRef<HTMLButtonElement>(null);
@@ -23,8 +26,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const next = songs[index + 1];
   const [played, setPlayed] = useState<number[]>([]);
   useEffect(() => {
-    if (same && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
-  }, [same, index, p.isPlaying, p.prayerBackground]);
+    if (same && index >= 0 && index < songs.length && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
+  }, [same, index, songs.length, p.isPlaying, p.prayerBackground]);
   useEffect(() => {
     const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
     let alive = true;
@@ -71,7 +74,7 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
         </Button>
       </div>
       <div className="grid grid-cols-2 gap-2"><Button variant="outline" aria-pressed={showNotes} onClick={()=>setShowNotes(v=>!v)}><NotebookPen className="size-4"/> Anotações</Button><Button variant="outline" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?"Mostrar roteiro":"Concentração"}</Button></div>
-      {showNotes && <label className="text-sm">Anotações temporárias<textarea className="mt-1 w-full rounded-lg border bg-background p-2" rows={3} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Notas desta sessão (não são salvas)"/></label>}
+      {showNotes && <label className="text-sm">Anotações temporárias<textarea className="mt-1 w-full rounded-lg border bg-background p-2" rows={3} value={notes} onChange={e=>{setNotes(e.target.value);setCopied(false);setCopyError(false);}} placeholder="Notas desta sessão (não são salvas)"/><Button type="button" variant="outline" size="sm" disabled={!notes.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(notes);setCopied(true);setCopyError(false);}catch{setCopyError(true);}}}><Copy className="size-4"/>{copied?"Copiado":"Copiar notas"}</Button>{copyError && <span role="status" className="block text-xs">Não foi possível copiar automaticamente. Selecione o texto para copiar.</span>}</label>}
       <div hidden={focus} className="min-h-32 flex-1 space-y-1 overflow-y-auto overscroll-contain">
         {songs.map((song,i) => <button key={i} ref={index === i ? row : undefined}
           aria-current={index === i ? "true" : undefined} onClick={() => i === index ? p.toggle() : play(i)}
@@ -83,6 +86,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       <div className="[&_section]:mt-0 [&_section]:p-2 [&_h2]:text-sm [&_section>div:nth-child(2)]:mt-1 [&_section>div:nth-child(2)>button]:min-h-12 [&_section>div:nth-child(2)>button]:gap-1 [&_section>div:nth-child(2)>button]:py-2 [&_section>div:nth-child(2)_svg]:hidden [&_section>p]:hidden [&_section>button]:mt-1 [&_section>button]:min-h-9">
         <PrayerShortcuts meetingId={meeting.id} live />
       </div>
+      <div className="grid grid-cols-2 gap-2"><Button variant="outline" aria-pressed={showAudio} onClick={()=>setShowAudio(v=>!v)}><Volume2 className="size-4"/> Mesa de áudio</Button><Button variant="outline" disabled={!p.isPlaying && !p.loading && !p.fading} onClick={()=>p.pause()}><ShieldCheck className="size-4"/> Pausa imediata</Button></div>
+      {showAudio && <div className="grid grid-cols-2 gap-2 rounded-xl border p-2"><Button variant="outline" aria-pressed={p.muted} onClick={()=>p.toggleMute()}><VolumeX className="size-4"/>{p.muted?"Restaurar som":"Silenciar"}</Button><Button variant="outline" disabled={!p.isPlaying && !p.fading} onClick={()=>p.fading?p.cancelFade():p.fadeOutForPrayer()}>{p.fading?"Cancelar redução":"Reduzir e pausar"}</Button>{[0.25,0.5,0.75,1].map(v=><Button key={v} variant="outline" size="sm" disabled={p.fading || p.loading} onClick={()=>p.setVolume(v,true)}>{Math.round(v*100)}%</Button>)}</div>}
       <label className="flex items-center gap-3 text-sm"><Volume2 className="size-4"/>{p.prayerBackground ? "Fundo" : "Volume"}
         <input className="h-9 min-w-0 flex-1 accent-blue-500" type="range" value={p.muted ? 0 : p.volume} disabled={p.fading || p.loading}
           min="0" max="1" step="0.01" onChange={e => p.setVolume(Number(e.target.value), true)}/>
