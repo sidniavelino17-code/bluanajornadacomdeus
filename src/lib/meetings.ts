@@ -52,17 +52,53 @@ export const FJU_CATEGORIES: readonly MeetingCategory[] = [
   { id: "fju-busca", label: "Música de Busca", tone: "blue", icon: "flame" },
 ];
 
+const EXTRA_CATEGORIES: readonly MeetingCategory[] = [
+ {id:"clamor",label:"Clamor",tone:"blue",icon:"hands"},
+ {id:"corinhos",label:"Corinhos",tone:"blue",icon:"sparkles"},
+ {id:"pos-palestra",label:"Oração Pós Palestra",tone:"blue",icon:"hands"},
+ {id:"entrega",label:"Oração de Entrega",tone:"blue",icon:"hands"},
+ {id:"familia-casais",label:"Oração Pela Família/ Casais",tone:"blue",icon:"hands"},
+ {id:"milagre",label:"Oração Milagre",tone:"blue",icon:"hands"},
+ {id:"familia",label:"Família",tone:"blue",icon:"hands"},
+ {id:"fogueira-santa",label:"Entrega (Fogueira Santa)",tone:"blue",icon:"flame"},
+];
 export const ALL_CATEGORIES: readonly MeetingCategory[] = [
   ...STANDARD_CATEGORIES,
   ...FJU_CATEGORIES,
+  ...EXTRA_CATEGORIES,
 ];
 
 export function getMeeting(id: string): Meeting | undefined {
   return MEETINGS.find((m) => m.id === id);
 }
 
+const STAGES: Record<string, readonly (readonly [string,string])[]> = {
+ prosperidade:[["inicio","Início"],["clamor","Clamor"],["primicias","Primícias/Oferta"],["pos-palestra","Oração Pós Palestra"]],
+ "corrente-70":[["inicio","Início"],["corinhos","Corinhos"],["entrega","Oração de Entrega"]],
+ "estudo-palavra":[["inicio","Início da Reunião"],["primicias","Primícias"],["busca","Busca"],["pos-busca","Pós Busca"]],
+ "terapia-amor":[["inicio","Início da Reunião"],["familia-casais","Oração Pela Família/ Casais"],["primicias","Primícias/Oferta"],["busca","Busca"]],
+ "ponto-luz":[["inicio","Início"],["corinhos","Corinhos"],["primicias","Primícias/Oferta"],["entrega","Oração de Entrega"]],
+ "jejum-coletivo":[["inicio","Clamor/início"],["primicias","Primícias"],["entrega","Oração de Entrega"]],
+ "reuniao-familia":[["inicio","Início da Reunião"],["milagre","Oração Milagre"],["familia","Família"],["primicias","Primícias"],["fogueira-santa","Entrega (Fogueira Santa)"],["busca","Busca"],["pos-busca","Pós Busca"]],
+ fju:[["fju-inicio","Início"],["fju-agitacao","Agitação"],["fju-busca","Busca"]],
+};
+export function isIndependentCategory(id: string): boolean {
+ return id === "antes" || id === "fundos-oracao" || id === "fju-brincadeiras";
+}
+export function roteiroCategories(meeting: Meeting): MeetingCategory[] {
+ return (STAGES[meeting.id] ?? []).flatMap(([id,label])=>{
+  const category=ALL_CATEGORIES.find(c=>c.id===id);
+  return category?[{...category,label}]:[];
+ });
+}
 export function categoriesFor(meeting: Meeting): readonly MeetingCategory[] {
-  return meeting.kind === "fju" ? FJU_CATEGORIES : STANDARD_CATEGORIES;
+ const stages=roteiroCategories(meeting);
+ const before=STANDARD_CATEGORIES.filter(c=>c.id==="antes");
+ const extras=(meeting.kind==="fju"?FJU_CATEGORIES:STANDARD_CATEGORIES).filter(c=>c.id!=="antes"&&!stages.some(s=>s.id===c.id));
+ return [...before,...stages,...extras];
+}
+export function meetingStageLabel(meeting: Meeting | undefined, id: string): string {
+ return (meeting && roteiroCategories(meeting).find(c=>c.id===id)?.label) || categoryLabel(id);
 }
 
 export function categoryLabel(id: string): string {
