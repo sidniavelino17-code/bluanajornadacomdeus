@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {invitation,styles,palettes} from "../lib/blue-art";
+import {invitation,styles,palettes,layouts,designAt,designNumber,totalDesigns} from "../lib/blue-art";
 import {localPlan} from "../lib/blue-local";
 describe("Assistente local",()=>{
  it("interpreta o convite sem enviar dados",()=>{
@@ -8,7 +8,9 @@ describe("Assistente local",()=>{
   expect(v.when).toBe("sábado às 18h");
   expect(new Set(styles).size).toBe(108);
   expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
-  expect(styles.length*palettes.length).toBe(3240);
+  expect(new Set(layouts).size).toBe(18);
+  expect(totalDesigns).toBe(58320);
+  for(let n=1;n<=totalDesigns;n++)if(designNumber(designAt(n))!==n)throw new Error(String(n));
  });
  it("distribui até os minutos restantes",()=>{
   for(const duration of [5,7,15,59,60,93,240]){

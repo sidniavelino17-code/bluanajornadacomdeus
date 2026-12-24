@@ -88,13 +88,26 @@ export const palettes=[
  ["Açaí","#200e22","#5b2c53","#d8ffa2"],["Fogo","#230608","#a32b10","#ffde72"],["Floresta azul","#031427","#146b69","#b8faff"],["Cobre","#170e19","#654235","#ffbc90"],["Neon","#0b061e","#3f187c","#49ffdd"],
  ["Aço","#0b1521","#425468","#eaf4ff"],["Aurora","#120a29","#225284","#86ffbb"],["Oliva","#101907","#495328","#fff2b2"],["Framboesa","#260922","#861952","#ffd3ba"],["Catedral","#051828","#263458","#f4daaf"]
 ] as const;
+export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
+export const totalDesigns=styles.length*palettes.length*layouts.length;
+export function designAt(code:number){
+ if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
+ const index=code-1,palette=index%palettes.length;
+ const style=Math.floor(index/palettes.length)%styles.length;
+ const layout=Math.floor(index/(styles.length*palettes.length));
+ const [,background,second,accent]=palettes[palette]!;
+ return {style,palette,layout,background,second,accent};
+}
+export function designNumber(a:Pick<Art,"style"|"palette"|"layout">){
+ return (a.layout*styles.length+a.style)*palettes.length+a.palette+1;
+}
 export function invitation(input:string){
  const s=input.trim();
  const title=s.match(/(?:tema|título)\s*[:“"']*\s*([^,;”"']+)/i)?.[1]?.replace(/\s+(?:usando|nas cores|com as cores)\s+.*/i,"").trim();
  const when=s.match(/(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?:-feira)?(?:\s+às?\s+\d{1,2}(?:h|:)\d{0,2})?/i)?.[0]??s.match(/\d{1,2}(?:h|:)\d{0,2}/)?.[0];
  const color=/dourad/i.test(s)?0:Math.max(0,palettes.findIndex(p=>s.toLowerCase().includes(p[0].toLowerCase())));
  const p=palettes[color]!;
- return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
+ return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
 }
 export type Art=ReturnType<typeof invitation>;
 export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,logo?:HTMLImageElement,thumb=0){
@@ -133,6 +146,67 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   }
  }
  c.restore();
+ c.textAlign=a.align?"left":"center";c.textBaseline="middle";
+ let x=a.align?w*.09:w*.5;
+ let width=.82;
+ function block(text:string,y:number,size:number,height:number,color:string,weight=700){
+  if(!text.trim())return;
+  let fs=size*u,lines:string[]=[];
+  for(;fs>=6;fs-=2){
+   c.font=weight+" "+fs+"px "+a.font;lines=[];
+   let line="";
+   for(const word of text.trim().split(/\s+/)){
+    const next=(line+" "+word).trim();
+    if(line&&c.measureText(next).width>w*width){lines.push(line);line=word}else line=next;
+   }
+   lines.push(line);
+   if(lines.length*fs*1.1<=h*height&&lines.every(v=>c.measureText(v).width<=w*width))break;
+  }
+  c.fillStyle=color;
+  lines.forEach((l,i)=>c.fillText(l,x,h*y+(i-(lines.length-1)/2)*fs*1.1,w*width));
+ }
+ const k=a.layout;
+ const mid=Math.max(k===0?.35:.36,Math.min(.53,a.offset/100));
+ const top=mid-.228;
+ let eventY=top,titleY=mid-.03,markY=mid+.15,dateY=mid+.225,placeY=mid+.32,endY=mid+.425;
+ let titleSize=.116,dateSize=.058;
+ let left=[1,6,9,12,17].includes(k);
+ let titleColor=a.ink,dateColor=a.accent;
+ function band(y:number,height:number,start=0,length=1,opacity=.88,color=a.background){
+  c.save();c.globalAlpha=opacity;c.fillStyle=color;c.fillRect(w*start,h*(y-height/2),w*length,h*height);c.restore();
+ }
+ function rule(y:number,start=.09,length=.82){band(y,.002,start,length,.85,a.accent)}
+ function side(l:number,y:number,len:number){
+  c.fillStyle=a.accent;c.fillRect(w*l,y*h,.006*u,h*len);
+ }
+ c.save();
+ switch(k){
+  case 1:rule(top-.05);rule(mid+.135);titleSize=.135;break;
+  case 2:band(top,.092);rule(top+.046,0,1);break;
+  case 3:if(a.when){band(dateY,.101,.06,.88,1,a.accent);dateColor=a.background;dateSize=.071}else{rule(mid+.15,.09,.3);rule(mid+.15,.61,.3)}break;
+  case 4:band(mid-.047,.42,.045,.91,.74);rule(top-.04,.05,.9);markY=mid+.165;break;
+  case 5:rule(top+.05,.26,.48);rule(mid+.37,.32,.36);titleSize=.102;break;
+  case 6:band(top,.08,.05,.9);side(.052,top-.04,.08);titleSize=.148;titleColor=a.accent;dateColor=a.ink;break;
+  case 7:band(titleY,.31,0,1,.72);rule(titleY-.155,0,1);rule(titleY+.155,0,1);titleSize=.15;break;
+  case 8:band(mid+.275,.2,.035,.93,.9);side(.035,mid+.175,.2);side(.958,mid+.175,.2);dateSize=.067;break;
+  case 9:width=.72;side(.066,top-.04,.7);rule(mid+.365,.09,.24);break;
+  case 10:
+   band(mid+.29,.31,.055,.89,.85);
+   for(let n=0;n<24;n++)rule(mid+.134,.058+n*.037,.021);
+   markY=mid+.17;dateY=mid+.24;placeY=mid+.335;endY=mid+.405;break;
+  case 11:band(mid+.29,.34,0,1,.85);rule(mid+.12,0,1);markY=mid+.163;break;
+  case 12:band(endY,.075);rule(endY-.04,0,1);titleSize=.095;break;
+  case 13:
+   side(.052,top-.04,.13);rule(top-.04,.052,.23);
+   side(.946,mid+.33,.13);rule(mid+.46,.718,.23);break;
+  case 14:
+   if(a.when){dateY=top;eventY=mid+.225}
+   rule(top+.05,.14,.72);rule(top-.05,.14,.72);break;
+  case 15:band(top,.09,.065,.87,.9);rule(top-.045,.065,.87);rule(top+.045,.065,.87);titleSize=.126;break;
+  case 16:rule(mid+.15,.09,.31);rule(mid+.15,.6,.31);titleSize=.09;dateSize=.045;break;
+  case 17:band(mid-.03,.32,.035,.93,.83);side(.035,mid-.19,.32);rule(dateY+.048,.09,.36);titleSize=.125;break;
+ }
+ c.restore();
  if(logo){
   const z=u*a.logoSize/100/Math.max(logo.width,logo.height);
   const lw=logo.width*z,lh=logo.height*z;
@@ -145,32 +219,20 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   }
   c.drawImage(layer,w*a.logoX/100-lw/2,h*a.logoY/100-lh/2);
  }
- c.textAlign=a.align?"left":"center";c.textBaseline="middle";
- const x=a.align?w*.09:w*.5;
- function block(text:string,y:number,size:number,height:number,color:string,weight=700){
-  if(!text.trim())return;
-  let fs=size*u,lines:string[]=[];
-  for(;fs>=6;fs-=2){
-   c.font=weight+" "+fs+"px "+a.font;lines=[];
-   let line="";
-   for(const word of text.trim().split(/\s+/)){
-    const next=(line+" "+word).trim();
-    if(line&&c.measureText(next).width>w*.82){lines.push(line);line=word}else line=next;
-   }
-   lines.push(line);
-   if(lines.length*fs*1.1<=h*height&&lines.every(v=>c.measureText(v).width<=w*.82))break;
-  }
-  c.fillStyle=color;
-  lines.forEach((l,i)=>c.fillText(l,x,h*y+(i-(lines.length-1)/2)*fs*1.1,w*.82));
+ function align(start:boolean){
+  c.textAlign=start?"left":"center";x=start?w*.09:w*.5;
  }
  if(a.shadow){c.shadowColor="#0009";c.shadowBlur=14*ratio;c.shadowOffsetY=5*ratio}
- const mid=a.offset/100;
- block(a.kicker.toLocaleUpperCase("pt-BR"),mid-.228,.036,.065,a.accent);
- block(a.title,mid-.03,.116*a.scale/100,.285,a.ink,900);
- block(a.mark,mid+.15,.04,.045,a.accent);
- block(a.when,mid+.225,.058,.085,a.accent);
- block(a.where,mid+.32,.034,.084,a.ink);
- block(a.footer,mid+.425,.031,.06,a.ink,500);
+ align(a.align||left);
+ block(a.kicker.toLocaleUpperCase("pt-BR"),eventY,.036,.065,a.accent);
+ block(a.title,titleY,titleSize*a.scale/100,.28,titleColor,900);
+ if([6,12,17].includes(k))align(a.align);
+ if(k===16)align(false);
+ block(a.mark,markY,.04,.045,a.accent);
+ if(k===16)align(a.align);
+ block(a.when,dateY,dateSize,.082,dateColor);
+ block(a.where,placeY,.034,.079,a.ink);
+ block(a.footer,endY,.031,.06,a.ink,500);
 }
 export function printFile(jpeg:Uint8Array,w:number,h:number){
  const out:BlobPart[]=[];const offsets=[0];let size=0;

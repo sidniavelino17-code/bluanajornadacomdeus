@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -12,7 +12,7 @@ export function Designer({theme="",label="Designer",initial=false}:{theme?:strin
  <Dialog open={open} onOpenChange={toggle}>
  <DialogContent className="flex max-h-[94dvh] w-[96vw] flex-col gap-2 overflow-hidden rounded-2xl p-3 sm:max-w-3xl">
  <DialogTitle>BluAna Designer</DialogTitle>
- <DialogDescription>Arte no aparelho · {styles.length} estilos e {palettes.length} paletas</DialogDescription>
+ <DialogDescription>Arte no aparelho · {styles.length} estilos · {palettes.length} paletas · {layouts.length} layouts</DialogDescription>
  <Editor theme={theme}/>
  </DialogContent></Dialog></>
 }
@@ -26,6 +26,13 @@ function Sample({art,id}:{art:Art;id:number}){
 }
 function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
+ const [code,enter]=useState("");
+ function choose(number:number){
+   if(!Number.isInteger(number)||number<1||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
+   const next=designAt(number);
+   browse(next.style<12?0:1+Math.floor((next.style-12)/8));
+   change(next);enter("");
+ }
  const [gallery,expand]=useState(false);
  const [family,browse]=useState(1);
  const [brief,type]=useState(theme);
@@ -66,8 +73,22 @@ function Editor({theme}:{theme:string}){
  <div className="flex shrink-0 flex-wrap justify-center gap-1">{["PNG","JPG","PDF","Acervo"].map(v=><button key={v} type="button" className={btn} disabled={v==="Acervo"&&!ready} onClick={()=>void output(v)}>{v}</button>)}</div>
  <p role="status" className="text-center text-xs">{message} {status}</p>
  <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1 text-sm">
+ <div className="flex items-center justify-between gap-2">
+  <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
+  <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
+ </div>
+ <label className="block">Layout do texto
+  <select className={box} value={a.layout} onChange={e=>change({layout:+e.target.value})}>
+    {layouts.map((label,i)=><option key={label} value={i}>{label}</option>)}
+  </select>
+ </label>
  <details className="rounded-xl border p-3" onToggle={e=>expand(e.currentTarget.open)}>
-  <summary className="cursor-pointer font-bold text-primary">Galeria · {styles.length*palettes.length} combinações</summary>
+  <summary className="cursor-pointer font-bold text-primary">Galeria · {totalDesigns.toLocaleString("pt-BR")} combinações</summary>
+  <div className="mt-2 flex items-center gap-2">
+   <input className={box} inputMode="numeric" aria-label="Número do modelo" placeholder="Nº do modelo" value={code} onChange={e=>enter(e.target.value.replace(/\D/g,""))}/>
+   <button className={btn} type="button" onClick={()=>choose(Number(code))}>Aplicar</button>
+  </div>
+  <p className="mt-2 text-xs">O número recupera estilo, layout e paleta padrão. Textos, fotos e logo continuam na arte.</p>
   <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
   <select aria-label="Família de modelos" className={box} value={family} onChange={e=>browse(+e.target.value)}>
    {families.map((f,i)=><option key={f} value={i}>{f} · {i?8:12}</option>)}
