@@ -5,7 +5,7 @@ import { PrayerShortcuts } from "@/components/prayer-shortcuts";
 import { Button } from "@/components/ui/button";
 import { usePlayer } from "@/lib/player";
 import type { Song } from "@/lib/library";
-import { categoryLabel, type Meeting } from "@/lib/meetings";
+import { meetingStageLabel, type Meeting } from "@/lib/meetings";
 
 export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs: Song[]; close: () => void }) {
   const p = usePlayer();
@@ -55,10 +55,10 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       <DialogTitle className="pr-9 text-base">{meeting.name} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</DialogTitle>
       <DialogDescription className="sr-only">Modo reunião. Fechar mantém o áudio.</DialogDescription>
       <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-950 p-3 text-white">
-        <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || current?.title || "Roteiro pronto"}</p>
+        <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || (current ? `${meetingStageLabel(meeting,current.category)} · ${current.title}` : "Roteiro pronto")}</p>
         <p className="truncate text-xs">{p.prayerBackground && current ? "Retomar · " + current.title :
           !manual && same && p.shuffle ? "Aleatório ativo" : !manual && same && p.repeat === "one" ? "Repetir faixa" :
-          "A seguir · " + (next?.title ?? (!manual && p.repeat === "all" ? songs[0]?.title : "Fim do roteiro"))}</p>
+          "A seguir · " + ((next ? `${meetingStageLabel(meeting,next.category)} · ${next.title}` : undefined) ?? (!manual && p.repeat === "all" ? songs[0]?.title : "Fim do roteiro"))}</p>
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
         <span>{songs.length} faixas</span>
@@ -70,7 +70,7 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
         {songs.map((song,i) => <button key={i} ref={index === i ? row : undefined}
           aria-current={index === i ? "true" : undefined} onClick={() => i === index ? p.toggle() : play(i)}
           className={"flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left " + (index === i ? "bg-primary text-primary-foreground" : i === index + 1 ? "border border-primary/60 bg-primary/10" : "bg-card")}>
-          <span>{played.includes(i) && i !== index ? "✓" : i+1}</span><span className="min-w-0"><span className="block truncate text-xs opacity-80">{categoryLabel(song.category)}</span>
+          <span>{played.includes(i) && i !== index ? "✓" : i+1}</span><span className="min-w-0"><span className="block truncate text-xs opacity-80">{meetingStageLabel(meeting,song.category)}</span>
           <span className="block truncate font-semibold">{song.title}</span></span>
         </button>)}
       </div>
