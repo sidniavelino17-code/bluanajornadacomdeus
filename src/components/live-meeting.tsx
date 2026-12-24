@@ -7,7 +7,11 @@ import { usePlayer } from "@/lib/player";
 import type { Song } from "@/lib/library";
 import { meetingStageLabel, type Meeting } from "@/lib/meetings";
 
-export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs: Song[]; close: () => void }) {
+type HistoryEntry = {id: number; name: string; date: string; summary: string};
+function readHistory(key: string): HistoryEntry[] {
+  try { const data: unknown = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(data) ? data.filter((v): v is HistoryEntry => !!v && typeof v.id === "number" && typeof v.name === "string" && typeof v.date === "string" && typeof v.summary === "string").slice(0,100) : []; } catch { return []; }
+}
+export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Meeting; songs: Song[]; close: () => void; userEmail: string }) {
   const p = usePlayer();
   const [manual, setManual] = useState(false);
   const [notes, setNotes] = useState("");
@@ -17,6 +21,13 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const [copyError, setCopyError] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const historyKey = "bluana:command-history:v1:" + userEmail;
+  const [historyOpen,setHistoryOpen] = useState(false);
+  const [history,setHistory] = useState<HistoryEntry[]>(()=>readHistory(historyKey));
+  const [search,setSearch] = useState("");
+  const [selected,setSelected] = useState<number|null>(null);
+  const [historyStatus,setHistoryStatus] = useState("");
+  function persistHistory(next: HistoryEntry[]) { try { localStorage.setItem(historyKey,JSON.stringify(next)); setHistory(next); setHistoryStatus("Histórico atualizado neste navegador."); } catch { setHistoryStatus("Não foi possível salvar. Exporte o relatório para guardar uma cópia."); } }
   const [customize, setCustomize] = useState(false);
   const [referencesOpen, setReferencesOpen] = useState(false);
   const [referenceInput, setReferenceInput] = useState("");
@@ -125,6 +136,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       </div>
       <Button variant="outline" aria-expanded={referencesOpen} onClick={()=>setReferencesOpen(v=>!v)}>Referências bíblicas · {references.length}</Button>
       {referencesOpen && <section className="space-y-2 rounded-xl border bg-card p-3"><h2 className="font-bold">Referências da reunião</h2><p className="text-xs text-muted-foreground">Organize as passagens para consulta. As referências são incluídas no resumo exportado.</p><label className="block text-sm">Nova referência<input className="mt-1 w-full rounded-lg border bg-background p-2" value={referenceInput} maxLength={160} placeholder="Ex.: João 14:26" onChange={e=>setReferenceInput(e.target.value)}/></label><Button disabled={!referenceInput.trim() || references.length>=50 || references.includes(referenceInput.trim())} onClick={()=>{setReferences(old=>[...old,referenceInput.trim()]);setReferenceInput("");}}>Adicionar referência</Button>{references.map((ref,i)=><div key={ref} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="min-w-0 break-words text-sm">{ref}</span><Button variant="ghost" size="sm" aria-label={`Remover ${ref}`} onClick={()=>setReferences(old=>old.filter((_,j)=>j!==i))}>Remover</Button></div>)}</section>}
+      <Button variant="outline" aria-expanded={historyOpen} onClick={()=>{setHistoryOpen(v=>!v);setHistory(readHistory(historyKey));}}>BluAna History</Button>
+      {historyOpen && <section className="space-y-2 rounded-xl border bg-card p-3"><h2 className="font-bold">Histórico local</h2><p className="text-xs text-muted-foreground">Até 100 relatórios neste navegador, separados por conta. Não sincroniza entre aparelhos.</p><Button disabled={!userEmail || (history.length>=100 && !history.some(v=>v.id===start))} onClick={()=>persistHistory([{id:start,name:meeting.name,date:new Date(start).toISOString(),summary},...history.filter(v=>v.id!==start)])}>Salvar resumo desta sessão</Button><p role="status" className="text-xs">{historyStatus}</p><input aria-label="Pesquisar histórico" className="w-full rounded-lg border bg-background p-2" placeholder="Pesquisar reunião ou data" value={search} onChange={e=>setSearch(e.target.value)}/>{history.filter(v=>(v.name+" "+new Date(v.date).toLocaleDateString("pt-BR")).toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(v=><div key={v.id} className="space-y-2 rounded-lg border p-2"><Button variant="ghost" className="w-full justify-start whitespace-normal" onClick={()=>setSelected(old=>old===v.id?null:v.id)}>{v.name} · {new Date(v.date).toLocaleDateString("pt-BR")}</Button>{selected===v.id && <><pre className="whitespace-pre-wrap break-words text-sm">{v.summary}</pre><Button variant="outline" onClick={()=>{if(window.confirm("Excluir este relatório local?"))persistHistory(history.filter(x=>x.id!==v.id));}}>Excluir relatório</Button></>}</div>)}</section>}
       <Button variant="outline" aria-expanded={summaryOpen} onClick={()=>{setSummaryOpen(v=>!v);setSummaryStatus("");}}>Resumo da reunião</Button>
       {summaryOpen && <section className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Resumo da sessão</h2><p className="text-xs text-muted-foreground">Copie ou exporte antes de fechar. Esta ação não encerra a reprodução.</p><pre className="whitespace-pre-wrap break-words text-sm">{summary}</pre><div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setSummaryStatus("Resumo copiado.");}catch{setSummaryStatus("Não foi possível copiar. Use exportar.");}}}>Copiar resumo</Button><Button onClick={()=>exportSummary("txt")}>Exportar TXT</Button><Button variant="outline" onClick={()=>exportSummary("json")}>Exportar dados (JSON)</Button></div><p role="status" className="text-xs">{summaryStatus}</p></section>}
     </DialogContent>
