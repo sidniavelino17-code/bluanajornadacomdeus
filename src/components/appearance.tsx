@@ -3,6 +3,13 @@ import {Palette,ArrowUp,ArrowDown} from "lucide-react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
 
 const layouts=["BluAna original","Painel","Galeria","Lista rápida","Mosaico","Ilha","Agenda compacta","Vitrine","Estúdio","Leitura","Atalhos","Palco","Central"];
+const premiumFamilies=["Relevo 3D","Vidro","Minimalista","Neon","Executivo"];
+const premiumShapes=["Suave","Redondo","Retangular","Cápsula","Clássico"];
+const premiumColumns=[2,3,4,1];
+const premiumLayouts=Array.from({length:100},(_,i)=>({
+  name:premiumFamilies[Math.floor(i/20)]+" · "+premiumShapes[Math.floor(i/4)%5]+" · "+premiumColumns[i%4]+" col.",
+  finish:Math.floor(i/20),shape:Math.floor(i/4)%5,columns:premiumColumns[i%4],
+}));
 const colors=["Padrão","Azul céu","Turquesa","Lilás","Dourado"];
 const tones=["","#77caff","#57e2d1","#c5acff","#ffcf72"];
 const navs=["Rodapé","Flutuante","Topo","Faixa rolável"];
@@ -10,8 +17,9 @@ const grids=["Original","Lista","Duas colunas","Destaque"];
 const corners=["Padrão","Retos","Suaves","Redondos"];
 const density=["Padrão","Compacto","Espaçoso"];
 const sizes=["Padrão","Maior","Extra grande"];
-function preset(id:number){
+function preset(id:number):{id:number;nav:number;grid:number;color:number;radius:number;space:number;size:number;mascot:boolean;motion:boolean;order:number[]}{
   const k=Math.max(0,id-1);
+  if(id>=layouts.length)return {...preset(0),id};
   return {id,nav:Math.floor(k/3),grid:id?k%3+1:0,color:id?[1,2,3,1,4,2,3,1,4,2,1,3][k]:0,
     radius:id?k%3+1:0,space:id?(k%3===0?1:2):0,size:0,mascot:true,motion:true,order:[0,1,2,3,4,5]};
 }
@@ -19,8 +27,8 @@ type Look=ReturnType<typeof preset>;
 function read(key:string){
   try{
     const v=JSON.parse(localStorage.getItem(key)||"null");
-    if(v&&Number.isInteger(v.id)&&layouts[v.id]&&Array.isArray(v.order)&&v.order.slice().sort().join()==="0,1,2,3,4,5"&&v.order.every(Number.isInteger)
-      &&["nav","grid","color","radius","space","size"].every(k=>Number.isInteger(v[k])))return v as Look;
+    if(v&&Number.isInteger(v.id)&&(layouts[v.id]||premiumLayouts[v.id-layouts.length])&&Array.isArray(v.order)&&v.order.slice().sort().join()==="0,1,2,3,4,5"&&v.order.every(Number.isInteger)
+      &&Object.entries({nav:navs,grid:grids,color:colors,radius:corners,space:density,size:sizes}).every(([k,items])=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<items.length)&&typeof v.mascot==="boolean"&&typeof v.motion==="boolean")return v as Look;
   }catch{return preset(0)}
   return preset(0);
 }
@@ -33,6 +41,8 @@ export function useLook(user:string){
     const active=look.id||look.grid||look.nav||look.color||look.radius||look.space||look.size||!look.motion;
     if(!active)return;
     root.dataset.blu="on";
+    const premium=premiumLayouts[look.id-layouts.length];
+    if(premium){root.dataset.blupremium=String(premium.finish);root.dataset.blushape=String(premium.shape);root.dataset.blucols=String(premium.columns);}
     for(const k of ["grid","nav","radius","space","size","motion","id"] as const)root.dataset["blu"+k]=String(look[k]);
     if(tones[look.color]){
       root.style.setProperty("--primary",tones[look.color]);
@@ -40,7 +50,7 @@ export function useLook(user:string){
       root.style.setProperty("--ring",tones[look.color]);
     }
     return ()=>{
-      for(const k of ["","grid","nav","radius","space","size","motion","id"])delete root.dataset["blu"+k];
+      for(const k of ["","grid","nav","radius","space","size","motion","id","premium","shape","cols"])delete root.dataset["blu"+k];
       for(const v of ["--primary","--primary-foreground","--ring"])root.style.removeProperty(v);
     };
   },[look]);
@@ -54,6 +64,7 @@ export function Appearance({look,save,labels}:ReturnType<typeof useLook>&{labels
   const [open,toggle]=useState(false);
   const [v,set]=useState(look);
   const [err,error]=useState(false);
+  const [family,setFamily]=useState(0);
   function move(i:number,j:number){
     const order=v.order.slice();
     [order[i],order[j]]=[order[j],order[i]];
@@ -88,6 +99,22 @@ export function Appearance({look,save,labels}:ReturnType<typeof useLook>&{labels
                   </div>
                 </div>{label}
               </button>
+            })}
+          </div>
+          <h3 className="font-semibold">Layouts Premium · 100 modelos</h3>
+          <label className="grid gap-1 text-sm">Coleção
+            <select className="w-full rounded-lg border bg-card p-3" value={family} onChange={e=>setFamily(+e.target.value)}>
+              {premiumFamilies.map((name,i)=><option key={name} value={i}>{name} (20)</option>)}
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {premiumLayouts.slice(family*20,family*20+20).map((p,j)=>{
+              const id=layouts.length+family*20+j;
+              return <button type="button" key={id} aria-pressed={v.id===id} className="min-w-0 rounded-xl border p-2 text-xs aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary" onClick={()=>set({...preset(id),order:v.order,mascot:v.mascot,motion:v.motion,size:v.size})}>
+                <div className="blu-premium-preview grid gap-1 rounded-lg bg-background p-2" data-finish={p.finish} data-shape={p.shape} style={{gridTemplateColumns:"repeat("+p.columns+",minmax(0,1fr))"}} aria-hidden="true">
+                  {Array.from({length:8},(_,n)=><span key={n} className="blu-premium-sample h-5 border bg-card"/>)}
+                </div><span className="block break-words pt-2">{p.name}</span>
+              </button>;
             })}
           </div>
           <h3 className="font-semibold">Meu estilo</h3>
