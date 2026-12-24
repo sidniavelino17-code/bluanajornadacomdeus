@@ -1,15 +1,18 @@
 import {describe,it,expect} from "vitest";
-import {invitation,styles,palettes,layouts,designAt,designNumber,totalDesigns} from "../lib/blue-art";
+import {families,familyStyles,invitation,styles,palettes,layouts,designAt,designNumber,totalDesigns} from "../lib/blue-art";
 import {localPlan} from "../lib/blue-local";
 describe("Assistente local",()=>{
  it("interpreta o convite sem enviar dados",()=>{
   const v=invitation("Convite para jovens, sábado às 18h, tema Vencendo o Medo, azul e dourado");
   expect(v.title).toBe("Vencendo o Medo");
   expect(v.when).toBe("sábado às 18h");
-  expect(new Set(styles).size).toBe(108);
+  expect(new Set(styles).size).toBe(540);
+  expect(families.length).toBe(65);
+  expect(new Set(families.flatMap((_,i)=>familyStyles(i))).size).toBe(540);
   expect(new Set(palettes.map(p=>p[0])).size).toBe(30);
   expect(new Set(layouts).size).toBe(18);
-  expect(totalDesigns).toBe(18662400);
+  expect(totalDesigns).toBe(93312000);
+  expect(designAt(18662401).style).toBe(108);
   expect(designAt(2332800)).toMatchObject({frame:4,typeface:0});
   expect(designAt(2332801)).toMatchObject({frame:0,typeface:1});
   expect(designAt(466560)).toMatchObject({style:107,palette:29,layout:17,finish:7,frame:0});

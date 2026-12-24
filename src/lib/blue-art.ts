@@ -1,8 +1,219 @@
-export const families=["Originais","Fé e cruz","Ramos","Estrelas","Flores","Vitral","Festa","Louvor","Corações","Coroas","Sol","Cristais","Chamas"];
+const symbols=[
+ [
+  "Bíblia aberta",
+  "M0 6Q-4 3-9 5V-6Q-4-8 0-5Q4-8 9-6V5Q4 3 0 6V-5M3-3H6M-6-3H-3M-6 0H-3M3 0H6"
+ ],
+ [
+  "Igreja",
+  "M-6 8V-1L0-6L6-1V8ZM0-6V-10M-2-8H2M-2 8V4A2 2 0 0 1 2 4V8M0-2V1M-1.5 0H1.5"
+ ],
+ [
+  "Peixe",
+  "M-9 0Q-2-9 9 5V-5Q-2 9-9 0ZM-5 0h1"
+ ],
+ [
+  "Âncora",
+  "M0-4A2 2 0 1 1 .01-4V8M-4-2H4M-8 1Q0 15 8 1M-8 5V1L-4 2M8 5V1L4 2"
+ ],
+ [
+  "Pomba",
+  "M-9-1L-3 0Q-7-5-6-9L1-2Q4-6 6-3L9-2L6-1Q4 5-2 4L-8 7L-5 2ZM6-1L8 3L6 4"
+ ],
+ [
+  "Cálice",
+  "M-6-8H6Q6 1 0 2Q-6 1-6-8ZM0 2V7M-4 8H4M-5-4H5"
+ ],
+ [
+  "Vela",
+  "M-3 8V-1H3V8ZM0-2Q-5-4 0-9Q5-4 0-2ZM-6 8H6M-7-5H-5M5-5H7"
+ ],
+ [
+  "Aliança",
+  "M-3-4A5 5 0 1 0-2.99-4M3-4A5 5 0 1 0 3.01-4M0-8V-6M-4-8L-3-6M4-8L3-6"
+ ],
+ [
+  "Escudo",
+  "M0-9L7-6V0Q6 5 0 9Q-6 5-7 0V-6ZM0-5V5M-4-1H4"
+ ],
+ [
+  "Chave",
+  "M-1-4A4 4 0 1 1-4-1L-9 4L-5 8L-3 6L-5 4L0-1M3-5h1"
+ ],
+ [
+  "Porta",
+  "M-7 8H7M-5 8V-3A5 5 0 0 1 5-3V8M-5 8L2 5V-5L-5-3M0 1h-1"
+ ],
+ [
+  "Farol",
+  "M-5 8H5L3-3H-3ZM-3-3V-6L0-9L3-6V-3M-5-5L-9-7M5-5L9-7M-4 2H4"
+ ],
+ [
+  "Montanhas",
+  "M-10 6L-2-8L6 6ZM3 0L6-5L10 6H6M-5-3L-2-1L1-3"
+ ],
+ [
+  "Mar",
+  "M-9-3Q-6-7-3-3T3-3T9-3M-9 1Q-6-3-3 1T3 1T9 1M-9 5Q-6 1-3 5T3 5T9 5"
+ ],
+ [
+  "Árvore",
+  "M0-9L6-1H3L8 5H-8L-3-1H-6ZM0 5V9"
+ ],
+ [
+  "Folha",
+  "M-6 6Q-11-5 8-8Q8 11-6 6ZM-9 9L4-4M-3 3V-2M0 0H5"
+ ],
+ [
+  "Semente",
+  "M0 8V0Q0-6 8-7Q7 0 0 0M0 3Q-7 3-8-4Q-1-4 0 3M-6 8Q0 5 6 8"
+ ],
+ [
+  "Trigo",
+  "M0 9V-6M0-5Q-3-7 0-10Q3-7 0-5M0 0L-5-5M0 0L5-5M0 4L-6-1M0 4L6-1M0 8L-6 3M0 8L6 3"
+ ],
+ [
+  "Borboleta",
+  "M0-1C-10-15-12 3-5 1C-12 9-2 11 0 2C2 11 12 9 5 1C12 3 10-15 0-1ZM0 2V-4L-2-7M0-4L2-7"
+ ],
+ [
+  "Nuvens",
+  "M-6 5A4 4 0 0 1-6-3A6 6 0 0 1 6-3A4 4 0 0 1 6 5Z"
+ ],
+ [
+  "Lua",
+  "M4-8A8 8 0 1 0 8 4Q-4 5 4-8ZM6-5V-1M4-3H8"
+ ],
+ [
+  "Gotas",
+  "M0-9C-2-5-7 0-6 4A6 6 0 0 0 6 4C7 0 2-5 0-9ZM-3 3Q-3 6 0 6"
+ ],
+ [
+  "Planeta",
+  "M0-7A7 7 0 1 0 .01-7M-7 0C-18 10 18-4 7-3"
+ ],
+ [
+  "Arco-íris",
+  "M-9 5A9 9 0 0 1 9 5M-6 5A6 6 0 0 1 6 5M-3 5A3 3 0 0 1 3 5"
+ ],
+ [
+  "Troféu",
+  "M-5-7H5Q5 2 0 3Q-5 2-5-7M-5-5H-9Q-9 0-4 0M5-5H9Q9 0 4 0M0 3V7M-4 8H4"
+ ],
+ [
+  "Medalha",
+  "M-2-1L-7-9H-2L1-4L4-9H8L3-1M0-1A5 5 0 1 0 .01-1M-1 3L0 2V6"
+ ],
+ [
+  "Bola",
+  "M0-9A9 9 0 1 1-.01-9M0-4L4-1L2 4H-2L-4-1ZM0-4V-9M4-1L8-3M-4-1L-8-3M2 4L5 7M-2 4L-5 7"
+ ],
+ [
+  "Bandeira",
+  "M-6 9V-8Q-2-10 2-7T9-7V2Q6 4 2 2T-6 1"
+ ],
+ [
+  "Raio",
+  "M2-9L-7 2H-1L-3 9L7-2H1Z"
+ ],
+ [
+  "Foguete",
+  "M-4 2Q-5-5 0-10Q5-5 4 2L7 6L3 5H-3L-7 6ZM0-5A2 2 0 1 0 .01-5M0 6V10M-2 6V8M2 6V8"
+ ],
+ [
+  "Bússola",
+  "M0-9A9 9 0 1 0 .01-9M-5 5L-2-2L5-5L2 2ZM-2-2L2 2"
+ ],
+ [
+  "Alvo",
+  "M0-8A8 8 0 1 0 .01-8M0-4A4 4 0 1 0 .01-4M0 0L9-9M6-9V-6H9"
+ ],
+ [
+  "Balão de fala",
+  "M-8-6H8V4H0L-6 9V4H-8ZM-5-2H5M-5 1H2"
+ ],
+ [
+  "Megafone",
+  "M-8-3H-3L8-8V6L-3 2H-8ZM-3-3V2M-6 2L-4 8H0L-2 3"
+ ],
+ [
+  "Microfone",
+  "M-3-6A3 3 0 0 1 3-6V0A3 3 0 0 1-3 0ZM-6-1Q-6 6 0 6T6-1M0 6V9M-4 9H4"
+ ],
+ [
+  "Fones",
+  "M-8 4V0A8 8 0 0 1 8 0V4M-8 1H-4V7H-8ZM8 1H4V7H8Z"
+ ],
+ [
+  "Violão",
+  "M-2-3Q-6-4-6 1C-12 2-7 11-2 8Q0 8 0 5Q6 4 3 0L9-6L6-9ZM-2 0A2 2 0 1 0-1.99 0"
+ ],
+ [
+  "Teclado",
+  "M-9-6H9V6H-9ZM-5-6V6M0-6V6M5-6V6M-6-6H-4V0H-6ZM4-6H6V0H4Z"
+ ],
+ [
+  "Som",
+  "M-9 0H-7L-5-5L-3 6L0-9L3 9L5-4L7 0H9"
+ ],
+ [
+  "Tambor",
+  "M-8-4C-8-8 8-8 8-4V5C8 9-8 9-8 5ZM-8-4Q0 1 8-4M-8-2L-4 6L0-2L4 6L8-2"
+ ],
+ [
+  "Balões",
+  "M0-9C10-9 7 2 0 5C-7 2-10-9 0-9ZM0 5Q-3 7 1 9M-4-3Q-4-6-1-6"
+ ],
+ [
+  "Presente",
+  "M-7-2H7V8H-7ZM-9-2V-5H9V-2ZM0 8V-5C-10-5-4-13 0-5C4-13 10-5 0-5"
+ ],
+ [
+  "Calendário",
+  "M-8-6H8V8H-8ZM-8-2H8M-4-9V-4M4-9V-4M-4 2L-1 5L4 0"
+ ],
+ [
+  "Relógio",
+  "M0-9A9 9 0 1 0 .01-9M0-6V0L5 3"
+ ],
+ [
+  "Casa",
+  "M-9 0L0-8L9 0M-7-2V8H7V-2M-2 8V2H2V8"
+ ],
+ [
+  "Tenda",
+  "M-9 7L2-9M9 7L-2-9M-9 7H9M-4 7L0 1L4 7"
+ ],
+ [
+  "Barco",
+  "M-9 3H9L5 8H-5ZM0 3V-9L7 0H0M-2-6L-7 0H-2Z"
+ ],
+ [
+  "Avião de papel",
+  "M-9-2L9-8L4 8L-2 3L9-8L-4 1ZM-4 1V7L-1 4"
+ ],
+ [
+  "Câmera",
+  "M-9-4H-4L-2-7H2L4-4H9V7H-9ZM0-2A3.5 3.5 0 1 0 .01-2M6-2H7"
+ ],
+ [
+  "Envelope",
+  "M-9-6H9V6H-9ZM-9-6L0 1L9-6M-9 6L-2 0M9 6L2 0"
+ ],
+ [
+  "Café",
+  "M-7-2H5V4Q5 8-1 8Q-7 8-7 4ZM5 0H8Q10 5 5 5M-4-5L-3-9M0-5L1-9"
+ ],
+ [
+  "Laço",
+  "M0 0C-12-15-12 10 0 0C12 10 12-15 0 0ZM0 0L-5 9M0 0L5 9"
+ ]
+] as const;
+export const families=["Originais","Fé e cruz","Ramos","Estrelas","Flores","Vitral","Festa","Louvor","Corações","Coroas","Sol","Cristais","Chamas",...symbols.map(x=>x[0])];
 const arrangements=["Brasão","Cantos","Guirlanda","Faixa","Chuva","Selo","Moldura dupla","Lateral"];
 function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
- const id=a.style-12,kind=Math.floor(id/8),layout=id%8,u=Math.min(w,h),tau=2*Math.PI;
+ const id=a.style-12,kind=familyOf(a.style)-1,layout=a.style<524?id%8:8+(a.style-524)%4,u=Math.min(w,h),tau=2*Math.PI;
  c.save();c.lineJoin="round";c.lineCap="round";c.strokeStyle=a.accent;c.fillStyle=a.accent;
+ const pattern=kind>=12?new Path2D(symbols[kind-12]![1]):null;
  function motif(x:number,y:number,r:number,angle=0,alpha=.8){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(r,r);c.globalAlpha=alpha;c.lineWidth=.052;
   function line(...p:number[]){
@@ -14,6 +225,7 @@ function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
   function rays(n:number,inner:number,outer:number){
    for(let i=0;i<n;i++){c.rotate(tau/n);line(0,inner,0,outer)}
   }
+  if(pattern){c.scale(.1,.1);c.lineWidth=.95;c.stroke(pattern)}
   switch(kind){
    case 0:
     c.fillRect(-.09,-.85,.18,1.8);c.fillRect(-.57,-.32,1.14,.18);
@@ -57,6 +269,10 @@ function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
   c.globalAlpha=.48;for(const side of [.09,.61])c.fillRect(side*w,h*y,.3*w,u*.002);
  }
  switch(layout){
+  case 8:for(const side of [.055,.945])for(let j=0;j<7;j++)motif(w*side,h*(j+1)/8,u*.026,0,.64);break;
+  case 9:for(let j=0;j<6;j++)motif(w*(j+.5)/6,h*(.045+j*.024),u*.037,-.2,.7);break;
+  case 10:for(const x of [.18,.82])motif(w*x,h*.14,u*.065);rule(.63);break;
+  case 11:for(let j=0;j<12;j++){const r=j*tau/12;motif(w*.5+Math.cos(r)*w*.44,h*.48+Math.sin(r)*h*.435,u*.035,0,.45)}break;
   case 0:motif(w*.5,h*.136,u*.084);rule(.14);break;
   case 1:motif(.09*w,.095*h,u*.156,-.28,.6);motif(.93*w,.88*h,u*.18,.28,.46);break;
   case 2:
@@ -80,7 +296,13 @@ function decorate(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  c.restore();
 }
 export const sizes=[[1080,1350],[1080,1920],[1080,1080],[1920,1080],[1240,1754]] as const;
-export const styles=["Órbita","Amanhecer","Moldura","Ondas","Diagonal","Constelação","Arcos","Feixes","Horizonte","Mosaico","Ritmo","Portal",...families.slice(1).flatMap(f=>arrangements.map(name=>f+" · "+name))];
+export const styles=["Órbita","Amanhecer","Moldura","Ondas","Diagonal","Constelação","Arcos","Feixes","Horizonte","Mosaico","Ritmo","Portal",...families.slice(1).flatMap(f=>arrangements.map(name=>f+" · "+name)),...families.slice(-4).flatMap(f=>["Laterais","Cascata","Dupla","Círculo"].map(n=>f+" · "+n))];
+export function familyOf(style:number){
+ return style<12?0:style<524?1+Math.floor((style-12)/8):61+Math.floor((style-524)/4);
+}
+export function familyStyles(family:number){
+ return styles.map((_,i)=>i).filter(i=>familyOf(i)===family);
+}
 export const palettes=[
  ["Azul e ouro","#041434","#12439b","#ffd374"],["Oceano","#041830","#085f82","#70efe7"],["Violeta","#160e36","#623296","#f7baff"],["Vinho","#300f24","#891c44","#ffcfac"],["Floresta","#041f20","#126343","#ceff98"],["Grafite","#08090f","#363746","#ffda76"],["Pôr do sol","#45133c","#ab4222","#ffe67a"],["Rosa","#320c37","#8d235a","#ffb7e9"],["Royal","#041444","#183ab3","#a3cfff"],["Terra","#27180e","#75402b","#ffdfa0"], 
  ["Safira","#040d23","#244ec0","#a2eaff"],["Esmeralda","#031f21","#007965","#ffd893"],["Noite de gala","#100f15","#433121","#efc688"],["Lavanda","#160f30","#4f4297","#ece0ff"],["Canela","#230d0b","#8d3724","#ffd5ad"],
@@ -90,22 +312,24 @@ export const palettes=[
 ] as const;
 export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
 export const finishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
-const perFinish=styles.length*palettes.length*layouts.length;
+const batch=108;
+const perFinish=batch*palettes.length*layouts.length;
 export const frames=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
 const perFrame=perFinish*finishes.length;
 export const lettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
 const perLettering=perFrame*frames.length;
-export const totalDesigns=perLettering*lettering.length;
+const perBatch=perLettering*lettering.length;
+export const totalDesigns=perBatch*styles.length/batch;
 export function designAt(code:number){
  if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
- const typeface=Math.floor((code-1)/perLettering),frame=Math.floor(((code-1)%perLettering)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
- const style=Math.floor(index/palettes.length)%styles.length;
- const layout=Math.floor(index/(styles.length*palettes.length));
+ const typeface=Math.floor(((code-1)%perBatch)/perLettering),frame=Math.floor(((code-1)%perLettering)/perFrame),finish=Math.floor(((code-1)%perFrame)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
+ const style=Math.floor((code-1)/perBatch)*batch+Math.floor(index/palettes.length)%batch;
+ const layout=Math.floor(index/(batch*palettes.length));
  const [,background,second,accent]=palettes[palette]!;
  return {style,palette,layout,finish,frame,typeface,background,second,accent};
 }
 export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame"|"typeface">){
- return a.typeface*perLettering+a.frame*perFrame+a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
+ return Math.floor(a.style/batch)*perBatch+a.typeface*perLettering+a.frame*perFrame+a.finish*perFinish+(a.layout*batch+a.style%batch)*palettes.length+a.palette+1;
 }
 export function invitation(input:string){
  const s=input.trim();
