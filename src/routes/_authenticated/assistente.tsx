@@ -1,3 +1,10 @@
+import {useRef} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {songsQuery} from "@/lib/library";
+import {localPlan} from "@/lib/blue-local";
+import {useStudio} from "@/components/studio-store";
+import {fresh,put} from "@/lib/studio";
+import {Designer} from "@/components/blue-designer";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
@@ -33,10 +40,22 @@ type TaskId = (typeof tasks)[number]["id"];
 
 function MeetingAssistantPage() {
   const prepare = useServerFn(prepareMeetingWithAi);
+  const studio=useStudio();
+  const {data:songs}=useQuery({...songsQuery,retry:false});
+  const {studioUserId}=Route.useRouteContext();
+  const prefKey="bluana:assistant:"+studioUserId;
+  const [prefs]=useState(()=>{try{return JSON.parse(localStorage.getItem(prefKey)||"{}")??{}}catch{return {}}});
+  const [online,enable]=useState(false);
+  const [savedType,rememberType]=useState<"Pergunta"|"Mensagem"|"Roteiro">("Roteiro");
+  const [origin,source]=useState("");
+  const [title,name]=useState("");
+  const [info,notice]=useState("");
+  const [art,openArt]=useState(0);
+  const local=useRef("");
   const [task, setTask] = useState<TaskId>("roteiro");
   const [theme, setTheme] = useState("");
-  const [audience, setAudience] = useState("");
-  const [duration, setDuration] = useState("60");
+  const [audience, setAudience] = useState<string>(typeof prefs.audience==="string"?prefs.audience:"");
+  const [duration, setDuration] = useState<string>(typeof prefs.duration==="string"?prefs.duration:"60");
   const [notes, setNotes] = useState("");
   const [groupSize, setGroupSize] = useState("");
   const [setting, setSetting] = useState("");
@@ -44,14 +63,47 @@ function MeetingAssistantPage() {
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
 
+  function fallback(){
+    source("Modelo local");setAnswer(local.current);
+    setError("A IA externa não respondeu. Usamos o modelo local sem repetir a consulta.");
+  }
+  function run(){
+    if(mutation.isPending||theme.trim().length<2)return;
+    if(/^(?:crie|criar|faça|fazer|monte|montar)?\s*(?:um |uma )?(?:convite|banner|cartaz|arte)\b/i.test(theme.trim())){openArt(v=>v+1);return}
+    setError("");notice("");rememberType(task==="perguntas"?"Pergunta":task==="reflexao"?"Mensagem":"Roteiro");name(theme.trim().slice(0,200));
+    local.current=localPlan({task,theme,audience,duration:Number(duration),notes,groupSize,setting,materials},studio.all,(songs??[]).map(s=>s.title));
+    if(online&&!navigator.onLine){enable(false);fallback();return}
+    if(online&&confirm("Enviar os campos preenchidos à IA do Lovable? Esta consulta pode consumir créditos. Cancelar usa o modelo local.")){
+      enable(false);mutation.mutate();
+    }else{enable(false);source("Modelo local");setAnswer(local.current)}
+  }
+  function voice(){
+    type Recognition={lang:string;start:()=>void;onerror:()=>void;onresult:(e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void};
+    const w=window as unknown as {SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition};
+    const Voice=w.SpeechRecognition??w.webkitSpeechRecognition;
+    if(!Voice){notice("Ditado indisponível. Use o microfone do teclado.");return}
+    if(!confirm("O navegador pode enviar sua fala ao serviço de reconhecimento de voz. Continuar?"))return;
+    try{
+      const mic=new Voice();mic.lang="pt-BR";
+      mic.onerror=()=>notice("Não foi possível ouvir. Verifique a permissão do microfone.");
+      mic.onresult=e=>{
+        const s=e.results[0]?.[0]?.transcript?.slice(0,240)??"";
+        const command=s.match(/^(roteiro|perguntas|reflexão|brincadeira|abertura|encerramento)\s+(?:sobre |de )?(.+)/i);
+        if(command){setTask(command[1]!.toLowerCase().replace("reflexão","reflexao") as TaskId);setTheme(command[2]!)}else setTheme(s);
+        notice("Revise o texto antes de continuar.");
+      };mic.start();notice("Ouvindo…");
+    }catch{notice("Microfone indisponível.")}
+  }
   const mutation = useMutation({
+    retry:false,
+    networkMode:"always",
     mutationFn: () => prepare({ data: { task, theme: theme.trim(), audience: audience.trim(), duration: Number(duration), notes: notes.trim(), groupSize: groupSize.trim(), setting: setting.trim(), materials: materials.trim() } }),
     onMutate: () => { setAnswer(""); setError(""); },
     onSuccess: (result) => {
-      if (result.error) setError(result.error);
-      else setAnswer(result.answer);
+      if (result.error||!result.answer) fallback();
+      else {source("IA externa");setAnswer(result.answer)}
     },
-    onError: () => setError("Não foi possível conectar à assistente. Tente novamente."),
+    onError: fallback,
   });
 
   return (
@@ -98,7 +150,7 @@ function MeetingAssistantPage() {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
-        <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (theme.trim().length >= 2 && !mutation.isPending) mutation.mutate(); }}>
+        <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); run(); }}>
           <div className="grid gap-1.5">
             <Label htmlFor="meeting-theme">Tema ou objetivo da reunião</Label>
             <Textarea id="meeting-theme" value={theme} maxLength={240} rows={3} onChange={(event) => setTheme(event.target.value)}
@@ -136,9 +188,20 @@ function MeetingAssistantPage() {
             <Textarea id="meeting-notes" value={notes} maxLength={500} rows={2} onChange={(event) => setNotes(event.target.value)}
               placeholder="Algum versículo, foco ou detalhe que devemos considerar?" />
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={voice}><Mic/>Ditar tema</Button>
+            <Button type="button" variant="outline" onClick={()=>{try{localStorage.setItem(prefKey,JSON.stringify({audience,duration}));notice("Público e duração salvos neste aparelho.")}catch{notice("Não foi possível salvar.")}}}>Lembrar preferências</Button>
+            <Designer key={art} initial={art>0} theme={theme} label="Criar convite"/>
+          </div>
+          <p className="text-xs text-muted-foreground">Experimente “Convite para jovens, sábado às 18h, tema Vencendo o Medo”. Para buscar materiais e músicas, use o tema como palavra-chave.</p>
+          <p role="status">{info}</p>
+          <label className="flex items-center gap-2 rounded-xl border p-3 text-sm">
+            <input type="checkbox" checked={online} onChange={e=>enable(e.target.checked)}/>
+            Usar IA externa só desta vez · pode consumir créditos
+          </label>
           <Button type="submit" className="min-h-12 w-full" disabled={theme.trim().length < 2 || Number(duration) < 5 || Number(duration) > 240 || mutation.isPending}>
             {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {mutation.isPending ? "Preparando sua reunião..." : "Preparar com a Bluana IA"}
+            {mutation.isPending ? "Preparando sua reunião..." : online?"Confirmar consulta externa":"Preparar no aparelho"}
           </Button>
         </form>
       </section>
@@ -149,10 +212,16 @@ function MeetingAssistantPage() {
         <section aria-label="Resultado da assistente" className="rounded-2xl border border-primary/30 bg-card p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-2 border-b border-border pb-3">
             <Sparkles className="size-5 text-primary" />
-            <h2 className="font-bold">Sua preparação</h2>
+            <h2 className="font-bold">Sua preparação · {origin}</h2>
           </div>
           <div className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">{answer}</div>
           <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+            <Button type="button" disabled={!studio.ready} onClick={()=>{
+              const x={...fresh(savedType),title,body:answer,folder:"Assistente"};
+              studio.save(v=>put(v,x));notice("Preparação adicionada ao Estúdio.");
+            }}>Salvar no Estúdio</Button>
+            <Designer theme={title} label="Abrir no Designer"/>
+            <small>{studio.status}</small>
             <Button type="button" variant="outline" onClick={() => { void navigator.clipboard?.writeText(answer); }}>Copiar conteúdo</Button>
             <Button type="button" variant="ghost" onClick={() => { setAnswer(""); setError(""); }}>Nova preparação</Button>
           </div>
@@ -161,7 +230,7 @@ function MeetingAssistantPage() {
       )}
 
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        As informações digitadas são enviadas ao serviço de IA para gerar a resposta. A preparação não é salva no banco de dados do Bluana.
+        O modelo local usa regras e o acervo disponível. Somente a opção externa envia os campos do formulário à IA do Lovable.
       </p>
     </div>
   );

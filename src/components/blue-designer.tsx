@@ -1,0 +1,82 @@
+import {useState,useEffect,useRef} from "react";
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
+import {draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {useStudio} from "./studio-store";
+import {fresh,put} from "@/lib/studio";
+
+const btn="rounded-xl border bg-secondary px-3 py-2 text-sm font-bold";
+const box="mt-1 block w-full min-w-0 rounded-lg border bg-background p-2 text-base";
+export function Designer({theme="",label="Designer",initial=false}:{theme?:string;label?:string;initial?:boolean}){
+ const [open,toggle]=useState(initial);
+ return <><button type="button" className={btn} onClick={()=>toggle(true)}>{label}</button>
+ <Dialog open={open} onOpenChange={toggle}>
+ <DialogContent className="flex max-h-[94dvh] w-[96vw] flex-col gap-2 overflow-hidden rounded-2xl p-3 sm:max-w-3xl">
+ <DialogTitle>BluAna Designer</DialogTitle>
+ <DialogDescription>Arte no aparelho · 12 estilos e 10 paletas</DialogDescription>
+ <Editor theme={theme}/>
+ </DialogContent></Dialog></>
+}
+function Editor({theme}:{theme:string}){
+ const {ready,save,status}=useStudio();
+ const [brief,type]=useState(theme);
+ const [a,set]=useState(()=>invitation(theme));
+ const [photo,bg]=useState<HTMLImageElement>();
+ const [logo,brand]=useState<HTMLImageElement>();
+ const [message,tell]=useState("");
+ const canvas=useRef<HTMLCanvasElement>(null);
+ const previous=useRef<Art[]>([]);
+ function change(p:Partial<Art>){previous.current=[a,...previous.current].slice(0,60);set({...a,...p});tell("")}
+ useEffect(()=>{const c=canvas.current?.getContext("2d");if(c)draw(c,a,photo,logo)},[a,photo,logo]);
+ async function image(file:File,mark:boolean){
+  const url=URL.createObjectURL(file);
+  try{if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();
+   const el=new Image();el.src=url;await el.decode();(mark?brand:bg)(el);tell("");
+  }catch{tell("Use uma imagem PNG, JPG ou WebP.")}finally{URL.revokeObjectURL(url)}
+ }
+ async function output(format:string){
+  const c=canvas.current!;
+  try{
+   if(format==="Acervo"){
+    const x={...fresh("Material"),title:a.title||"Convite",folder:"Designer",body:[a.kicker,a.when,a.where,a.footer].join("\n"),media:[c.toDataURL("image/png")]};
+    save(v=>put(v,x));tell("Confira o estado do salvamento abaixo.");return;
+   }
+   let blob=await new Promise<Blob>((ok,no)=>c.toBlob(v=>v?ok(v):no(),format==="PNG"?"image/png":"image/jpeg",.96));
+   if(format==="PDF")blob=printFile(new Uint8Array(await blob.arrayBuffer()),c.width,c.height);
+   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="BluAna."+format.toLowerCase();link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  }catch{tell("Não consegui exportar. Tente JPG ou uma foto menor.")}
+ }
+ function field(k:"title"|"when"|"where"|"kicker"|"footer",label:string){
+  return <label className="block">{label}<input className={box} value={a[k]} maxLength={100} onChange={e=>change({[k]:e.target.value})}/></label>
+ }
+ function range(k:"scale"|"offset"|"shade"|"logoSize"|"logoX"|"logoY"|"cut",label:string,min:number,max:number){
+  return <label className="block">{label} · {a[k]}<input className="block w-full" type="range" min={min} max={max} value={a[k]} onChange={e=>change({[k]:+e.target.value})}/></label>
+ }
+ return <>
+ <canvas aria-label="Prévia do convite" className="mx-auto max-h-[29dvh] min-h-0 max-w-full shrink-0 rounded-lg object-contain" ref={canvas}/>
+ <div className="flex shrink-0 flex-wrap justify-center gap-1">{["PNG","JPG","PDF","Acervo"].map(v=><button key={v} type="button" className={btn} disabled={v==="Acervo"&&!ready} onClick={()=>void output(v)}>{v}</button>)}</div>
+ <p role="status" className="text-center text-xs">{message} {status}</p>
+ <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1 text-sm">
+ <textarea className={box} placeholder="Convite para jovens, sábado às 18h, tema Vencendo o Medo, azul e dourado" value={brief} onChange={e=>type(e.target.value)}/>
+ <button type="button" className={btn} disabled={!brief.trim()} onClick={()=>change(invitation(brief))}>Montar convite</button>
+ <button type="button" className={btn} disabled={!previous.current.length} onClick={()=>set(previous.current.shift()!)}>Desfazer</button>
+ <select className={box} aria-label="Formato" value={a.format} onChange={e=>change({format:+e.target.value})}>
+ {["Feed","Story e Status","Quadrado","Telão","Cartaz"].map((x,i)=><option key={x} value={i}>{x} · {sizes[i]!.join(" × ")}</option>)}</select>
+ <div className="grid grid-cols-2 gap-2">
+ <select className={box} aria-label="Estilo" value={a.style} onChange={e=>change({style:+e.target.value})}>{styles.map((x,i)=><option key={x} value={i}>{x}</option>)}</select>
+ <select className={box} aria-label="Paleta" value={a.palette} onChange={e=>{const i=+e.target.value,p=palettes[i]!;change({palette:i,background:p[1],second:p[2],accent:p[3]})}}>{palettes.map((x,i)=><option key={i} value={i}>{x[0]}</option>)}</select>
+ </div>
+ {field("kicker","Evento")}{field("title","Tema")}{field("when","Data e hora")}{field("where","Endereço")}{field("footer","Chamada")}
+ <details><summary className={btn}>Letras, cores e símbolos</summary>
+ <select className={box} aria-label="Fonte" value={a.font} onChange={e=>change({font:e.target.value})}>{["sans-serif","serif","monospace","Georgia","Impact","cursive"].map(x=><option key={x}>{x}</option>)}</select>
+ {range("scale","Tamanho",55,150)}{range("offset","Posição vertical",35,53)}
+ <div className="flex flex-wrap gap-2">{(["background","second","ink","accent"] as const).map((k,i)=><label key={k}>{["Fundo","Gradiente","Texto","Detalhes"][i]}<input className="block" type="color" value={a[k]} onChange={e=>change({[k]:e.target.value})}/></label>)}</div>
+ <button className={btn} onClick={()=>change({shadow:!a.shadow})}>{a.shadow?"Tirar sombra":"Adicionar sombra"}</button>
+ <button className={btn} onClick={()=>change({align:!a.align})}>{a.align?"Centralizar":"Alinhar à esquerda"}</button>
+ <div className="flex flex-wrap">{["✦","✝","♡","✧","☀","❖","✶","★","◆",""].map(v=><button className={btn} key={v} onClick={()=>change({mark:v})}>{v||"Nenhum"}</button>)}</div>
+ </details>
+ {["Foto de fundo","Logo"].map((label,i)=><label key={label} className="block">{label}<input className={box} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void image(f,!!i);e.target.value=""}}/></label>)}
+ {photo&&<>{range("shade","Escurecer fundo",0,100)}<button className={btn} onClick={()=>bg(undefined)}>Remover foto</button></>}
+ {logo&&<>{range("logoSize","Tamanho da logo",4,48)}{range("logoX","Horizontal",5,95)}{range("logoY","Vertical",5,95)}{range("cut","Apagar cor do canto superior esquerdo da logo",0,200)}<button className={btn} onClick={()=>brand(undefined)}>Remover logo</button></>}
+ <p>Salve a imagem antes de fechar. A cópia do Acervo é uma imagem finalizada.</p>
+ </div></>
+}

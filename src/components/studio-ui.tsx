@@ -1,3 +1,4 @@
+import {Designer} from "./blue-designer";
 import {useState,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
 import {archive,card,defaults,empty,fresh,keyText,kinds,put,splitText,type Archive,type Item} from "@/lib/studio";
@@ -43,7 +44,7 @@ export function Studio({source,label="Estúdio BluAna",folder,tiles=false}:{sour
 export function HomeStudio({first=false}:{first?:boolean}){
  const {a}=useStudio();
  return <div className="grid gap-2">
-  {first&&<Studio/>}
+  {first&&<><Studio/><div className="grid grid-cols-2 gap-2"><Link className={btn+" text-center"} to="/assistente">Assistente</Link><Designer/></div></>}
   {a.look.tabs.filter(t=>t.visible&&t.first===first).map((t,i)=><div key={i} className="rounded-xl border-l-4 pl-2" style={{borderColor:t.color}}><Studio label={t.icon+" "+t.name} folder={t.folder} tiles={t.grid}/></div>)}
  </div>
 }
@@ -136,6 +137,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  if(!ready)return <p>{status}</p>;
  return <>
  <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=><button key={n} className={(page===i?blue:btn)+" shrink-0"} onClick={()=>change(i)}>{n}</button>)}</div>
+ <div className="flex shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Designer theme={entry.title}/></div>
  <p role="status" className="text-xs text-primary">{status} {notice}</p>
  <div ref={scroll} className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-5">
  <datalist id="folder">{folders.map(f=><option key={f}>{f}</option>)}</datalist>
