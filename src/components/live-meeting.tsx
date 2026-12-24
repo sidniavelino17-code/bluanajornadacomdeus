@@ -68,10 +68,12 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
     if (songs[i]) p.playQueue(songs, i, meeting.id);
   }
   const summary = [meeting.name, new Date(start).toLocaleString("pt-BR"), `Duração da sessão: ${Math.floor(seconds/60)} min ${seconds%60} s`, `Faixas iniciadas: ${played.length}/${songs.length}`, ...played.map(i=>songs[i]?.title).filter(Boolean), "", "Referências bíblicas:", ...references, "", "Anotações:", notes || "Sem anotações"].join("\n");
-  function exportSummary() {
-    const url = URL.createObjectURL(new Blob([summary], {type:"text/plain;charset=utf-8"}));
+  function exportSummary(format: "txt" | "json" = "txt") {
+    const report = {version:1, meetingId:meeting.id, meetingName:meeting.name, startedAt:new Date(start).toISOString(), durationSeconds:seconds, totalTracks:songs.length, startedTracks:played.map(i=>({id:songs[i]?.id,title:songs[i]?.title})), references, notes, preparation:checklist.map((label,i)=>({label,checked:checked[i]}))};
+    const content = format === "json" ? JSON.stringify(report,null,2) : summary;
+    const url = URL.createObjectURL(new Blob([content], {type:format === "json" ? "application/json" : "text/plain;charset=utf-8"}));
     const link = document.createElement("a");
-    link.href=url; link.download=`bluana-reuniao-${start}.txt`; link.click();
+    link.href=url; link.download=`bluana-reuniao-${start}.${format}`; link.click();
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
@@ -124,7 +126,7 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       <Button variant="outline" aria-expanded={referencesOpen} onClick={()=>setReferencesOpen(v=>!v)}>Referências bíblicas · {references.length}</Button>
       {referencesOpen && <section className="space-y-2 rounded-xl border bg-card p-3"><h2 className="font-bold">Referências da reunião</h2><p className="text-xs text-muted-foreground">Organize as passagens para consulta. As referências são incluídas no resumo exportado.</p><label className="block text-sm">Nova referência<input className="mt-1 w-full rounded-lg border bg-background p-2" value={referenceInput} maxLength={160} placeholder="Ex.: João 14:26" onChange={e=>setReferenceInput(e.target.value)}/></label><Button disabled={!referenceInput.trim() || references.length>=50 || references.includes(referenceInput.trim())} onClick={()=>{setReferences(old=>[...old,referenceInput.trim()]);setReferenceInput("");}}>Adicionar referência</Button>{references.map((ref,i)=><div key={ref} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="min-w-0 break-words text-sm">{ref}</span><Button variant="ghost" size="sm" aria-label={`Remover ${ref}`} onClick={()=>setReferences(old=>old.filter((_,j)=>j!==i))}>Remover</Button></div>)}</section>}
       <Button variant="outline" aria-expanded={summaryOpen} onClick={()=>{setSummaryOpen(v=>!v);setSummaryStatus("");}}>Resumo da reunião</Button>
-      {summaryOpen && <section className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Resumo da sessão</h2><p className="text-xs text-muted-foreground">Copie ou exporte antes de fechar. Esta ação não encerra a reprodução.</p><pre className="whitespace-pre-wrap break-words text-sm">{summary}</pre><div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setSummaryStatus("Resumo copiado.");}catch{setSummaryStatus("Não foi possível copiar. Use exportar.");}}}>Copiar resumo</Button><Button onClick={exportSummary}>Exportar TXT</Button></div><p role="status" className="text-xs">{summaryStatus}</p></section>}
+      {summaryOpen && <section className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Resumo da sessão</h2><p className="text-xs text-muted-foreground">Copie ou exporte antes de fechar. Esta ação não encerra a reprodução.</p><pre className="whitespace-pre-wrap break-words text-sm">{summary}</pre><div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setSummaryStatus("Resumo copiado.");}catch{setSummaryStatus("Não foi possível copiar. Use exportar.");}}}>Copiar resumo</Button><Button onClick={()=>exportSummary("txt")}>Exportar TXT</Button><Button variant="outline" onClick={()=>exportSummary("json")}>Exportar dados (JSON)</Button></div><p role="status" className="text-xs">{summaryStatus}</p></section>}
     </DialogContent>
   </Dialog>;
 }
