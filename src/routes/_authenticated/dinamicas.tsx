@@ -1,4 +1,5 @@
-import { Support } from "@/components/dynamic-support";
+import { DynamicPlayer } from "@/components/dynamic-player";
+import { Support, RelatedCards, Timer, Tools } from "@/components/dynamic-support";
 import group0 from "@/data/dinamicas/biblia.json";
 import group1 from "@/data/dinamicas/comunhao.json";
 import group2 from "@/data/dinamicas/conversas.json";
@@ -18,7 +19,7 @@ import {
   MessageCircleQuestion, PartyPopper, Sparkles, Smile, Trophy, Users,
   UsersRound,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,13 +105,95 @@ const activities = categories.flatMap(({ id }) =>
 );
 type Activity = (typeof activities)[number];
 
+const quick: Array<[CategoryId,string,string,string,string,string]> = [
+  ["Jogos e desafios","Palma proibida","Animar com atenção e ritmo.","Combine que uma palma significa braços para cima e duas significam braços cruzados.","Alterne os sinais por um minuto. Quem copiar as palmas vira o próximo líder.","Termine com três palmas. Como ninguém combinou esse sinal, o desafio é ficar parado!"],
+  ["Integração","Conexão em três palavras","Integrar pessoas que ainda não se conhecem.","Formem duplas ou trios com alguém com quem conversaram pouco.","Cada um diz o nome e três coisas de que gosta. Descubram uma afinidade.","Peça que cada dupla ou trio mostre com um gesto o que tem em comum."],
+  ["Com a Bíblia","Quem sou eu em três pistas","Ensinar a reconhecer personagens bíblicos.","Convide o grupo a adivinhar um personagem depois de cada pista.","Diga uma pista por vez. Eu era pastor de ovelhas. Toquei harpa. Enfrentei Golias.","Revele Davi e convide alguém a explicar o que aprendeu sobre coragem em 1 Samuel 17."],
+  ["Descontração","Dublagem relâmpago","Descontrair com situações engraçadas.","Em duplas ou trios, uma pessoa faz a mímica de abrir um presente misterioso.","Outra inventa em voz alta uma reação inesperada. A terceira, se houver, faz os efeitos sonoros.","Troquem as funções. Agora o presente é uma caixa vazia que começa a espirrar."],
+  ["Reflexão","Um gesto para hoje","Refletir sobre pequenos gestos de cuidado.","Convide cada pessoa a pensar em alguém que poderia receber uma palavra de incentivo.","Reserve meio minuto em silêncio para cada um escolher uma ação possível ainda hoje.","Quem quiser pode compartilhar só o gesto, sem dizer o nome da pessoa."]
+];
+for(const [category,title,goal,a,b,c] of quick){
+  activities.push({category,title,goal,key:"express:"+category,people:"2 ou mais",time:"2 minutos",
+    materials:"Nenhum",steps:[a,b,c],tip:"Reserve cerca de 40 segundos por passo.",free:"",example:undefined});
+}
+
+const goals=["Todos","Animar","Integrar","Ensinar","Descontrair","Refletir"];
+const places=["Qualquer","Igreja","Sala","Rua","Espaço aberto"];
+const themes=[/.*/,/jogos|animar|energia|agilidade/,/integra|comunhao|conexoes|quebra-gelo|pequenos grupos/,/biblia|ensinar|aprend|conhecimento/,/descontr|quebra-gelo|divert/,/reflex|fe e proposito|avivamento|refletir/];
+function fitsGroup(label:string,n:number){
+  const p=normalizeSearch(label);
+  const nums=p.match(/\d+/g)?.map(Number)??[];
+  if(n<(nums[0]??(/dupla|pares/.test(p)?2:1)))return false;
+  if(/^\d+ a \d+/.test(p)&&!p.includes(" por ")&&n>nums[1])return false;
+  if(/por grupo|por fila|^grupos de/.test(p)&&Math.ceil(n/nums[1])>Math.floor(n/nums[0]))return false;
+  if(/duas equipes de 4$/.test(p)&&n!==8)return false;
+  if(/em trios/.test(p)&&n%3)return false;
+  if(/duplas|em pares|numero par/.test(p)&&!/ou trios|preferencialmente/.test(p)&&n%2)return false;
+  return true;
+}
+function suitability(a:Activity,n:number,minutes:number,material:number,goal:number,place:number){
+  const time=Number(a.time.match(/\d+/)?.[0]);
+  if(time>minutes||!fitsGroup(a.people,n))return false;
+  const empty=/^nenhum|sem objetos/i.test(a.materials);
+  if(material&&empty!==(material===1))return false;
+  if(!themes[goal].test(normalizeSearch(a.category+" "+a.goal)))return false;
+  const text=normalizeSearch([a.materials,...a.steps].join(" "));
+  if((place===1||place===2)&&/corrida|corram|correr|quadra|ao ar livre|campo aberto|espaco amplo|pular/.test(text))return false;
+  if(place===1&&/gritar|gritem|barulho/.test(text))return false;
+  if(place>=3&&/projetor|parede|tomada|quadro|sala escura|apagar as luzes|mesa|cadeira/.test(text))return false;
+  if(place===3&&/corrida|corram|correr|olhos vendados/.test(text))return false;
+  return true;
+}
+
+function Improviso({done,start}:{done:string[];start:(a:Activity)=>void}){
+  const [number,people]=useState("10");
+  const [minutes,duration]=useState(10);
+  const [material,materials]=useState(0);
+  const [goal,objective]=useState(0);
+  const [place,location]=useState(0);
+  const [offset,page]=useState(0);
+  const valid=Number.isSafeInteger(+number)&&+number>0;
+  const hits=valid?activities.filter(a=>suitability(a,+number,minutes,material,goal,place))
+    .sort((a,b)=>Number(done.includes(a.key))-Number(done.includes(b.key))||
+      Math.abs(minutes-parseInt(a.time.replace(/^\D+/,"")))-Math.abs(minutes-parseInt(b.time.replace(/^\D+/,"")))):[];
+  const field="block mt-1 w-full min-w-0 rounded-xl border bg-background p-2 text-base";
+  function choice(label:string,options:string[],value:number,set:(i:number)=>void){
+    return <label className="min-w-0">{label}<select className={field} value={value} onChange={e=>{set(+e.target.value);page(0)}}>
+      {options.map((x,i)=><option key={x} value={i}>{x}</option>)}
+    </select></label>
+  }
+  return <details className="rounded-2xl border border-primary/40 bg-card p-4 text-sm">
+    <summary className="cursor-pointer font-bold text-primary">Modo Improviso · Preciso de uma brincadeira agora</summary>
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      <label>Participantes<input className={field} type="number" min="1" inputMode="numeric" value={number} onChange={e=>{people(e.target.value);page(0)}}/></label>
+      {choice("Tempo disponível",[2,5,10,15,20,30,45,60].map(t=>t+" min"),[2,5,10,15,20,30,45,60].indexOf(minutes),i=>duration([2,5,10,15,20,30,45,60][i]))}
+      {choice("Materiais",["Qualquer","Sem objetos","Com objetos"],material,materials)}
+      {choice("Objetivo",goals,goal,objective)}
+      {choice("Ambiente",places,place,location)}
+      <Button className="self-end" variant="outline" onClick={()=>{people("10");duration(10);materials(0);objective(0);location(0);page(0)}}>Redefinir</Button>
+    </div>
+    <p className="my-3 text-xs text-muted-foreground">Usamos a duração mínima e priorizamos as que você ainda não fez. O ambiente é estimado pelas instruções.{place===3?" Use apenas uma área reservada, sem trânsito.":""}</p>
+    <p role="status">{!valid?"Informe um número inteiro de participantes.":hits.length?hits.length+" opções":"Nenhuma opção. Experimente mais tempo ou outro objetivo."}</p>
+    {hits.slice(offset,offset+3).map(a=><article key={a.key} className="mt-3 space-y-2 border-t pt-3">
+      <strong>{a.title}{done.includes(a.key)?" · Já realizada":""}</strong>
+      <p>{a.time} · {a.people}</p><p>{a.goal}</p><p>Materiais — {a.materials}</p>
+      <Button className="w-full" onClick={()=>start(a)}>Iniciar brincadeira</Button>
+    </article>)}
+    {hits.length>3&&<Button variant="secondary" className="mt-3 w-full" onClick={()=>page(offset+3>=hits.length?0:offset+3)}>{offset+3>=hits.length?"Voltar às primeiras":"Outras sugestões"}</Button>}
+  </details>
+}
+
 function clock(ms: number) {
   const seconds = Math.floor(ms / 1000);
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
 
 function Guide({ item, finish, user }: { user:string; item: Activity; finish: () => void }) {
+  const stage=useRef<HTMLDivElement>(null);
+  const [round,advance]=useState(1);
+  const [cards,showCards]=useState(false);
   const [step, setStep] = useState(0);
+  useEffect(()=>{if(step>0)stage.current?.scrollIntoView({block:"nearest"})},[step]);
   const [elapsed, setElapsed] = useState(0);
   const [start, setStart] = useState<number | null>(() => performance.now());
   const [now, setNow] = useState(() => performance.now());
@@ -136,13 +219,29 @@ function Guide({ item, finish, user }: { user:string; item: Activity; finish: ()
       </span>
       <Button variant="outline" onClick={toggle}>{start === null ? "Retomar" : "Pausar"}</Button>
     </div>
-    <div key={step} className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-sm">
+    <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-sm">
+      <DynamicPlayer user={user}/>
+      <div className="flex items-center justify-between gap-2">
+        <strong aria-live="polite">Rodada {round}</strong>
+        <Button variant="secondary" onClick={()=>{advance(r=>r+1);setStep(0)}}>Próxima rodada</Button>
+      </div>
+      <details className="rounded-xl border bg-card p-3">
+        <summary className="cursor-pointer font-bold">Contagem regressiva</summary>
+        <div className="mt-3"><Timer key={round}/></div>
+      </details>
+      <details className="rounded-xl border bg-card p-3">
+        <summary className="cursor-pointer font-bold">Placar, equipes e sorteios</summary>
+        <div className="mt-3"><Tools central/></div>
+      </details>
       <p><strong>Materiais</strong><br />{item.materials}</p>
-      <div aria-live="polite" className="space-y-2 rounded-2xl border border-primary/30 bg-card p-4">
+      <div ref={stage} aria-live="polite" className="space-y-2 rounded-2xl border border-primary/30 bg-card p-4">
         <p className="font-bold text-primary">Passo {step + 1} de {item.steps.length}</p>
         <p className="text-lg leading-relaxed">{item.steps[step].replace(/^\d+\.\s*/, "")}</p>
       </div>
-      <Support user={user} title={item.title} category={item.category} />
+      <details className="rounded-xl border p-3" onToggle={e=>{if(e.currentTarget.open)showCards(true)}}>
+        <summary className="cursor-pointer font-bold text-primary">Materiais do assistente</summary>
+        {cards&&<div className="mt-3"><RelatedCards user={user} title={item.title} category={item.category}/></div>}
+      </details>
       {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
       <p><strong className="text-primary">Dica para o líder</strong><br />{item.tip}</p>
     </div>
@@ -190,6 +289,7 @@ function DynamicsPage() {
         <h1 className="text-2xl font-black">Dinâmicas e Brincadeiras</h1>
         <p className="text-sm text-cyan-200">{activities.length} atividades · {done.length} realizadas</p>
       </header>
+      <Improviso done={done} start={item=>{setActive(item);setMessage("")}}/>
       <Support user={userEmail} />
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
@@ -220,7 +320,7 @@ function DynamicsPage() {
                 <p><strong>Objetivo</strong><br />{item.goal}</p>
                 <p><strong>Materiais</strong><br />{item.materials}</p>
                 {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
-                <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar dinâmica</Button>
+                <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar brincadeira</Button>
                 <Support user={userEmail} title={item.title} category={item.category} />
                 <h3 className="font-bold text-primary">Como realizar</h3>
                 {item.steps.map((step, i) => <p key={i}>{step}</p>)}
@@ -235,10 +335,10 @@ function DynamicsPage() {
         <DialogContent className="flex max-h-[90dvh] w-[94vw] flex-col overflow-hidden rounded-2xl p-4">
           <DialogHeader className="pr-7 text-left">
             <DialogTitle>{active?.title}</DialogTitle>
-            <DialogDescription>{active?.time} · {active?.people}</DialogDescription>
+            <DialogDescription>Central da Brincadeira · {active?.time} · {active?.people}</DialogDescription>
           </DialogHeader>
           {confirmExit && <div role="alert" className="space-y-2 text-sm">
-            <p>Encerrar sem concluir? O cronômetro e o passo atual serão perdidos.</p>
+            <p>Encerrar sem concluir? Você perderá o placar, o tempo e a rodada atual.</p>
             <Button onClick={() => setConfirmExit(false)}>Continuar</Button>
             <Button variant="ghost" onClick={() => { setActive(null); setConfirmExit(false); }}>Encerrar</Button>
           </div>}

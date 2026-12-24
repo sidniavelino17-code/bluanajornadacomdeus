@@ -1,6 +1,6 @@
 import { DynamicPlayer } from "./dynamic-player";
 import { jokeModes } from "@/lib/biblical-rounds";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Sparkles, Heart, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -40,7 +40,11 @@ export function Support({user,title,category=""}:{user:string;title?:string;cate
 }
 
 type Entry=Card & {group:number};
-function Library({user,initial}:{user:string;initial:number}){
+const InCentral=createContext(false);
+export function RelatedCards({user,title,category}:{user:string;title:string;category:string}){
+  return <InCentral.Provider value={true}><Library user={user} initial={match(title,category)} embedded/></InCentral.Provider>;
+}
+function Library({user,initial,embedded=false}:{user:string;initial:number;embedded?:boolean}){
   const key="bluana:cartoes:"+user;
   const [favorites,setFavorites]=useState<Entry[]>(()=>{
     try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}catch{return []}
@@ -54,16 +58,16 @@ function Library({user,initial}:{user:string;initial:number}){
     try{localStorage.setItem(key,JSON.stringify(updated));warn(false)}catch{warn(true)}
   }
   return <>
-    <div hidden={!tools} className="space-y-3"><Button variant="outline" onClick={()=>toggle(false)}>‹ Voltar</Button><Tools/></div>
+    {!embedded&&<div hidden={!tools} className="space-y-3"><Button variant="outline" onClick={()=>toggle(false)}>‹ Voltar</Button><Tools/></div>}
     <div hidden={tools}>{g===-1?<div className="grid grid-cols-2 gap-2">
     <p className="col-span-2 text-sm font-semibold text-primary">{sizes.reduce((a,b)=>a+b,0).toLocaleString("pt-BR")} cartões • {groups.length} categorias</p>
-    <Button className="col-span-2" onClick={()=>toggle(true)}>Ferramentas do grupo</Button>
+    {!embedded&&<Button className="col-span-2" onClick={()=>toggle(true)}>Ferramentas do grupo</Button>}
     <Button className="col-span-2" variant="secondary" onClick={()=>set(-3)}>Favoritos · {favorites.length}</Button>
     {groups.map((name,i)=><button key={name} className="min-h-16 rounded-xl border bg-card p-3 text-left text-sm font-semibold hover:border-primary" onClick={()=>set(i)}>{name}<span className="mt-1 block text-xs text-primary">{sizes[i].toLocaleString("pt-BR")} cartões</span></button>)}
   </div>:<div className="space-y-3">
     <Button variant="outline" onClick={()=>set(-1)}>‹ Todos os materiais</Button>
     {warning && <p>Favoritos disponíveis só nesta sessão.</p>}
-    <Button variant="ghost" onClick={()=>toggle(true)}>Placar e ferramentas</Button>
+    {!embedded&&<Button variant="ghost" onClick={()=>toggle(true)}>Placar e ferramentas</Button>}
     <Deck storage={key+":vistos:v2:"+g} group={g} favorites={favorites} star={star}/>
   </div>}</div></>;
 }
@@ -108,6 +112,7 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
   const [last,visited]=useState(0);
   function advance(){visited(Math.max(last,i+1));go(i+1)}
   const [options,show]=useState(true);
+  const central=useContext(InCentral);
   const [timed,time]=useState(false);
   const [modeCounts]=useState(()=>{
     const counts=Array<number>(10).fill(0);
@@ -152,7 +157,7 @@ function Deck({storage,group,favorites,star}:{storage:string;group:number;favori
     {failed&&<p>Histórico disponível só nesta sessão.</p>}
     {group>=0&&<p className="text-xs text-muted-foreground">Sem repetir até terminar a rodada · {Math.max(0,deck.length-last-1)} por mostrar neste filtro</p>}
     {item?<><div className="flex flex-wrap items-center gap-3 text-sm">
-      <label><input type="checkbox" checked={timed} onChange={()=>time(!timed)}/> Tempo</label>
+      {!central&&<label><input type="checkbox" checked={timed} onChange={()=>time(!timed)}/> Tempo</label>}
       {!!item.options.length&&<label><input type="checkbox" checked={options} onChange={()=>show(!options)}/> Alternativas</label>}
       <Button variant="outline" size="icon" aria-label="Favoritar" aria-pressed={favorites.some(f=>f.q===item.q)} onClick={()=>star(item)}><Heart fill={favorites.some(f=>f.q===item.q)?"currentColor":"none"}/></Button>
     </div>
@@ -182,7 +187,7 @@ function Face({card,options,timed}:{card:Entry;options:boolean;timed:boolean}){
   </div>
 }
 
-function Timer(){
+export function Timer(){
   const [limit,set]=useState(30);
   const [base,save]=useState(0);
   const [start,run]=useState(0);
@@ -227,7 +232,7 @@ function sound(i:number){
   setTimeout(()=>void ctx.close(),(end-ctx.currentTime)*1000);
 }
 
-function Tools(){
+export function Tools({central=false}:{central?:boolean}={}){
   const [names,write]=useState("");
   const [count,set]=useState(2);
   const [output,display]=useState("");
@@ -248,7 +253,7 @@ function Tools(){
     display(Array.from({length:count},(_,i)=>"Equipe "+(i+1)+" • "+pool.filter((_,j)=>j%count===i).join(", ")).join("\n"));
   }
   return <div className="space-y-4 pb-4 text-sm">
-    <Timer/>
+    {!central&&<Timer/>}
     <textarea className="w-full rounded-xl border bg-card p-3" aria-label="Participantes" placeholder="Um nome por linha ou separado por vírgula" value={names} onChange={e=>{write(e.target.value);display("");setWheel("")}}/>
     <div className="flex flex-wrap items-center gap-2">
       <Button disabled={!people.length} onClick={pick}>
@@ -278,7 +283,7 @@ function Tools(){
     <Button variant="outline" onClick={()=>score(scores.map(()=>0))}>Zerar placar</Button>
     <div className="grid grid-cols-2 gap-2">{["Verdadeiro","Falso"].map(v=><Button key={v} onClick={()=>raise(flag===v?"":v)}>{v}</Button>)}</div>
     {flag&&<button className={"w-full rounded-xl py-12 text-3xl font-bold text-white "+(flag==="Falso"?"bg-red-700":"bg-green-700")} onClick={()=>raise("")}>{flag}</button>}
-    <h3 className="font-bold">Efeitos sonoros</h3>
-    <div className="grid grid-cols-2 gap-2">{["Acerto","Erro","Fim do tempo","Aplausos"].map((v,i)=><Button variant="secondary" key={v} onClick={()=>sound(i)}>{v}</Button>)}</div>
+    {!central&&<><h3 className="font-bold">Efeitos sonoros</h3>
+    <div className="grid grid-cols-2 gap-2">{["Acerto","Erro","Fim do tempo","Aplausos"].map((v,i)=><Button variant="secondary" key={v} onClick={()=>sound(i)}>{v}</Button>)}</div></>}
   </div>;
 }
