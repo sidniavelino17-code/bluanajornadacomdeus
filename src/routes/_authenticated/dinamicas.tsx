@@ -1,3 +1,9 @@
+import eventos from "@/data/dinamicas/eventos.json";
+import competicoes from "@/data/dinamicas/competicoes.json";
+import datas from "@/data/dinamicas/datas.json";
+import retiros from "@/data/dinamicas/retiros.json";
+import reflexoes from "@/data/dinamicas/reflexoes.json";
+import roteiros from "@/data/dinamicas/roteiros.json";
 import { DynamicPlayer } from "@/components/dynamic-player";
 import { Support, RelatedCards, Timer, Tools } from "@/components/dynamic-support";
 import group0 from "@/data/dinamicas/biblia.json";
@@ -62,6 +68,7 @@ const catalog: Partial<Record<CategoryId, typeof group0>> = {
   "Pequenos grupos e células": group8,
   "Quebra-gelo": group9,
   "Reflexão": group10,
+  "Eventos especiais": eventos,
 };
 
 const examples = [
@@ -133,9 +140,11 @@ function fitsGroup(label:string,n:number){
 }
 function suitability(a:Activity,n:number,minutes:number,material:number,goal:number,place:number){
   const time=Number(a.time.match(/\d+/)?.[0]);
-  if(time>minutes||!fitsGroup(a.people,n))return false;
+  if(!Number.isFinite(time)||time>minutes||!fitsGroup(a.people,n))return false;
   const empty=/^nenhum|sem objetos/i.test(a.materials);
   if(material&&empty!==(material===1))return false;
+  if(/mínimo de 6 por equipe/i.test(a.people)&&n<12)return false;
+  if((place===1||place===2)&&/área aberta/i.test(a.people))return false;
   if(!themes[goal].test(normalizeSearch(a.category+" "+a.goal)))return false;
   const text=normalizeSearch([a.materials,...a.steps].join(" "));
   if((place===1||place===2)&&/corrida|corram|correr|quadra|ao ar livre|campo aberto|espaco amplo|pular/.test(text))return false;
@@ -254,6 +263,59 @@ function Guide({ item, finish, user }: { user:string; item: Activity; finish: ()
   </>;
 }
 
+const collections=[
+  {id:"competicoes",label:"Competições Bíblicas para Jovens",items:competicoes},
+  {id:"datas",label:"Dinâmicas de Datas Especiais para Jovens",items:datas},
+  {id:"retiros",label:"Dinâmicas de Retiros e Acampamentos para Jovens",items:retiros},
+  {id:"reflexoes",label:"Reflexões para Jovens",items:reflexoes},
+  {id:"roteiros",label:"Roteiros para Encontros de Jovens",items:roteiros}
+];
+
+function Original({id}:{id:string}){
+  return <a className="inline-flex min-h-11 items-center rounded-xl border border-primary/40 px-4 text-sm font-semibold text-primary" href={"/materiais/"+id+".pdf"} target="_blank" rel="noopener noreferrer">Abrir PDF original ↗</a>
+}
+
+function Collections(){
+  const [selected,select]=useState("");
+  const [search,find]=useState("");
+  const term=normalizeSearch(search.trim());
+  return <section aria-label="Materiais complementares" className="mt-6 space-y-3 border-t pt-5">
+    <h2 className="text-xl font-bold">Materiais complementares</h2>
+    <p className="text-sm text-muted-foreground">Escolha uma coleção para ler aqui ou abrir o PDF.</p>
+    {collections.map(({id,label,items})=>{
+      const open=id===selected;
+      const reflection=id==="reflexoes";
+      return <article key={id} className="rounded-2xl border bg-card">
+        <button aria-expanded={open} className="flex min-h-16 w-full items-center gap-3 p-4 text-left" onClick={()=>{select(open?"":id);find("")}}>
+          <BookOpen className="size-5 shrink-0 text-primary"/>
+          <span className="flex-1 font-semibold">{label}<span className="block text-xs text-muted-foreground">{items.length} itens</span></span>
+          <span aria-hidden className="text-xl text-primary">{open?"−":"+"}</span>
+        </button>
+        {open&&<div className="space-y-3 border-t p-3">
+          <Original id={id}/>
+          <Input aria-label={"Buscar em "+label} placeholder="Buscar nesta coleção" value={search} onChange={e=>find(e.target.value)}/>
+          <div className="space-y-2 text-sm">
+            {items.map((item,i)=>term&&!normalizeSearch([item.title,item.goal,item.materials,...item.steps,item.tip].join(" ")).includes(term)?null:
+              <details key={i} className="rounded-xl border bg-background open:border-primary/60">
+                <summary className="cursor-pointer p-3 font-bold marker:text-primary">{i+1}. {item.title}</summary>
+                <div className="space-y-3 px-3 pb-4 leading-relaxed">
+                  <p className="text-primary">{[item.people,item.time].filter(Boolean).join(" · ")}</p>
+                  <p><strong>{reflection?"Versículo base":"Objetivo"}</strong><br/>{item.goal}</p>
+                  <p><strong>Materiais</strong><br/>{item.materials}</p>
+                  {item.free&&<p><strong>Opção sem custo</strong><br/>{item.free}</p>}
+                  <h3 className="font-bold text-primary">{reflection?"Reflexão":id==="roteiros"?"Roteiro do encontro":"Como realizar"}</h3>
+                  {item.steps.map((step,j)=><p key={j}>{step}</p>)}
+                  <p><strong>{reflection?"Aplicação e oração":"Dica para o líder"}</strong><br/>{item.tip}</p>
+                </div>
+              </details>)}
+            <p className="hidden only:block">Nenhum resultado nesta coleção.</p>
+          </div>
+        </div>}
+      </article>
+    })}
+  </section>
+}
+
 function DynamicsPage() {
   const { userEmail } = Route.useRouteContext();
   const storage = "bluana:dinamicas:realizadas:" + userEmail;
@@ -294,7 +356,8 @@ function DynamicsPage() {
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
-      {!category && !term ? (
+      {!category && !term ? (<>
+
         <div className="blu-tiles grid grid-cols-2 gap-3 sm:grid-cols-3">
           {categories.map(({ id, icon: Icon }) => (
             <button key={id} disabled={!catalog[id]} onClick={() => setCategory(id)}
@@ -305,10 +368,13 @@ function DynamicsPage() {
             </button>
           ))}
         </div>
+        <Collections/>
+        </>
       ) : (
         <section className="space-y-3">
           <Button variant="outline" onClick={() => { setCategory(null); setQuery(""); setMessage(""); }}><ArrowLeft />Categorias</Button>
           <h2 className="font-bold">{category ?? "Resultados"} · {results.length}</h2>
+          {category==="Eventos especiais"&&<Original id="eventos"/>}
           {!results.length && <p>Tente outra palavra ou volte às categorias.</p>}
           {results.map(item => (
             <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
