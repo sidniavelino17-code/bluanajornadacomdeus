@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {familyCount,styleCount,patternCount,lineCount,patternName,lineName,variationName,familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {familySize,pageTotal,pageOf,pageName,originalCount,familyCount,styleCount,patternCount,lineCount,patternName,lineName,variationName,familyOf,familyStyles,lettering,frames,finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -24,7 +24,7 @@ function Sample({art,id}:{art:Art;id:number}){
  },[art,id]);
  return <canvas ref={ref} aria-hidden="true" className="mx-auto mb-1 h-24 w-full rounded-lg object-contain"/>
 }
-function Gallery({family,art,pick}:{family:number;art:Art;pick:(id:number)=>void}){
+function Gallery({family,page,art,pick}:{family:number;page:number;art:Art;pick:(id:number)=>void}){
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const buttons=Array.from(ref.current?.querySelectorAll("button")??[]);
@@ -37,20 +37,21 @@ function Gallery({family,art,pick}:{family:number;art:Art;pick:(id:number)=>void
    button.hidden=seen.has(image);
    seen.add(image);
   }
- },[art,family]);
+ },[art,family,page]);
  return <div ref={ref} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
- {familyStyles(family).map(id=><button key={id} type="button" aria-pressed={art.style===id} onClick={()=>pick(id)} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15">
+ {familyStyles(family,page).map(id=><button key={id} type="button" aria-pressed={art.style===id} onClick={()=>pick(id)} className="rounded-xl border p-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/15">
  <Sample art={art} id={id}/>{styles[id%styles.length]?.split(" · ").pop()}
  </button>)}
  </div>
 }
 function Editor({theme}:{theme:string}){
  const {ready,save,status}=useStudio();
+ const [page,setPage]=useState(0);
  const [code,enter]=useState("");
  function choose(number:number){
    if(!Number.isInteger(number)||number<1||number>totalDesigns){tell("Escolha um número de 1 a "+totalDesigns+".");return}
    const next=designAt(number);
-   browse(familyOf(next.style));
+   browse(familyOf(next.style));setPage(pageOf(next.style));
    change(next);enter("");
  }
  const [gallery,expand]=useState(false);
@@ -103,7 +104,7 @@ function Editor({theme}:{theme:string}){
   <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
   <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
  </div>
- <p className="text-xs text-primary">{families[familyOf(a.style)%families.length]} · {variationName(Math.floor(a.style/styles.length))}</p>
+ <p className="text-xs text-primary">{families[familyOf(a.style)%families.length]} · {variationName(Math.floor((a.style%originalCount)/styles.length))} · {pageName(pageOf(a.style))}</p>
  <label className="block">Estilo do título
   <select className={box} value={a.typeface} onChange={e=>change({typeface:+e.target.value})}>{lettering.map((name,i)=><option key={i} value={i}>{name}</option>)}</select>
  </label>
@@ -133,7 +134,7 @@ function Editor({theme}:{theme:string}){
   </div>}
   <p className="mt-2 text-xs">Combine um dos 65 temas com um padrão e um traçado. Toque na miniatura para aplicar.</p>
   <select aria-label="Família de modelos" className={box} value={themeId} onChange={e=>browse(+e.target.value+variation*families.length)}>
-   {families.map((f,i)=><option key={f} value={i}>{f} · {familyStyles(i).length}</option>)}
+   {families.map((f,i)=><option key={f} value={i}>{f} · {familySize(i)}</option>)}
   </select>
   <select aria-label="Padrão da família" className={box} value={pattern} onChange={e=>view(+e.target.value,trace)}>
    {Array.from({length:patternCount},(_,i)=><option key={i} value={i}>{i+1}. {patternName(i)}</option>)}
@@ -142,18 +143,29 @@ function Editor({theme}:{theme:string}){
    {Array.from({length:lineCount},(_,i)=><option key={i} value={i}>{i+1}. {lineName(i)}</option>)}
   </select>
   <div className="mt-2 flex items-center justify-between">
-   <button className={btn} type="button" onClick={()=>browse((family+familyCount-families.length)%familyCount)}>‹ Anterior</button>
-   <button className={btn} type="button" onClick={()=>browse((family+families.length)%familyCount)}>Próxima ›</button>
+   <button className={btn} type="button" onClick={()=>browse((family+familyCount-families.length)%familyCount)}>‹ Variação</button>
+   <button className={btn} type="button" onClick={()=>browse((family+families.length)%familyCount)}>Variação ›</button>
   </div>
-  {gallery&&<Gallery family={family} art={a} pick={style=>change({style})}/>}
+  <p className="mt-3 text-xs font-bold">{families[themeId]} · {familySize(family).toLocaleString("pt-BR")} modelos</p>
+  <label className="block text-xs">Página de texturas
+   <select className={box} value={page} onChange={e=>setPage(Number(e.target.value))}>
+    {Array.from({length:pageTotal},(_,i)=><option key={i} value={i}>{i+1}. {pageName(i)}</option>)}
+   </select>
+  </label>
+  <div className="mt-2 flex items-center justify-between">
+   <button type="button" className={btn} aria-label="Página anterior" onClick={()=>setPage((page+pageTotal-1)%pageTotal)}>‹</button>
+   <span>Página {page+1} de {pageTotal}</span>
+   <button type="button" className={btn} aria-label="Próxima página" onClick={()=>setPage((page+1)%pageTotal)}>›</button>
+  </div>
+  {gallery&&<Gallery page={page} family={family} art={a} pick={style=>change({style})}/>}
   <p className="mb-2 mt-3 text-xs">Paleta · {palettes[a.palette]?.[0]}</p>
   <div className="grid grid-cols-6 gap-2">
   {palettes.map(([label,background,second,accent],palette)=><button type="button" key={label} title={label} aria-label={label} aria-pressed={a.palette===palette} className="h-9 rounded-lg border aria-pressed:ring-2 aria-pressed:ring-primary" style={{background:"linear-gradient(125deg,"+background+","+second+" 68%,"+accent+" 69%)"}} onClick={()=>change({palette,background,second,accent})}/>)}
   </div>
  </details>
  <textarea className={box} placeholder="Convite para jovens, sábado às 18h, tema Vencendo o Medo, azul e dourado" value={brief} onChange={e=>type(e.target.value)}/>
- <button type="button" className={btn} disabled={!brief.trim()} onClick={()=>change(invitation(brief))}>Montar convite</button>
- <button type="button" className={btn} disabled={!previous.current.length} onClick={()=>set(previous.current.shift()!)}>Desfazer</button>
+ <button type="button" className={btn} disabled={!brief.trim()} onClick={()=>{change(invitation(brief));browse(0);setPage(0)}}>Montar convite</button>
+ <button type="button" className={btn} disabled={!previous.current.length} onClick={()=>{const prev=previous.current.shift()!;set(prev);browse(familyOf(prev.style));setPage(pageOf(prev.style))}}>Desfazer</button>
  <select className={box} aria-label="Formato" value={a.format} onChange={e=>change({format:+e.target.value})}>
  {["Feed","Story e Status","Quadrado","Telão","Cartaz"].map((x,i)=><option key={x} value={i}>{x} · {sizes[i]!.join(" × ")}</option>)}</select>
  <div className="grid grid-cols-2 gap-2">

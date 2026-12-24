@@ -312,7 +312,7 @@ export function variationName(id:number){
  return patternName(p)+(l?" / "+lineName(l):"");
 }
 function lineLayer(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
- const id=Math.floor(a.style/(styles.length*patternCount))-1;
+ const id=Math.floor((a.style%originalCount)/(styles.length*patternCount))-1;
  if(id<0)return;
  const shape=id%lines.length,path=Math.floor(id/lines.length),tau=2*Math.PI;
  const u=Math.min(w,h);
@@ -345,19 +345,75 @@ function lineLayer(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  c.restore();
 }
 export const familyCount=families.length*variations;
-export const styleCount=styles.length*variations;
+export const originalCount=styles.length*variations;
+const textures=["Persianas","Diagonais","Grade","Pontos","Losangos","Tijolos","Quadrados","Pesponto","Xadrez","Ondas finas","Espinha de peixe"];
+const zones=["Topo","Base","Colunas","Faixa oblíqua","Canto superior","Canto inferior","Janela circular","Ampulheta","Ondas"];
+export const pageTotal=1+textures.length*zones.length;
+export const styleCount=originalCount*pageTotal;
+export function pageName(page:number){
+ return page===0?"Originais":textures[(page-1)%textures.length]+" · "+zones[Math.floor((page-1)/textures.length)];
+}
+export function pageOf(style:number){return Math.floor(style/originalCount)}
+function textureLayer(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
+ const index=pageOf(a.style)-1;
+ if(index<0)return;
+ const kind=index%textures.length,zone=Math.floor(index/textures.length);
+ c.save();c.beginPath();
+ switch(zone){
+  case 0:c.rect(0,0,w,h*.21);break;
+  case 1:c.rect(0,h*.78,w,h*.22);break;
+  case 2:c.rect(0,0,w*.115,h);c.rect(w*.885,0,w*.115,h);break;
+  case 3:c.moveTo(0,h*.64);c.lineTo(w,h*.13);c.lineTo(w,h*.34);c.lineTo(0,h*.85);break;
+  case 4:c.moveTo(0,0);c.lineTo(.7*w,0);c.lineTo(0,.53*h);break;
+  case 5:c.moveTo(w,h);c.lineTo(w,.47*h);c.lineTo(.3*w,h);break;
+  case 6:c.ellipse(w*.5,h*.5,.42*w,.34*h,0,0,2*Math.PI);break;
+  case 7:c.moveTo(0,0);c.lineTo(w,h);c.lineTo(0,h);c.lineTo(w,0);break;
+  case 8:c.moveTo(0,h*.23);c.bezierCurveTo(w*.28,0,w*.6,h*.53,w,h*.24);
+   c.lineTo(w,h*.41);c.bezierCurveTo(w*.65,h*.64,w*.3,h*.22,0,h*.4);break;
+ }
+ c.closePath();c.clip();
+ c.fillStyle=a.accent;c.strokeStyle=a.accent;
+ c.globalAlpha=(zone===6||zone===7)?.16:.27;
+ const gap=Math.min(w,h)/22;
+ c.lineWidth=gap*.09;
+ c.beginPath();
+ for(let row=0;row<=Math.ceil(h/gap);row++){
+  const y=row*gap;
+  if(kind===0||kind===2){c.moveTo(0,y);c.lineTo(w,y)}
+  if(kind<3)continue;
+  for(let col=-1;col<=Math.ceil(w/gap);col++){
+    const x=gap*col;
+    switch(kind){
+     case 3:c.moveTo(x+gap*.15,y);c.arc(x,y,gap*.15,0,2*Math.PI);break;
+     case 4:c.moveTo(x,y);c.lineTo(x+gap,y+gap);c.moveTo(x+gap,y);c.lineTo(x,y+gap);break;
+     case 5:c.moveTo(x,y);c.lineTo(x+gap,y);if((row+col)%2===0)c.lineTo(x+gap,y+gap);break;
+     case 6:c.rect(x,y,gap*.57,gap*.57);break;
+     case 7:c.moveTo(x,y);c.lineTo(x+gap*.54,y);break;
+     case 8:if((row+col)%2===0)c.rect(x,y,gap,gap);break;
+     case 9:c.moveTo(x,y);c.bezierCurveTo(x+gap*.3,y-gap*.5,x+gap*.7,y+gap*.5,x+gap,y);break;
+     case 10:c.moveTo(x,y+(col%2?gap*.5:0));c.lineTo(x+gap,y+(col%2?0:gap*.5));break;
+    }
+  }
+ }
+ if(kind===1||kind===2)for(let x=0;x<=w+h;x+=gap){
+  c.moveTo(x,0);c.lineTo(kind===1?x-h:x,h);
+ }
+ if(kind===3||kind===8)c.fill();else c.stroke();
+ c.restore();
+}
 export function patternName(v:number){
  if(!v)return "Original";
  return patterns[(v-1)%patterns.length]+" · "+placements[Math.floor((v-1)/patterns.length)];
 }
 export function familyOf(style:number){
  const base=style%styles.length;
- return Math.floor(style/styles.length)*families.length+(base<12?0:base<524?1+Math.floor((base-12)/8):61+Math.floor((base-524)/4));
+ return Math.floor((style%originalCount)/styles.length)*families.length+(base<12?0:base<524?1+Math.floor((base-12)/8):61+Math.floor((base-524)/4));
 }
 const groups=families.map(()=>[] as number[]);
 styles.forEach((_,i)=>groups[familyOf(i)]!.push(i));
-export function familyStyles(family:number){
- const offset=Math.floor(family/families.length)*styles.length;
+export function familySize(family:number){return groups[family%families.length]!.length*pageTotal}
+export function familyStyles(family:number,page=0){
+ const offset=Math.floor(family/families.length)*styles.length+page*originalCount;
  return groups[family%families.length]!.map(i=>i+offset);
 }
 function patternLayer(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
@@ -569,6 +625,7 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.globalAlpha=a.shade/100;c.fillStyle=gradient;c.fillRect(0,0,w,h);c.globalAlpha=1;
  }
  backdrop(c,a,w,h);
+ textureLayer(c,a,w,h);
  lineLayer(c,a,w,h);
  patternLayer(c,a,w,h);
  c.save();c.strokeStyle=a.accent;c.fillStyle=a.accent;c.globalAlpha=.28;c.lineWidth=u*.002;
