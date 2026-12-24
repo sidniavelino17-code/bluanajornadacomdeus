@@ -16,6 +16,9 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>([false,false,false,false,false]);
+  const checklist = ["Conferir sequência do roteiro","Verificar fundos rápidos","Conferir volume do aparelho","Preparar referências bíblicas","Conferir avisos e anotações"];
   const [start] = useState(Date.now);
   const [seconds, setSeconds] = useState(0);
   const row = useRef<HTMLButtonElement>(null);
@@ -61,6 +64,8 @@ export function LiveMeeting({ meeting, songs, close }: { meeting: Meeting; songs
       <DialogTitle className="pr-9 text-base flex items-center gap-2"><AudioLines className="size-5 text-primary"/> BluAna Command</DialogTitle>
       <div className="rounded-xl border border-primary/30 bg-card p-3"><p className="text-xs text-muted-foreground">REUNIÃO AO VIVO</p><div className="flex items-center justify-between gap-2"><h2 className="font-bold">{meeting.name}</h2><span className="flex items-center gap-1 tabular-nums text-sm"><Timer className="size-4"/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,"0")}</span></div><progress className="mt-2 h-2 w-full accent-blue-500" aria-label="Faixas iniciadas" max={Math.max(1,songs.length)} value={played.length}/><p className="text-xs text-muted-foreground">{played.length} de {songs.length} faixas iniciadas</p></div>
       <DialogDescription className="sr-only">Modo reunião. Fechar mantém o áudio.</DialogDescription>
+      <Button variant="outline" aria-expanded={preparing} onClick={()=>setPreparing(v=>!v)}>{preparing?"Fechar preparação":"Preparar reunião"} · {checked.filter(Boolean).length}/{checklist.length}</Button>
+      {preparing && <section aria-label="Conferência da reunião" className="space-y-2 rounded-xl border border-primary/30 bg-card p-3"><h2 className="font-bold">Lista de preparação</h2><p className="text-xs text-muted-foreground">Conferência manual desta sessão. Não altera o roteiro nem o áudio.</p>{checklist.map((item,i)=><label key={item} className="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-blue-500" checked={checked[i]} onChange={e=>{const value=e.target.checked;setChecked(old=>old.map((v,j)=>j===i?value:v));}}/>{item}</label>)}<Button variant="outline" size="sm" onClick={()=>setChecked(checklist.map(()=>false))}>Limpar conferência</Button></section>}
       <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-950 p-3 text-white">
         <p className="truncate font-bold text-cyan-200">{p.prayerBackground?.title || (current ? `${meetingStageLabel(meeting,current.category)} · ${current.title}` : "Roteiro pronto")}</p>
         <p className="truncate text-xs">{p.prayerBackground && current ? "Retomar · " + current.title :
