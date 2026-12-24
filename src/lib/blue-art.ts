@@ -465,25 +465,29 @@ export const palettes=[
 ] as const;
 export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
 const basefinishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
-export const finishes=[...basefinishes,...["Bruma suave","Raios diagonais","Halo central","Pontos luminosos"].flatMap(effect=>basefinishes.map(name=>name+" · "+effect))];
+const firstfinishes=[...basefinishes,...["Bruma suave","Raios diagonais","Halo central","Pontos luminosos"].flatMap(effect=>basefinishes.map(name=>name+" · "+effect))];
+export const finishes=Array.from({length:100},(_,v)=>firstfinishes.map(name=>v===0?name:name+" · "+["Original","Cristal","Ondas","Pérolas","Estelar","Geométrico","Editorial","Aurora","Clássico","Moderno"][Math.floor(v/10)]+" "+(v%10+1))).flat();
 const batch=108;
 const perFinish=batch*palettes.length*layouts.length;
 const baseframes=["Original","Joias geométricas","Fitas diagonais","Convite clássico","Cantos esportivos"];
-export const frames=[...baseframes,...["Traço fino","Duplo contorno","Pontilhado","Arcos de canto"].flatMap(effect=>baseframes.map(name=>name+" · "+effect))];
+const firstframes=[...baseframes,...["Traço fino","Duplo contorno","Pontilhado","Arcos de canto"].flatMap(effect=>baseframes.map(name=>name+" · "+effect))];
+export const frames=Array.from({length:100},(_,v)=>firstframes.map(name=>v===0?name:name+" · "+["Original","Cristal","Ondas","Pérolas","Estelar","Geométrico","Editorial","Aurora","Clássico","Moderno"][Math.floor(v/10)]+" "+(v%10+1))).flat();
 const perFrame=perFinish*basefinishes.length;
 const baselettering=["Original","Alto-relevo","Editorial em itálico","Contorno duplo","Luz neon","Marca-texto","Degradê","Manchete sublinhada"];
-export const lettering=[...baselettering,...["Sombra longa","Placa suave","Traço luminoso","Faixas laterais"].flatMap(effect=>baselettering.map(name=>name+" · "+effect))];
+const firstlettering=[...baselettering,...["Sombra longa","Placa suave","Traço luminoso","Faixas laterais"].flatMap(effect=>baselettering.map(name=>name+" · "+effect))];
+export const lettering=Array.from({length:100},(_,v)=>firstlettering.map(name=>v===0?name:name+" · "+["Original","Cristal","Ondas","Pérolas","Estelar","Geométrico","Editorial","Aurora","Clássico","Moderno"][Math.floor(v/10)]+" "+(v%10+1))).flat();
 const perLettering=perFrame*baseframes.length;
 const perBatch=perLettering*baselettering.length;
 const originalDesigns=BigInt(perBatch)*BigInt(styleCount)/BigInt(batch);
-export const totalDesigns=originalDesigns*125n;
+const firstDesigns=originalDesigns*125n;
+export const totalDesigns=firstDesigns*1000000n;
 export function designAt(input:number|string|bigint){
  const code=BigInt(input);
  if(code<1n||code>totalDesigns)throw new RangeError("Modelo inválido");
- const variant=Number((code-1n)/originalDesigns),local=Number((code-1n)%originalDesigns);
- const typeface=Math.floor((local%perBatch)/perLettering)+8*Math.floor(variant/25);
- const frame=Math.floor((local%perLettering)/perFrame)+5*Math.floor(variant/5)%25;
- const finish=Math.floor((local%perFrame)/perFinish)+8*(variant%5);
+ const extra=Number((code-1n)/firstDesigns),variant=Number(((code-1n)%firstDesigns)/originalDesigns),local=Number((code-1n)%originalDesigns);
+ const typeface=Math.floor((local%perBatch)/perLettering)+8*Math.floor(variant/25)+40*Math.floor(extra/10000);
+ const frame=Math.floor((local%perLettering)/perFrame)+5*Math.floor(variant/5)%25+25*(Math.floor(extra/100)%100);
+ const finish=Math.floor((local%perFrame)/perFinish)+8*(variant%5)+40*(extra%100);
  const index=local%perFinish,palette=index%palettes.length;
  const style=Math.floor(local/perBatch)*batch+Math.floor(index/palettes.length)%batch;
  const layout=Math.floor(index/(batch*palettes.length));
@@ -491,9 +495,10 @@ export function designAt(input:number|string|bigint){
  return {style,palette,layout,finish,frame,typeface,background,second,accent};
 }
 export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish"|"frame"|"typeface">){
- const variant=Math.floor(a.typeface/8)*25+Math.floor(a.frame/5)*5+Math.floor(a.finish/8);
+ const extra=Math.floor(a.typeface/40)*10000+Math.floor(a.frame/25)*100+Math.floor(a.finish/40);
+ const variant=Math.floor((a.typeface%40)/8)*25+Math.floor((a.frame%25)/5)*5+Math.floor((a.finish%40)/8);
  const local=Math.floor(a.style/batch)*perBatch+(a.typeface%8)*perLettering+(a.frame%5)*perFrame+(a.finish%8)*perFinish+(a.layout*batch+a.style%batch)*palettes.length+a.palette+1;
- return BigInt(variant)*originalDesigns+BigInt(local);
+ return BigInt(extra)*firstDesigns+BigInt(variant)*originalDesigns+BigInt(local);
 }
 export function invitation(input:string){
  const s=input.trim();
@@ -506,7 +511,7 @@ export function invitation(input:string){
 export type Art=ReturnType<typeof invitation>;
 function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  if(!a.finish)return;
- const variant=Math.floor(a.finish/8);
+ const variant=Math.floor((a.finish%40)/8),extra=Math.floor(a.finish/40);
  c.save();
  const u=Math.min(w,h);
  let seed=1234;
@@ -580,11 +585,12 @@ function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  if(variant===2){c.globalAlpha=.14;c.strokeStyle=a.accent;c.lineWidth=u*.008;for(let i=-4;i<12;i++){c.beginPath();c.moveTo(i*w/8,0);c.lineTo((i+5)*w/8,h);c.stroke()}}
  if(variant===3){c.globalAlpha=.22;c.strokeStyle=a.accent;c.lineWidth=u*.003;for(let i=1;i<=5;i++){c.beginPath();c.ellipse(w/2,h/2,u*(.23+i*.055),u*(.23+i*.055),0,0,Math.PI*2);c.stroke()}}
  if(variant===4){c.fillStyle=a.accent;c.globalAlpha=.25;for(let i=0;i<65;i++){c.beginPath();c.arc(random()*w,random()*h,u*(.002+random()*.006),0,Math.PI*2);c.fill()}}
+ if(extra){const motif=Math.floor(extra/10),level=extra%10+1;c.globalAlpha=.12+level*.015;c.strokeStyle=a.accent;c.fillStyle=a.accent;c.lineWidth=u*(.001+level*.0005);for(let i=0;i<12+level;i++){const t=i/(12+level),x=w*t,y=h*(.15+.7*Math.abs(Math.sin(t*Math.PI*(motif+1))));c.beginPath();if(motif%3===0)c.ellipse(x,y,u*.035*level,u*.018*level,motif*.2,0,Math.PI*2);else if(motif%3===1){c.moveTo(x,0);c.lineTo(w-x,h)}else{c.moveTo(x,y);c.lineTo(x+u*.04*level,y+u*.02*level);c.lineTo(x,y+u*.04*level);c.closePath()}c.stroke()}}
  c.restore();
 }
 function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
  if(!a.frame)return;
- const variant=Math.floor(a.frame/5);
+ const variant=Math.floor((a.frame%25)/5),extra=Math.floor(a.frame/25);
  const u=Math.min(w,h);
  c.save();
  c.strokeStyle=a.accent;c.fillStyle=a.accent;c.lineWidth=.003;c.lineJoin="round";
@@ -624,6 +630,7 @@ function frame(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
   if(variant===2){c.lineWidth=.004;corner(.04,.04,.18);corner(.055,.055,.13)}
   if(variant===3){for(let j=0;j<9;j++){jewel(.04+j*.018,.04,.003);jewel(.04,.058+j*.018,.003)}}
   if(variant===4){c.lineWidth=.003;for(let j=1;j<=3;j++){c.beginPath();c.arc(.035,.035,.035*j,0,Math.PI/2);c.stroke()}}
+  if(extra){const motif=Math.floor(extra/10),level=extra%10+1;c.lineWidth=.001+level*.0004;for(let j=0;j<=motif;j++){const d=.025+j*.008;if(motif%3===0)corner(d,d,.08+level*.009);else if(motif%3===1)jewel(d,.04+level*.009,.003+level*.0005);else{c.beginPath();c.arc(d,d,.025+level*.005,0,Math.PI/2);c.stroke()}}}
   c.restore();
  }
  if(a.frame%5===3){
@@ -679,7 +686,8 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
  function block(text:string,y:number,size:number,height:number,color:string,weight=700){
   if(!text.trim())return;
   const mode=weight===900?a.typeface%8:0;
-  const variant=weight===900?Math.floor(a.typeface/8):0;
+  const variant=weight===900?Math.floor((a.typeface%40)/8):0;
+  const extra=weight===900?Math.floor(a.typeface/40):0;
   if(mode===7)text=text.toLocaleUpperCase("pt-BR");
   const limit=w*width*(mode===5?.9:mode===2?.92:mode?.96:1);
   let fs=size*u,lines:string[]=[];
@@ -696,12 +704,13 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.fillStyle=color;
   lines.forEach((l,i)=>{
    const cy=h*y+(i-(lines.length-1)/2)*fs*1.1;
-   if(!mode&&!variant){c.fillText(l,x,cy,limit);return}
+   if(!mode&&!variant&&!extra){c.fillText(l,x,cy,limit);return}
    c.save();
    const span=Math.min(c.measureText(l).width,limit);
    const start=c.textAlign==="left"?x:x-span/2;
    const contrast=color===a.accent?a.ink:a.accent;
    c.lineJoin="round";
+   if(extra){const motif=Math.floor(extra/10),level=extra%10+1;c.strokeStyle=a.accent;c.fillStyle=a.accent;c.lineWidth=fs*(.012+level*.004);for(let j=0;j<=motif;j++){const d=fs*(.48+j*.025);if(motif%3===0)c.fillRect(start,cy+d,span,fs*.012*level);else if(motif%3===1)c.strokeRect(start-fs*.08-j*fs*.012,cy-d,span+fs*.16+j*fs*.024,2*d);else{c.strokeText(l,x+fs*.008*j,cy+fs*.008*j,limit)}}c.fillStyle=color}
    if(variant===1){c.fillStyle=a.background;for(let j=6;j>=1;j--)c.fillText(l,x+fs*.015*j,cy+fs*.015*j,limit);c.fillStyle=color}
    if(variant===2){c.fillStyle=a.second;c.fillRect(start-fs*.12,cy-fs*.55,span+fs*.24,fs*1.1);c.fillStyle=color}
    if(variant===3){c.shadowColor=a.accent;c.shadowBlur=fs*.14*ratio;c.strokeStyle=a.accent;c.lineWidth=fs*.045;c.strokeText(l,x,cy,limit)}
