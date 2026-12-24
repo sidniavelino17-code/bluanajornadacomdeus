@@ -89,17 +89,19 @@ export const palettes=[
  ["Aço","#0b1521","#425468","#eaf4ff"],["Aurora","#120a29","#225284","#86ffbb"],["Oliva","#101907","#495328","#fff2b2"],["Framboesa","#260922","#861952","#ffd3ba"],["Catedral","#051828","#263458","#f4daaf"]
 ] as const;
 export const layouts=["Clássico","Editorial","Faixa de abertura","Data em destaque","Cartão central","Convite solene","Manchete","Festival","Painel de horário","Coluna","Ingresso","Púlpito","Legenda","Moldura aberta","Data no topo","Selo de evento","Minimalista","Destaque lateral"];
-export const totalDesigns=styles.length*palettes.length*layouts.length;
+export const finishes=["Original","Aurora de luz","Montanhas","Cristal facetado","Luzes desfocadas","Papel recortado","Palco","Cidade à noite"];
+const perFinish=styles.length*palettes.length*layouts.length;
+export const totalDesigns=perFinish*finishes.length;
 export function designAt(code:number){
  if(!Number.isInteger(code)||code<1||code>totalDesigns)throw new RangeError("Modelo inválido");
- const index=code-1,palette=index%palettes.length;
+ const finish=Math.floor((code-1)/perFinish),index=(code-1)%perFinish,palette=index%palettes.length;
  const style=Math.floor(index/palettes.length)%styles.length;
  const layout=Math.floor(index/(styles.length*palettes.length));
  const [,background,second,accent]=palettes[palette]!;
- return {style,palette,layout,background,second,accent};
+ return {style,palette,layout,finish,background,second,accent};
 }
-export function designNumber(a:Pick<Art,"style"|"palette"|"layout">){
- return (a.layout*styles.length+a.style)*palettes.length+a.palette+1;
+export function designNumber(a:Pick<Art,"style"|"palette"|"layout"|"finish">){
+ return a.finish*perFinish+(a.layout*styles.length+a.style)*palettes.length+a.palette+1;
 }
 export function invitation(input:string){
  const s=input.trim();
@@ -107,9 +109,82 @@ export function invitation(input:string){
  const when=s.match(/(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?:-feira)?(?:\s+às?\s+\d{1,2}(?:h|:)\d{0,2})?/i)?.[0]??s.match(/\d{1,2}(?:h|:)\d{0,2}/)?.[0];
  const color=/dourad/i.test(s)?0:Math.max(0,palettes.findIndex(p=>s.toLowerCase().includes(p[0].toLowerCase())));
  const p=palettes[color]!;
- return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
+ return {title:(title||s||"Uma nova história").slice(0,100),kicker:/jovens/i.test(s)?"Encontro de jovens":"Convite especial",when:when??"",where:s.match(/(?:local|endereço)\s*:\s*([^;]+)/i)?.[1]??"",footer:"Esperamos por você",style:0,finish:0,layout:0,format:0,palette:color,background:String(p[1]),second:String(p[2]),accent:String(p[3]),ink:"#ffffff",font:"sans-serif",shadow:true,scale:100,offset:50,shade:58,mark:"✦",align:false,logoSize:13,logoX:50,logoY:12,cut:0};
 }
 export type Art=ReturnType<typeof invitation>;
+function backdrop(c:CanvasRenderingContext2D,a:Art,w:number,h:number){
+ if(!a.finish)return;
+ c.save();
+ const u=Math.min(w,h);
+ let seed=1234;
+ const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ function glow(x:number,y:number,r:number,color:string,alpha:number){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,color+"00");
+  c.fillStyle=g;c.globalAlpha=alpha;c.fillRect(x-r,y-r,2*r,2*r);
+ }
+ function fill(color:string,alpha:number){
+  c.closePath();c.globalAlpha=alpha;c.fillStyle=color;c.fill();
+ }
+ switch(a.finish){
+  case 1:
+   glow(.96*w,.12*h,.74*u,a.accent,.51);
+   glow(.03*w,.82*h,.83*u,a.second,.85);
+   for(let i=0;i<16;i++){
+    c.beginPath();c.moveTo(-w*.15,h*.65);
+    c.bezierCurveTo(.3*w,(.85-i*.022)*h,.71*w,h*.15,w*1.15,h*(.36-i*.023));
+    c.lineTo(w*1.15,h*(.3-i*.023));
+    c.bezierCurveTo(.71*w,h*.04,.35*w,(.82-i*.022)*h,-w*.15,h*.65);
+    fill(a.accent,.022);
+   }break;
+  case 2:
+   glow(.77*w,.67*h,.34*u,a.accent,.46);
+   for(let j=0;j<5;j++){
+    c.beginPath();c.moveTo(0,h);
+    for(let i=0;i<=28;i++){
+     const y=.66+j*.064+.07*Math.sin(i*.38+j*2)-random()*.064;
+     c.lineTo(w*i/28,h*y);
+    }
+    c.lineTo(w,h);fill(j===0?a.accent:j%2?a.background:a.second,j===0?.19:.73);
+   }break;
+  case 3:
+   for(let i=0;i<20;i++){
+    c.beginPath();c.moveTo(.72*w,.38*h);
+    for(const j of [i,i+1])c.lineTo(w*(.72+2*Math.cos(j*Math.PI/10)),h*(.38+2*Math.sin(j*Math.PI/10)));
+    fill(i%3?a.background:a.accent,.06+random()*.16);
+   }break;
+  case 4:
+   for(let i=0;i<48;i++){
+    const x=w*random(),y=h*random(),r=u*(.012+.096*random());
+    const opacity=Math.abs(x/w-.5)*.54;
+    glow(x,y,r,a.accent,opacity);
+    c.beginPath();c.arc(x,y,r*.69,0,Math.PI*2);fill(a.accent,opacity*.36);
+   }break;
+  case 5:
+   for(let i=0;i<6;i++){
+    const y=h*(.6+i*.073);
+    c.beginPath();c.moveTo(0,y);c.bezierCurveTo(.3*w,y-.23*h,.55*w,y+.24*h,w,y-.065*h);
+    c.lineTo(w,h);c.lineTo(0,h);fill(i%3===0?a.accent:i%3===1?a.second:a.background,i%3===0?.22:.88);
+   }break;
+  case 6:
+   for(const x of [.15,.85]){
+    const g=c.createLinearGradient(0,0,0,h*.88);
+    g.addColorStop(0,a.accent);g.addColorStop(1,a.accent+"00");
+    c.globalAlpha=.41;c.fillStyle=g;c.beginPath();c.moveTo(w*x,0);c.lineTo(w*(1-x-.32),.88*h);c.lineTo(w*(1-x+.32),.88*h);c.fill();
+    glow(x*w,0,.22*u,a.accent,.74);
+   }break;
+  case 7:
+   glow(.32*w,.89*h,.51*u,a.accent,.39);
+   for(let i=0;i<32;i++){
+    const x=i*w/32,y=h*(.73+random()*.21);
+    c.fillStyle=a.background;c.globalAlpha=.9;c.fillRect(x,y,w/32+1,h-y);
+    c.fillStyle=a.accent;c.globalAlpha=.47;
+    for(let j=0;j<2;j++)for(let top=y+.01*h;top<h;top+=.014*h)
+     if(random()<.31)c.fillRect(x+w*(.005+j*.013),top,w*.007,h*.005);
+   }break;
+ }
+ c.restore();
+}
 export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,logo?:HTMLImageElement,thumb=0){
  const [w,h]=sizes[a.format]!,u=Math.min(w,h),m=a.style;
  const ratio=thumb?thumb/Math.max(w,h):1;
@@ -122,6 +197,7 @@ export function draw(c:CanvasRenderingContext2D,a:Art,photo?:HTMLImageElement,lo
   c.drawImage(photo,(w-photo.width*z)/2,(h-photo.height*z)/2,photo.width*z,photo.height*z);
   c.globalAlpha=a.shade/100;c.fillStyle=gradient;c.fillRect(0,0,w,h);c.globalAlpha=1;
  }
+ backdrop(c,a,w,h);
  c.save();c.strokeStyle=a.accent;c.fillStyle=a.accent;c.globalAlpha=.28;c.lineWidth=u*.002;
  function circle(x:number,y:number,r:number,fill=false){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill)c.fill();else c.stroke()

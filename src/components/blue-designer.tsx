@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
-import {layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
+import {finishes,layouts,totalDesigns,designAt,designNumber,families,draw,invitation,palettes,styles,sizes,printFile,type Art} from "@/lib/blue-art";
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
@@ -12,7 +12,7 @@ export function Designer({theme="",label="Designer",initial=false}:{theme?:strin
  <Dialog open={open} onOpenChange={toggle}>
  <DialogContent className="flex max-h-[94dvh] w-[96vw] flex-col gap-2 overflow-hidden rounded-2xl p-3 sm:max-w-3xl">
  <DialogTitle>BluAna Designer</DialogTitle>
- <DialogDescription>Arte no aparelho · {styles.length} estilos · {palettes.length} paletas · {layouts.length} layouts</DialogDescription>
+ <DialogDescription>Arte no aparelho · {styles.length} estilos · {palettes.length} paletas · {layouts.length} layouts · {finishes.length} fundos</DialogDescription>
  <Editor theme={theme}/>
  </DialogContent></Dialog></>
 }
@@ -77,6 +77,9 @@ function Editor({theme}:{theme:string}){
   <span className="text-sm font-semibold">Modelo #{designNumber(a)}</span>
   <button type="button" className={btn} onClick={()=>choose(1+((designNumber(a)+Math.floor(Math.random()*(totalDesigns-1)))%totalDesigns))}>Sortear modelo</button>
  </div>
+ <label className="block">Efeito de fundo
+  <select className={box} value={a.finish} onChange={e=>change({finish:+e.target.value})}>{finishes.map((name,i)=><option key={name} value={i}>{name}</option>)}</select>
+ </label>
  <label className="block">Layout do texto
   <select className={box} value={a.layout} onChange={e=>change({layout:+e.target.value})}>
     {layouts.map((label,i)=><option key={label} value={i}>{label}</option>)}
@@ -88,7 +91,7 @@ function Editor({theme}:{theme:string}){
    <input className={box} inputMode="numeric" aria-label="Número do modelo" placeholder="Nº do modelo" value={code} onChange={e=>enter(e.target.value.replace(/\D/g,""))}/>
    <button className={btn} type="button" onClick={()=>choose(Number(code))}>Aplicar</button>
   </div>
-  <p className="mt-2 text-xs">O número recupera estilo, layout e paleta padrão. Textos, fotos e logo continuam na arte.</p>
+  <p className="mt-2 text-xs">O número recupera estilo, layout, efeito de fundo e paleta padrão. Textos, fotos e logo continuam na arte.</p>
   <p className="mt-2 text-xs">Escolha uma família e toque no modelo. As miniaturas mostram o desenho sem a sua foto ou logo.</p>
   <select aria-label="Família de modelos" className={box} value={family} onChange={e=>browse(+e.target.value)}>
    {families.map((f,i)=><option key={f} value={i}>{f} · {i?8:12}</option>)}
