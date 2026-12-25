@@ -60,9 +60,9 @@ function SettingsPage() {
     void navigate({ to: "/auth", replace: true });
   };
 
-  const card = "rounded-2xl border border-border bg-card p-5";
+  const card = "min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-border bg-card p-4 sm:p-5";
   return (
-    <div className="mx-auto grid max-w-2xl gap-4">
+    <div className="mx-auto grid min-w-0 max-w-2xl gap-4">
       <h1 className="text-3xl font-bold md:text-4xl">Ajustes</h1>
 
       <section className={card} aria-label="Backup">
