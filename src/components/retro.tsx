@@ -59,8 +59,8 @@ function Library({storageKey}:{storageKey:string}){
  useEffect(()=>{let active=true;void listGames(storageKey).then(v=>{if(active)setGames(v)}).catch(()=>{if(active)setStatus("Armazenamento indisponível.")});return()=>{active=false}},[storageKey]);
  async function add(file:File){setBusy(true);try{await importGame(storageKey,file);setGames(await listGames(storageKey));setStatus("Jogo guardado neste aparelho.");}catch(e){setStatus(e instanceof Error?e.message:"Não foi possível importar.");}finally{setBusy(false)}}
  return <div className="grid gap-3">
- <label className="text-sm">Importar cópia pessoal legal (.gba)<input className="block w-full" type="file" accept=".gba" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void add(f)}}/></label>
- <p className="text-xs text-muted-foreground">ZIP e reprodução em desenvolvimento. Nenhum arquivo é enviado à nuvem.</p>
+ <label className="text-sm">Importar cópia pessoal legal (.gba ou .zip)<input className="block w-full" type="file" accept=".gba,.zip" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void add(f)}}/></label>
+ <p className="text-xs text-muted-foreground">Reprodução em desenvolvimento. Nenhum arquivo é enviado à nuvem.</p>
  {games.map(g=><div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="break-all">{g.name}</span><Button variant="outline" disabled={busy} onClick={()=>{if(confirm("Remover este jogo do aparelho?")){setBusy(true);void removeGame(storageKey,g.id).then(()=>listGames(storageKey)).then(setGames).catch(()=>setStatus("Não foi possível remover.")).finally(()=>setBusy(false))}}}>Remover</Button></div>)}
  <p role="status" className="text-sm">{status}</p>
  </div>;
