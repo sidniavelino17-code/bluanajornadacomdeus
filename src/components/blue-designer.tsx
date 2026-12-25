@@ -70,7 +70,7 @@ function Editor({theme}:{theme:string}){
  const canvas=useRef<HTMLCanvasElement>(null);
  const previous=useRef<Art[]>([]);
  function change(p:Partial<Art>){previous.current=[a,...previous.current].slice(0,60);set({...a,...p});tell("")}
- useEffect(()=>{const c=canvas.current?.getContext("2d");if(c)draw(c,a,photo,logo)},[a,photo,logo]);
+ useEffect(()=>{const id=requestAnimationFrame(()=>{const c=canvas.current?.getContext("2d");if(c)draw(c,a,photo,logo)});return ()=>cancelAnimationFrame(id)},[a,photo,logo]);
  async function image(file:File,mark:boolean){
   const url=URL.createObjectURL(file);
   try{if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();
@@ -80,6 +80,7 @@ function Editor({theme}:{theme:string}){
  async function output(format:string){
   const c=canvas.current!;
   try{
+   const ctx=c.getContext("2d");if(!ctx)throw Error("Canvas indisponível");draw(ctx,a,photo,logo);
    if(format==="Acervo"){
     const x={...fresh("Material"),title:a.title||"Convite",folder:"Designer",body:[a.kicker,a.when,a.where,a.footer].join("\n"),media:[c.toDataURL("image/png")]};
     save(v=>put(v,x));tell("Confira o estado do salvamento abaixo.");return;

@@ -126,6 +126,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const switchingRef = useRef(false);
 
   const update = useCallback((patch: Partial<State>) => {
+    if ((Object.keys(patch) as (keyof State)[]).every(key => Object.is(stateRef.current[key], patch[key]))) return;
     stateRef.current = { ...stateRef.current, ...patch };
     setState(stateRef.current);
   }, []);
@@ -144,10 +145,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audioRef.current = audio;
     const onTime = () => {
       if (isReal(audio) && !stateRef.current.prayerBackground) {
-        setProgress({
-          currentTime: audio.currentTime,
-          duration: Number.isFinite(audio.duration) ? audio.duration : 0,
-        });
+        const currentTime = audio.currentTime;
+        const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+        setProgress(previous => previous.currentTime === currentTime && previous.duration === duration ? previous : {currentTime,duration});
       }
     };
     const onPlay = () => isReal(audio) && update({ isPlaying: true });

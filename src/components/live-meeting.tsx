@@ -1,5 +1,5 @@
 import { isCorinho, parseLyrics, activeLyric } from "@/lib/corinho";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioLines, VolumeX, Copy, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PrayerShortcuts } from "@/components/prayer-shortcuts";
@@ -31,20 +31,21 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const [month,setMonth] = useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
   const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const monthDays = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
-  const dayCounts = new Map<string,number>();
-  for(const v of history){const key=localDay(new Date(v.date));dayCounts.set(key,(dayCounts.get(key)??0)+1);}
+  const dayCounts = useMemo(()=>{const counts=new Map<string,number>();for(const v of history){const key=localDay(new Date(v.date));counts.set(key,(counts.get(key)??0)+1);}return counts;},[history]);
   const backupInput = useRef<HTMLInputElement>(null);
   function exportHistory() { const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,entries:readHistory(historyKey)},null,2)],{type:"application/json"})); const link=document.createElement("a");link.href=url;link.download="bluana-history-backup.json";link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000); }
   async function restoreHistory(file: File) { try { if(!userEmail || file.size>5*1024*1024) throw new Error(); const data=JSON.parse(await file.text()); if(data?.version!==1 || !Array.isArray(data.entries) || data.entries.length>100) throw new Error(); const entries: HistoryEntry[]=data.entries.map((v: HistoryEntry)=>{if(!v || !Number.isSafeInteger(v.id) || typeof v.name!=="string" || typeof v.date!=="string" || !Number.isFinite(Date.parse(v.date)) || typeof v.summary!=="string") throw new Error();return {id:v.id,name:v.name,date:v.date,summary:v.summary,durationSeconds:typeof v.durationSeconds==="number"&&Number.isFinite(v.durationSeconds)&&v.durationSeconds>=0?v.durationSeconds:undefined,tracks:Array.isArray(v.tracks)?v.tracks.filter(t=>typeof t==="string"):undefined,references:Array.isArray(v.references)?v.references.filter(t=>typeof t==="string").slice(0,50):undefined,notes:typeof v.notes==="string"?v.notes:undefined};}); const merged=new Map(readHistory(historyKey).map(v=>[v.id,v])); for(const v of entries) if(!merged.has(v.id)) merged.set(v.id,v); if(merged.size>100){setHistoryStatus("O backup ultrapassa o limite de 100 relatórios. Libere espaço antes de importar.");return;} if(window.confirm(`Importar ${merged.size-readHistory(historyKey).length} novos relatórios? Os registros existentes serão preservados.`))persistHistory([...merged.values()].sort((a,b)=>b.id-a.id)); } catch {setHistoryStatus("Backup inválido ou incompatível. Nenhum relatório foi alterado.");} }
   const [search,setSearch] = useState("");
   const [dateFrom,setDateFrom] = useState("");
   const [dateTo,setDateTo] = useState("");
-  const filteredHistory = history.filter(v=>{const d=new Date(v.date);const day=Number.isFinite(d.getTime())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";return (v.name+" "+d.toLocaleDateString("pt-BR")).toLocaleLowerCase().includes(search.toLocaleLowerCase()) && (!dateFrom || day>=dateFrom) && (!dateTo || day<=dateTo);});
+  const filteredHistory = useMemo(()=>history.filter(v=>{const d=new Date(v.date);const day=Number.isFinite(d.getTime())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";return (v.name+" "+d.toLocaleDateString("pt-BR")).toLocaleLowerCase().includes(search.toLocaleLowerCase()) && (!dateFrom || day>=dateFrom) && (!dateTo || day<=dateTo);}),[history,search,dateFrom,dateTo]);
+  const {measured,totalSeconds,topTracks} = useMemo(()=>{
   const measured = filteredHistory.filter(v=>typeof v.durationSeconds==="number" && Number.isFinite(v.durationSeconds) && v.durationSeconds>=0);
   const totalSeconds = measured.reduce((sum,v)=>sum+(v.durationSeconds ?? 0),0);
   const trackCounts = new Map<string,number>();
   for(const v of filteredHistory) if(Array.isArray(v.tracks)) for(const title of v.tracks) if(typeof title==="string") trackCounts.set(title,(trackCounts.get(title)??0)+1);
   const topTracks = [...trackCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10);
+  return {measured,totalSeconds,topTracks};},[filteredHistory]);
   const [selected,setSelected] = useState<number|null>(null);
   const [historyStatus,setHistoryStatus] = useState("");
   function persistHistory(next: HistoryEntry[]) { try { localStorage.setItem(historyKey,JSON.stringify(next)); setHistory(next); setHistoryStatus("Histórico atualizado neste navegador."); } catch { setHistoryStatus("Não foi possível salvar. Exporte o relatório para guardar uma cópia."); } }
@@ -73,7 +74,7 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const [lyricStatus,setLyricStatus] = useState("");
   const [largeLyric,setLargeLyric] = useState(false);
   useEffect(()=>{try{setLyric(localStorage.getItem(lyricKey) || "");}catch{setLyric("");}setEditingLyric(false);setLyricStatus("");setLargeLyric(false);},[lyricKey]);
-  const timedLines = parseLyrics(lyric);
+  const timedLines = useMemo(()=>parseLyrics(lyric),[lyric]);
   const activeLine = activeLyric(timedLines, progress.currentTime);
 
   const [played, setPlayed] = useState<number[]>([]);
