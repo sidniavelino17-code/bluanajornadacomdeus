@@ -83,7 +83,7 @@ function BiblePage() {
         </section>
 
         <section className={card} aria-label="Leitura do dia">
-          <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium text-primary">{progress.startDate ? `Dia previsto para hoje: ${expectedDay}` : "Primeira leitura"}</p><Button variant="ghost" size="sm" disabled={pending} onClick={() => setDay(expectedDay)}>Ir para hoje</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-primary">{progress.startDate ? `Dia previsto para hoje: ${expectedDay}` : "Primeira leitura"}</p><Button variant="ghost" size="sm" disabled={pending} onClick={() => setDay(expectedDay)}>Ir para hoje</Button></div>
           <h2 className="mt-3 text-2xl font-bold">Dia {selectedDay} <span className="text-base font-normal text-muted-foreground">de 365</span></h2>
           <p className="mt-2 text-lg font-medium">{passageLabel(day)}</p>
           <div className="mt-4 grid gap-2">
@@ -116,7 +116,7 @@ function BiblePage() {
               const count = chapters.filter(c => read.has(chapterKey(c))).length;
               return <details key={book.id} className="rounded-2xl border border-border bg-card p-4">
                 <summary className="cursor-pointer text-base font-semibold">{book.name}<span className="ml-3 text-xs font-normal text-muted-foreground">{count}/{book.chapters} lidos{count === book.chapters ? " • Concluído" : ""}</span></summary>
-                <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
+                <div className="mt-4 grid grid-cols-4 gap-2 min-[390px]:grid-cols-5 sm:grid-cols-8 md:grid-cols-10">
                   {chapters.map(c => <button key={c.chapter} type="button" aria-label={`${book.name} ${c.chapter}`} aria-pressed={read.has(chapterKey(c))} disabled={pending} onClick={() => mark.mutate({ chapters:[c],read:!read.has(chapterKey(c)) })} className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border text-sm font-medium disabled:opacity-50 ${read.has(chapterKey(c)) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-foreground"}`}>{read.has(chapterKey(c)) && <Check className="size-3" />}{c.chapter}</button>)}
                 </div>
               </details>;

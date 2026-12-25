@@ -4,7 +4,7 @@ import {familySize,pageTotal,pageOf,pageName,originalCount,familyCount,styleCoun
 import {useStudio} from "./studio-store";
 import {fresh,put} from "@/lib/studio";
 
-const btn="rounded-xl border bg-secondary px-3 py-2 text-sm font-bold";
+const btn="min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-xl border bg-secondary px-3 py-2 text-sm font-bold";
 const box="mt-1 block w-full min-w-0 rounded-lg border bg-background p-2 text-base";
 export function Designer({theme="",label="Designer",initial=false}:{theme?:string;label?:string;initial?:boolean}){
  const [open,toggle]=useState(initial);
@@ -163,7 +163,7 @@ function Editor({theme}:{theme:string}){
   </div>
   {gallery&&<Gallery page={page} family={family} art={a} pick={style=>change({style})}/>}
   <p className="mb-2 mt-3 text-xs">Paleta · {palettes[a.palette]?.[0]}</p>
-  <div className="grid grid-cols-6 gap-2">
+  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
   {palettes.map(([label,background,second,accent],palette)=><button type="button" key={label} title={label} aria-label={label} aria-pressed={a.palette===palette} className="h-9 rounded-lg border aria-pressed:ring-2 aria-pressed:ring-primary" style={{background:"linear-gradient(125deg,"+background+","+second+" 68%,"+accent+" 69%)"}} onClick={()=>change({palette,background,second,accent})}/>)}
   </div>
  </details>

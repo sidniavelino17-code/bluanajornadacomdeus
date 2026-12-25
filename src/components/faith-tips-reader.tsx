@@ -31,7 +31,7 @@ export function FaithTipsReader() {
         </Button>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <span role="status" className="text-sm font-semibold text-primary">
           Dica {tip.number} de {tips.length}
         </span>
@@ -51,7 +51,7 @@ export function FaithTipsReader() {
           <ChevronLeft aria-hidden="true" />
         </Button>
         <select aria-label="Escolher dica" value={tip.number} onChange={(event) => goTo(Number(event.target.value) - 1)}
-          className="min-h-11 min-w-0 flex-1 truncate rounded-lg border border-input bg-card px-2 font-medium text-foreground">
+          className="min-h-11 min-w-0 w-0 flex-1 truncate rounded-lg border border-input bg-card px-2 font-medium text-foreground">
           {tips.map((item) => <option key={item.number} value={item.number}>{item.number}. {item.title}</option>)}
         </select>
         <Button aria-label="Próxima dica" className="min-h-11 min-w-11 px-2"
@@ -61,7 +61,7 @@ export function FaithTipsReader() {
       </div>
 
       <article aria-labelledby="tip-title"
-        className="touch-pan-y touch-pinch-zoom space-y-5 rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-8"
+        className="min-w-0 [overflow-wrap:anywhere] touch-pan-y touch-pinch-zoom space-y-5 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-8"
         onTouchStart={({ touches }) => {
           start.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
         }}

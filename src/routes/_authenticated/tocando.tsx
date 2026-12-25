@@ -66,7 +66,7 @@ function NowPlaying() {
   if (!p.current) {
     return (
       <div className="mx-auto max-w-md py-6 text-center">
-        <h1 className="text-2xl font-bold">{p.prayerBackground?.title ?? "Nada tocando agora"}</h1>
+        <h1 className="text-2xl [overflow-wrap:anywhere] font-bold">{p.prayerBackground?.title ?? "Nada tocando agora"}</h1>
         <p className="mt-2 text-muted-foreground">Abra uma reunião e toque uma música para ela aparecer aqui.</p>
         <PrayerShortcuts meetingId={null} />
         <Button asChild className="mt-6 min-h-11">

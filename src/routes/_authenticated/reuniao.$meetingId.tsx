@@ -108,7 +108,7 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
       <p className={cn("mt-4 text-xs font-bold uppercase tracking-widest", meeting.kind === "fju" ? "text-tone-violet" : "text-tone-blue")}>
         {meeting.day}
       </p>
-      <h1 className="mt-1 text-3xl font-bold md:text-4xl">{meeting.name}</h1>
+      <h1 className="mt-1 text-3xl font-bold [overflow-wrap:anywhere] md:text-4xl">{meeting.name}</h1>
       {!simple && <><PrayerShortcuts meetingId={meeting.id} /><MeetingTools meetingId={meeting.id} /></>}
 
       <Tabs
@@ -405,8 +405,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const missing = queue.filter(song => !song.audio_path && !song.backing_path && !song.chorus_path);
   return (
     <section aria-label="Roteiro de reprodução" className="rounded-2xl border border-border bg-card p-4">
-      <div className="mb-4 rounded-xl border border-border p-3"><h2 className="font-semibold">Antes da reunião · separado</h2><p className="text-xs text-muted-foreground">Não faz parte do roteiro oficial.</p>{before.map(song=><Button key={song.id} variant="ghost" className="w-full justify-start" onClick={()=>player.playQueue([song],0,meeting.id)}><Play />{song.title}</Button>)}</div>
-      <div className="mb-3 flex flex-wrap gap-1">{roteiroCategories(meeting).map((stage,i)=><span key={stage.id} className="rounded-md bg-secondary px-2 py-1 text-xs">{i+1}. {stage.label}</span>)}</div>
+      <div className="mb-4 rounded-xl border border-border p-3"><h2 className="font-semibold">Antes da reunião · separado</h2><p className="text-xs text-muted-foreground">Não faz parte do roteiro oficial.</p>{before.map(song=><Button key={song.id} variant="ghost" className="w-full justify-start text-left whitespace-normal [overflow-wrap:anywhere]" onClick={()=>player.playQueue([song],0,meeting.id)}><Play /><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{song.title}</span></Button>)}</div>
+      <div className="mb-3 flex flex-wrap gap-1">{roteiroCategories(meeting).map((stage,i)=><span key={stage.id} className="max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-md bg-secondary px-2 py-1 text-xs">{i+1}. {stage.label}</span>)}</div>
       {simple ? <>
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Roteiro · {queue.length}</h2>
@@ -446,9 +446,9 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
                   disabled={edit || (!song.audio_path && !song.backing_path && !song.chorus_path)}
                   onClick={() => player.playQueue(queue,i,meeting.id)}>
                   <span className="text-primary">{i+1}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-xs text-muted-foreground">{meetingStageLabel(meeting,song.category) || song.artist}</span>
-                  <span className="block truncate font-semibold">{song.title}</span></span>
-                  {!edit && <Play className="size-4" />}
+                  <span className="min-w-0 flex-1"><span className="block whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">{meetingStageLabel(meeting,song.category) || song.artist}</span>
+                  <span className="block whitespace-normal [overflow-wrap:anywhere] font-semibold">{song.title}</span></span>
+                  {!edit && <Play className="size-4 shrink-0" />}
                 </button>
               </div>
               {edit && <div className="flex flex-wrap gap-1">

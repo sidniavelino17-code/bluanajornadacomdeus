@@ -243,7 +243,7 @@ function Guide({ item, finish, user }: { user:string; item: Activity; finish: ()
     <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-sm">
       {!look.tools.includes("Player")&&<DynamicPlayer user={user}/>}
       {item.custom?.media.map((src,i)=><div key={i}>{src.startsWith("data:audio")?<audio controls preload="none" className="w-full" src={src}/>:src.startsWith("data:video")?<video controls className="w-full" src={src}/>:<img src={src} alt={item.title}/>}</div>)}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <strong aria-live="polite">Rodada {round}</strong>
         <Button variant="secondary" onClick={()=>{advance(r=>r+1);setStep(0)}}>Próxima rodada</Button>
       </div>
@@ -384,7 +384,7 @@ function DynamicsPage() {
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
       {!mine && !category && !term ? (<>
 
-        <div className="blu-tiles grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="blu-tiles grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3">
           {categories.map(({ id, icon: Icon }) => (
             <button key={id} disabled={!catalog[id]} onClick={() => setCategory(id)}
               className="space-y-2 rounded-2xl border bg-card p-4 text-left hover:border-primary disabled:opacity-60">

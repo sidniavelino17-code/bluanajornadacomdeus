@@ -92,7 +92,7 @@ function Frame() {
             </div>
           </header>
 
-          <main className={pulpit ? "min-h-dvh" : "mx-auto min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-60 pt-5 md:px-6 md:pt-8 lg:pb-44"}>
+          <main className={pulpit ? "min-h-dvh" : "mx-auto min-w-0 min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-60 pt-5 md:px-6 md:pt-8 lg:pb-44"}>
             <Outlet />
           </main>
 
@@ -104,8 +104,8 @@ function Frame() {
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
-                <item.icon className="size-5" aria-hidden="true" />
-                <span className="text-center leading-tight">{look.labels[item.to]||item.label}</span>
+                <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                <span className="max-w-full px-0.5 text-center leading-tight line-clamp-2 [overflow-wrap:anywhere]">{look.labels[item.to]||item.label}</span>
               </Link>
             ))}
           </nav>

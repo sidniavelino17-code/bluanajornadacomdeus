@@ -80,8 +80,8 @@ function Home() {
                 <item.icon className="size-7 sm:size-8" aria-hidden="true" />
               </span>
               <span className="relative min-w-0 flex-1">
-                <span className="block text-sm font-bold leading-tight sm:text-lg">{look.labels[item.to]||item.label}</span>
-                <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-sm">{item.detail}</span>
+                <span className="block [overflow-wrap:anywhere] text-sm font-bold leading-tight sm:text-lg">{look.labels[item.to]||item.label}</span>
+                <span className="mt-1 block [overflow-wrap:anywhere] text-xs leading-snug text-muted-foreground sm:text-sm">{item.detail}</span>
               </span>
               <ChevronRight className="relative size-5 shrink-0 text-primary/80 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
