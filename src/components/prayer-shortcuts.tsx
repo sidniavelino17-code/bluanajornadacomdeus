@@ -33,7 +33,7 @@ export function PrayerShortcuts({ live = false }: { meetingId: string | null; li
       <h2 className="text-base font-bold tracking-tight text-gold sm:text-lg">Fundos rápidos</h2>
       <Button variant="ghost" size="icon" aria-label="Configurar fundos rápidos" className="rounded-full text-muted-foreground hover:text-gold" onClick={() => setConfigure(true)}><Settings2 /></Button>
     </div>
-    <div className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div className="mt-3 grid grid-cols-2 min-[390px]:grid-cols-3 gap-2.5 sm:gap-3">
       {PRAYER_BUTTONS.map(({ kind, label }) => {
         const background = backgrounds.find(b => b.kind === kind);
         const active = !!background && p.prayerBackground?.id === `prayer:${kind}` && p.prayerBackground.backing_path === background.audio_path;
