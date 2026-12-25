@@ -28,10 +28,10 @@ function CompactMeeting({ meeting, today }: { meeting: Meeting; today: boolean }
         className={cn("flex items-center gap-3 rounded-2xl border p-4", today ? "border-primary/60 bg-gradient-to-br from-blue-950 to-slate-950 text-white" : "bg-card")}>
         <div className="min-w-0 flex-1">
           <p className={cn("text-xs font-bold", today ? "text-cyan-300" : "text-primary")}>{today && "Hoje · "}{meeting.day}</p>
-          <h2 className="my-1 font-bold">{meeting.name}</h2>
+          <h2 className="my-1 [overflow-wrap:anywhere] font-bold">{meeting.name}</h2>
           <p className="text-xs opacity-80">{data ? (data.length ? data.length + (data.length === 1 ? " faixa no roteiro" : " faixas no roteiro") : "Montar roteiro") : isError ? "Abrir roteiro" : "Carregando…"}</p>
         </div>
-        <ChevronRight aria-hidden />
+        <ChevronRight className="size-5 shrink-0" aria-hidden />
       </Link>
     </li>
   );
@@ -64,11 +64,11 @@ function AgendaPage() {
           return (
             <li key={meeting.id}>
               <Link to="/reuniao/$meetingId" params={{ meetingId: meeting.id }}
-                className={cn("group flex min-h-36 h-full flex-col justify-between rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-glow",
+                className={cn("group flex min-w-0 min-h-36 h-full flex-col justify-between rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-glow",
                   fju ? "border-tone-violet/40 hover:border-tone-violet" : "border-border hover:border-primary/60")}>
                 <div>
                   <p className={cn("text-xs font-bold uppercase tracking-widest", fju ? "text-tone-violet" : "text-tone-blue")}>{meeting.day}</p>
-                  <h2 className="mt-2 text-xl font-semibold leading-tight">{meeting.name}</h2>
+                  <h2 className="mt-2 [overflow-wrap:anywhere] text-xl font-semibold leading-tight">{meeting.name}</h2>
                 </div>
                 <div className="mt-5 flex items-center justify-between text-sm text-muted-foreground">
                   <span>{count === 1 ? "1 música" : `${count} músicas`}</span>
