@@ -43,7 +43,7 @@ function Gate({storageKey}:{storageKey:string}){
   }catch{setError("Não foi possível verificar ou salvar a senha neste navegador.");}
   finally{setBusy(false);setPassword("");setConfirmation("");}
  }
- if(unlocked)return <div className="space-y-3"><p className="font-semibold">Biblioteca Retro</p><Library storageKey={storageKey}/><Button variant="outline" onClick={()=>unlock(false)}>Bloquear área</Button></div>;
+ if(unlocked)return <div className="space-y-3"><p className="font-semibold">Biblioteca Retro</p><Library storageKey={storageKey}/><ChangePassword storageKey={storageKey} onChanged={()=>{setRecord(localStorage.getItem(storageKey));unlock(false)}}/><Button variant="outline" onClick={()=>unlock(false)}>Bloquear área</Button></div>;
  return <form className="grid gap-3" onSubmit={e=>{e.preventDefault();void submit()}}>
  <label>{record?"Senha de acesso":"Crie sua senha"}<input className="mt-1 block w-full rounded-lg border bg-background p-3" type="password" autoComplete={record?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} required maxLength={128}/></label>
  {!record&&<label>Confirme a senha<input className="mt-1 block w-full rounded-lg border bg-background p-3" type="password" autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)} required maxLength={128}/></label>}
@@ -64,4 +64,19 @@ function Library({storageKey}:{storageKey:string}){
  {games.map(g=><div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="break-all">{g.name}</span><Button variant="outline" disabled={busy} onClick={()=>{if(confirm("Remover este jogo do aparelho?")){setBusy(true);void removeGame(storageKey,g.id).then(()=>listGames(storageKey)).then(setGames).catch(()=>setStatus("Não foi possível remover.")).finally(()=>setBusy(false))}}}>Remover</Button></div>)}
  <p role="status" className="text-sm">{status}</p>
  </div>;
+}
+
+function ChangePassword({storageKey,onChanged}:{storageKey:string;onChanged:()=>void}){
+ const [current,setCurrent]=useState("");const [next,setNext]=useState("");const [repeat,setRepeat]=useState("");const [busy,setBusy]=useState(false);const [status,setStatus]=useState("");
+ return <details className="rounded-lg border p-3"><summary>Alterar senha</summary><form className="grid gap-2 mt-3" onSubmit={async e=>{
+ e.preventDefault();if(busy)return;setBusy(true);setStatus("");
+ try{const raw=localStorage.getItem(storageKey);if(!raw)throw Error("Senha não encontrada.");const data=JSON.parse(raw);
+ if(await derive(current,new Uint8Array(data.salt))!==data.hash)throw Error("Senha atual incorreta.");
+ if(next.length<8||next!==repeat)throw Error("Confirme a nova senha de pelo menos 8 caracteres.");
+ const salt=crypto.getRandomValues(new Uint8Array(16));const hash=await derive(next,salt);
+ localStorage.setItem(storageKey,JSON.stringify({salt:Array.from(salt),hash}));onChanged();
+ }catch(e){setStatus(e instanceof Error?e.message:"Não foi possível alterar.");}finally{setBusy(false);setCurrent("");setNext("");setRepeat("");}
+ }}>
+ {([[ "Senha atual",current,setCurrent,"current-password"],["Nova senha",next,setNext,"new-password"],["Confirmar nova senha",repeat,setRepeat,"new-password"]] as const).map(([label,value,set,auto])=><label key={label}>{label}<input className="block w-full rounded border bg-background p-2" type="password" autoComplete={auto} required maxLength={128} value={value} onChange={e=>set(e.target.value)}/></label>)}
+ <Button type="submit" disabled={busy}>Alterar e bloquear</Button><p role="status">{status}</p></form></details>;
 }
