@@ -10,8 +10,8 @@ import {useStudio} from "./studio-store";
 
 const nav=["Criar","Acervo","Importar","Personalizar","Pacotes","Segurança","Administração"];
 const links=[["/","Início"],["/agenda","Agenda"],["/biblioteca","Biblioteca"],["/biblia","Bíblia"],["/dicas-de-fe","Dicas de Fé"],["/ajustes","Ajustes"],["/dinamicas","Brincadeiras"],["/mensagens","Palavra"],["/tocando","Tocando"]];
-const btn="rounded-xl border bg-secondary px-3 py-2 text-sm font-semibold disabled:opacity-50";
-const blue="rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50";
+const btn="min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-xl border bg-secondary px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const blue="min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50";
 const box="block w-full min-w-0 rounded-xl border bg-background p-3 text-base";
 function dataUrl(file:File){
  return new Promise<string>((resolve,reject)=>{
@@ -138,7 +138,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  </label>;
  if(!ready)return <p>{status}</p>;
  return <>
- <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=><button key={n} className={(page===i?blue:btn)+" shrink-0"} onClick={()=>change(i)}>{n}</button>)}</div>
+ <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=><button key={n} className={(page===i?blue:btn)+" shrink-0 max-w-[75vw]"} onClick={()=>change(i)}>{n}</button>)}</div>
  <div className="flex shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Designer theme={entry.title}/></div>
  <p role="status" className="text-xs text-primary">{status} {notice}</p>
  <div ref={scroll} className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-5">
