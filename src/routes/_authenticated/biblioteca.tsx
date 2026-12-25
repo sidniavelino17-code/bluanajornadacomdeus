@@ -1,7 +1,7 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -44,12 +44,12 @@ function LibraryPage() {
   const [toDelete, setToDelete] = useState<Song | null>(null);
 
   const term = (search.q ?? "").trim().toLowerCase();
-  const list = songs.filter(
+  const list = useMemo(()=>songs.filter(
     (s) =>
       (!term || s.title.toLowerCase().includes(term) || s.artist.toLowerCase().includes(term)) &&
       (!search.reuniao || s.meetings.includes(search.reuniao)) &&
       (!search.categoria || s.category === search.categoria),
-  );
+  ),[songs,term,search.reuniao,search.categoria]);
 
   const setFilter = (patch: { q?: string; reuniao?: string; categoria?: string }) => {
     const merged = { ...search, ...patch };
@@ -116,7 +116,7 @@ function LibraryPage() {
       {list.length > 0 ? (
         <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
           {list.map((song) => (
-            <div key={song.id} className="min-w-0">
+            <div key={song.id} className="min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_88px]">
               <SongRow
                 song={song}
                 number={null}
