@@ -3,7 +3,7 @@ import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioL
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PrayerShortcuts } from "@/components/prayer-shortcuts";
 import { Button } from "@/components/ui/button";
-import { usePlayer } from "@/lib/player";
+import { usePlayer, useProgress } from "@/lib/player";
 import type { Song } from "@/lib/library";
 import { meetingStageLabel, type Meeting } from "@/lib/meetings";
 
@@ -13,6 +13,7 @@ function readHistory(key: string): HistoryEntry[] {
 }
 export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Meeting; songs: Song[]; close: () => void; userEmail: string }) {
   const p = usePlayer();
+  const progress = useProgress();
   const [manual, setManual] = useState(false);
   const [notes, setNotes] = useState("");
   const [showNotes, setShowNotes] = useState(false);
@@ -64,6 +65,16 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const index = same ? p.index : -1;
   const current = songs[index];
   const next = songs[index + 1];
+  const corinho = !!current && current.category === "corinhos" && (meeting.id === "corrente-70" || meeting.id === "ponto-luz") && !p.prayerBackground;
+  const lyricKey = "bluana:corinho-lyrics:v1:" + userEmail + ":" + current?.id + ":" + p.variant;
+  const [lyric,setLyric] = useState("");
+  const [editingLyric,setEditingLyric] = useState(false);
+  const [lyricStatus,setLyricStatus] = useState("");
+  const [largeLyric,setLargeLyric] = useState(false);
+  useEffect(()=>{try{setLyric(localStorage.getItem(lyricKey) || "");}catch{setLyric("");}setEditingLyric(false);setLyricStatus("");setLargeLyric(false);},[lyricKey]);
+  const timedLines = lyric.split(/\r?\n/).flatMap(line=>{const m=line.match(/^\[(\d+):(\d{2}(?:\.\d+)?)\](.*)$/);return m?[{time:Number(m[1])*60+Number(m[2]),text:m[3]}]:[];}).sort((a,b)=>a.time-b.time);
+  const activeLine = timedLines.reduce((last,line,i)=>line.time<=progress.currentTime?i:last,-1);
+
   const [played, setPlayed] = useState<number[]>([]);
   useEffect(() => {
     if (same && index >= 0 && index < songs.length && p.isPlaying && !p.prayerBackground) setPlayed(old => old.includes(index) ? old : [...old, index]);
@@ -120,6 +131,17 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
           !manual && same && p.shuffle ? "Aleatório ativo" : !manual && same && p.repeat === "one" ? "Repetir faixa" :
           "A seguir · " + ((next ? `${meetingStageLabel(meeting,next.category)} · ${next.title}` : undefined) ?? (!manual && p.repeat === "all" ? songs[0]?.title : "Fim do roteiro"))}</p>
       </div>
+      {corinho && <section className="space-y-2 rounded-xl border border-primary/40 bg-card p-3">
+        <h2 className="font-bold text-primary">Modo Corinho Inteligente</h2>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.corinhoRepeat} onChange={e=>p.setCorinhoRepeat(e.target.checked)}/> Repetir corinho continuamente</label>
+        <input aria-label="Posição do corinho" type="range" className="w-full" min={0} max={progress.duration || 1} step={0.1} value={Math.min(progress.currentTime,progress.duration || 1)} disabled={p.loading || !progress.duration} onChange={e=>p.seek(Number(e.target.value))}/>
+        <div className={largeLyric?"text-center text-2xl whitespace-pre-wrap":"text-center text-base whitespace-pre-wrap"}>{timedLines.length?(timedLines[activeLine]?.text || "Aguardando primeiro verso"):(lyric || "Letra ainda não cadastrada")}</div>
+        <div className="grid grid-cols-2 gap-2"><Button variant="outline" onClick={()=>setLargeLyric(v=>!v)}>{largeLyric?"Reduzir letra":"Ampliar letra"}</Button><Button variant="outline" onClick={()=>setEditingLyric(v=>!v)}>Editar letra</Button></div>
+        {editingLyric && <><p className="text-xs text-muted-foreground">Cole letra própria, autorizada ou de domínio público. Para sincronizar, use [00:12.50] antes de cada verso. Salvo neste navegador por música e versão.</p><textarea aria-label="Letra do corinho" className="w-full rounded-lg border bg-background p-2" rows={5} maxLength={20000} value={lyric} onChange={e=>{setLyric(e.target.value);setLyricStatus("");}}/><Button onClick={()=>{try{localStorage.setItem(lyricKey,lyric);setLyricStatus("Letra salva neste navegador.");setEditingLyric(false);}catch{setLyricStatus("Não foi possível salvar a letra.");}}}>Salvar letra</Button></>}
+        {lyricStatus && <p role="status" className="text-xs">{lyricStatus}</p>}
+        <Button className="w-full" disabled={p.loading || p.fading || !p.isPlaying} onClick={()=>{p.setCorinhoRepeat(false);p.fadeOutForPrayer();}}>Finalizar suavemente</Button>
+        <p className="text-xs text-muted-foreground">Após finalizar, use Próxima para iniciar a etapa seguinte.</p>
+      </section>}
       <div className="flex items-center justify-between gap-2 text-sm">
         <span>{songs.length} faixas</span>
         <Button variant="outline" size="sm" aria-pressed={manual} onClick={() => setManual(!manual)}>
