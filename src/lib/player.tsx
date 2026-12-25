@@ -1,3 +1,4 @@
+import { isCorinho } from "./corinho";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -323,7 +324,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       beforeChorusRef.current = 0;
       prayerSessionRef.current = null;
       restoreLevel();
-      update({ corinhoRepeat: song.category === "corinhos" && (meetingId === "corrente-70" || meetingId === "ponto-luz"), queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
+      update({ corinhoRepeat: isCorinho(meetingId, song.category), queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true, fadeIn, readyUrl, SWITCH_FADE_MS);
       if (!isPrayerSong(song)) void logPlay(song, meetingId, variant)
@@ -456,7 +457,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     const song = s.queue[s.index];
-    if (song?.category === "corinhos" && (s.meetingId === "corrente-70" || s.meetingId === "ponto-luz")) {
+    if (isCorinho(s.meetingId, song?.category)) {
       audio.currentTime = 0;
       if (s.corinhoRepeat) void audio.play().catch(() => toast.error("Não foi possível repetir o corinho."));
       else { audio.pause(); update({isPlaying:false}); }
