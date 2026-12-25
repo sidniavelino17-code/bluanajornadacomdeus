@@ -19,6 +19,7 @@ import { chorusEndAction, variantPosition, type ChorusEndMode } from "./chorus";
 import { nextIndex, prevIndex, type RepeatMode } from "./queue";
 
 interface State {
+  corinhoRepeat: boolean;
   miniPlayerHidden: boolean;
   queue: Song[];
   index: number;
@@ -37,6 +38,7 @@ interface State {
 }
 
 interface PlayerValue extends State {
+  setCorinhoRepeat: (enabled: boolean) => void;
   setManualMeeting: (id: string | null) => void;
   current: Song | null;
   playPrayerBackground: (song: Song) => void;
@@ -82,6 +84,7 @@ const SILENCE =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
 const initial: State = {
+  corinhoRepeat: false,
   miniPlayerHidden: false,
   queue: [],
   index: 0,
@@ -126,6 +129,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState(stateRef.current);
   }, []);
 
+  const setCorinhoRepeat = useCallback((enabled: boolean) => update({corinhoRepeat: enabled}), [update]);
   const cancelPendingAudio = useCallback(() => {
     switchRef.current++;
     tokenRef.current++;
@@ -319,7 +323,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       beforeChorusRef.current = 0;
       prayerSessionRef.current = null;
       restoreLevel();
-      update({ queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
+      update({ corinhoRepeat: song.category === "corinhos" && (meetingId === "corrente-70" || meetingId === "ponto-luz"), queue, index, meetingId, variant, chorusEndMode: "stop", miniPlayerHidden: false, prayerBackground: null });
       setProgress({ currentTime: 0, duration: 0 });
       void load(song, variant, 0, true, fadeIn, readyUrl, SWITCH_FADE_MS);
       if (!isPrayerSong(song)) void logPlay(song, meetingId, variant)
@@ -452,6 +456,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     const song = s.queue[s.index];
+    if (song?.category === "corinhos" && (s.meetingId === "corrente-70" || s.meetingId === "ponto-luz")) {
+      audio.currentTime = 0;
+      if (s.corinhoRepeat) void audio.play().catch(() => toast.error("Não foi possível repetir o corinho."));
+      else { audio.pause(); update({isPlaying:false}); }
+      return;
+    }
     const action = chorusEndAction(s.variant, s.chorusEndMode, !!song?.backing_path);
     if (action === "stop") {
       cancelFade();
@@ -701,6 +711,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       current,
+      setCorinhoRepeat,
       setManualMeeting,
       playQueue,
       playPrayerBackground,
@@ -726,6 +737,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [
       state,
       current,
+      setCorinhoRepeat,
       setManualMeeting,
       playQueue,
       playPrayerBackground,
