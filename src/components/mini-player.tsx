@@ -28,11 +28,11 @@ export function MiniPlayer() {
       className="fixed inset-x-0 bottom-[4.5rem] max-h-40 overflow-y-auto z-40 border-t border-border bg-card/95 backdrop-blur-lg lg:bottom-0"
     >
       {p.current && <MiniProgress />}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:px-6">
         <div className="flex min-w-0 items-start gap-2">
         <Link to="/tocando" className="min-w-0 flex-1">
-          <p className="whitespace-normal [overflow-wrap:anywhere] text-sm font-semibold">{song.title}</p>
-          <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">
+          <p className="line-clamp-2 [overflow-wrap:anywhere] text-sm font-semibold">{song.title}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] text-xs text-muted-foreground">
             {p.prayerBackground ? `${p.prayerBackground.title} · ${p.current ? "Roteiro em pausa" : "Fundo rápido"}` : p.variant === "refrao" ? "Refrão" : p.variant === "fundo" ? "Fundo instrumental" : song.artist || "Com voz"}
           </p>
         </Link>
@@ -46,7 +46,7 @@ export function MiniPlayer() {
           <X className="size-4" aria-hidden="true" />
         </button>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
           {!p.prayerBackground && <VariantToggle size="sm" />}
           <button type="button" className={`${round} hidden sm:inline-flex`} disabled={!p.current} onClick={p.prev} aria-label="Música anterior">
             <SkipBack className="size-5" />
