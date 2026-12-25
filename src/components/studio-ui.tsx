@@ -1,10 +1,11 @@
 import {Link} from "@tanstack/react-router";
-import {Designer} from "./blue-designer";
+import {lazy,Suspense} from "react";
+const Designer = lazy(()=>import("./blue-designer").then(m=>({default:m.Designer})));
 import {useState,useRef} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
 import {archive,card,defaults,empty,fresh,keyText,kinds,put,splitText,type Archive,type Item} from "@/lib/studio";
 import {catalogRequest} from "@/lib/studio.functions";
-import {extract} from "@/lib/studio-pdf";
+
 import {useStudio} from "./studio-store";
 
 const nav=["Criar","Acervo","Importar","Personalizar","Pacotes","Segurança","Administração"];
@@ -26,7 +27,7 @@ function Preview({x}:{x:Item}){
   <p className="whitespace-pre-wrap">{x.body}</p>
   {x.answer&&<details><summary>Mostrar resposta</summary>{x.answer}</details>}
   {x.tip&&<p>{x.tip}</p>}
-  {x.media.map((src,i)=>src.startsWith("data:image/")?<img key={i} src={src} alt={x.title} className="max-h-64 rounded-xl"/>:src.startsWith("data:video/")?<video key={i} className="w-full" src={src} controls preload="none"/>:<audio key={i} className="w-full" src={src} controls preload="none"/>)}
+  {x.media.map((src,i)=>src.startsWith("data:image/")?<img key={i} src={src} alt={x.title} loading="lazy" decoding="async" className="max-h-64 rounded-xl"/>:src.startsWith("data:video/")?<video key={i} className="w-full" src={src} controls preload="none"/>:<audio key={i} className="w-full" src={src} controls preload="none"/>)}
  </article>
 }
 function transfer(value:Archive,share=false){
@@ -45,7 +46,7 @@ export function Studio({source,label="Estúdio BluAna",folder,tiles=false}:{sour
 export function HomeStudio({first=false}:{first?:boolean}){
  const {a}=useStudio();
  return <div className="grid gap-2">
-  {first&&<><Studio/><div className="grid grid-cols-2 gap-2"><Link className={btn+" text-center"} to="/assistente">Assistente</Link><Designer/></div></>}
+  {first&&<><Studio/><div className="grid grid-cols-2 gap-2"><Link className={btn+" text-center"} to="/assistente">Assistente</Link><Suspense fallback={<span className={btn}>Carregando Designer…</span>}><Designer/></Suspense></div></>}
   {a.look.tabs.filter(t=>t.visible&&t.first===first).map((t,i)=><div key={i} className="rounded-xl border-l-4 pl-2" style={{borderColor:t.color}}><Studio label={t.icon+" "+t.name} folder={t.folder} tiles={t.grid}/></div>)}
  </div>
 }
@@ -106,7 +107,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
    if(/\.json$/i.test(file.name)){
     const v=archive.parse(JSON.parse(await file.text()));restore(v);review(v.items);say("Revise o pacote antes de importar.");return
    }
-   const raw=/\.pdf$/i.test(file.name)?await extract(file):await file.text();
+   const raw=/\.pdf$/i.test(file.name)?await (await import("@/lib/studio-pdf")).extract(file):await file.text();
    write(raw);categorize(file.name.replace(/\.[^.]+$/,""));
    say(raw.trim()?"Confira o texto e separe os itens.":"Sem texto legível. Cole o conteúdo manualmente.");
   }catch{say("Não consegui ler o arquivo. Confira o formato ou cole o texto.")}finally{wait(false)}
