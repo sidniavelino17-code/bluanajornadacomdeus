@@ -16,6 +16,18 @@ async function transaction<T>(key:string,mode:IDBTransactionMode,run:(store:IDBO
 export const listGames=(key:string)=>transaction<RetroGame[]>(key,"readonly",s=>s.getAll());
 export const removeGame=(key:string,id:string)=>transaction(key,"readwrite",s=>s.delete(id));
 export async function importGame(key:string,file:File){
+ if(/\.zip$/i.test(file.name)){
+  if(file.size>40*1024*1024)throw Error("ZIP muito grande.");
+  const {default:JSZip}=await import("jszip");
+  const zip=await JSZip.loadAsync(file);
+  const entries=Object.values(zip.files).filter(v=>!v.dir&&/\.gba$/i.test(v.name));
+  if(entries.length!==1)throw Error("O ZIP deve conter exatamente um jogo GBA.");
+  const entry=entries[0];
+  const chunks:Uint8Array[]=[];let size=0;
+  await new Promise<void>((resolve,reject)=>{const stream=entry.internalStream("uint8array");stream.on("data",chunk=>{size+=chunk.byteLength;if(size>32*1024*1024){stream.pause();reject(Error("Jogo descompactado muito grande."));return;}chunks.push(chunk);});stream.on("error",reject);stream.on("end",resolve);stream.resume();});
+  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+  file=new File([bytes],entry.name.split("/").pop()||"jogo.gba");
+ }
  if(!/\.gba$/i.test(file.name)||file.size<192||file.size>32*1024*1024)throw Error("Selecione um arquivo GBA de até 32 MB.");
  const bytes=new Uint8Array(await file.slice(0,192).arrayBuffer());
  if(bytes[178]!==0x96)throw Error("Cabeçalho GBA inválido.");
