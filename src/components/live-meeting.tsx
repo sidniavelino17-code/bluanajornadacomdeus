@@ -1,3 +1,4 @@
+import { isCorinho, parseLyrics, activeLyric } from "@/lib/corinho";
 import { useEffect, useRef, useState } from "react";
 import { SkipBack, SkipForward, Play, Pause, Timer, Volume2, NotebookPen, AudioLines, VolumeX, Copy, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -65,15 +66,15 @@ export function LiveMeeting({ meeting, songs, close, userEmail }: { meeting: Mee
   const index = same ? p.index : -1;
   const current = songs[index];
   const next = songs[index + 1];
-  const corinho = !!current && current.category === "corinhos" && (meeting.id === "corrente-70" || meeting.id === "ponto-luz") && !p.prayerBackground;
+  const corinho = isCorinho(meeting.id, current?.category) && !p.prayerBackground;
   const lyricKey = "bluana:corinho-lyrics:v1:" + userEmail + ":" + current?.id + ":" + p.variant;
   const [lyric,setLyric] = useState("");
   const [editingLyric,setEditingLyric] = useState(false);
   const [lyricStatus,setLyricStatus] = useState("");
   const [largeLyric,setLargeLyric] = useState(false);
   useEffect(()=>{try{setLyric(localStorage.getItem(lyricKey) || "");}catch{setLyric("");}setEditingLyric(false);setLyricStatus("");setLargeLyric(false);},[lyricKey]);
-  const timedLines = lyric.split(/\r?\n/).flatMap(line=>{const m=line.match(/^\[(\d+):(\d{2}(?:\.\d+)?)\](.*)$/);return m?[{time:Number(m[1])*60+Number(m[2]),text:m[3]}]:[];}).sort((a,b)=>a.time-b.time);
-  const activeLine = timedLines.reduce((last,line,i)=>line.time<=progress.currentTime?i:last,-1);
+  const timedLines = parseLyrics(lyric);
+  const activeLine = activeLyric(timedLines, progress.currentTime);
 
   const [played, setPlayed] = useState<number[]>([]);
   useEffect(() => {
