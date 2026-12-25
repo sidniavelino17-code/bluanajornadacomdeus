@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
+import {importGame,listGames,removeGame,type RetroGame} from "@/lib/retro-library";
 import {Gamepad2,Lock} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
@@ -42,11 +43,25 @@ function Gate({storageKey}:{storageKey:string}){
   }catch{setError("Não foi possível verificar ou salvar a senha neste navegador.");}
   finally{setBusy(false);setPassword("");setConfirmation("");}
  }
- if(unlocked)return <div className="space-y-3"><p className="font-semibold">Biblioteca Retro</p><p className="text-sm text-muted-foreground">Emulador e importação de jogos em desenvolvimento.</p><Button variant="outline" onClick={()=>unlock(false)}>Bloquear área</Button></div>;
+ if(unlocked)return <div className="space-y-3"><p className="font-semibold">Biblioteca Retro</p><Library storageKey={storageKey}/><Button variant="outline" onClick={()=>unlock(false)}>Bloquear área</Button></div>;
  return <form className="grid gap-3" onSubmit={e=>{e.preventDefault();void submit()}}>
  <label>{record?"Senha de acesso":"Crie sua senha"}<input className="mt-1 block w-full rounded-lg border bg-background p-3" type="password" autoComplete={record?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} required maxLength={128}/></label>
  {!record&&<label>Confirme a senha<input className="mt-1 block w-full rounded-lg border bg-background p-3" type="password" autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)} required maxLength={128}/></label>}
  <p role="status" className="text-sm">{error}</p><Button type="submit" disabled={busy}>{busy?"Verificando…":record?"Desbloquear":"Criar senha e entrar"}</Button>
  <p className="text-xs text-muted-foreground">Proteção local da interface. Não criptografa jogos nem substitui a autenticação da conta.</p>
  </form>;
+}
+
+function Library({storageKey}:{storageKey:string}){
+ const [games,setGames]=useState<RetroGame[]>([]);
+ const [status,setStatus]=useState("");
+ const [busy,setBusy]=useState(false);
+ useEffect(()=>{let active=true;void listGames(storageKey).then(v=>{if(active)setGames(v)}).catch(()=>{if(active)setStatus("Armazenamento indisponível.")});return()=>{active=false}},[storageKey]);
+ async function add(file:File){setBusy(true);try{await importGame(storageKey,file);setGames(await listGames(storageKey));setStatus("Jogo guardado neste aparelho.");}catch(e){setStatus(e instanceof Error?e.message:"Não foi possível importar.");}finally{setBusy(false)}}
+ return <div className="grid gap-3">
+ <label className="text-sm">Importar cópia pessoal legal (.gba)<input className="block w-full" type="file" accept=".gba" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void add(f)}}/></label>
+ <p className="text-xs text-muted-foreground">ZIP e reprodução em desenvolvimento. Nenhum arquivo é enviado à nuvem.</p>
+ {games.map(g=><div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span className="break-all">{g.name}</span><Button variant="outline" disabled={busy} onClick={()=>{if(confirm("Remover este jogo do aparelho?")){setBusy(true);void removeGame(storageKey,g.id).then(()=>listGames(storageKey)).then(setGames).catch(()=>setStatus("Não foi possível remover.")).finally(()=>setBusy(false))}}}>Remover</Button></div>)}
+ <p role="status" className="text-sm">{status}</p>
+ </div>;
 }
