@@ -4,6 +4,7 @@ import { Download, Loader2, LogOut, Smartphone, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Retro } from "@/components/retro";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -127,6 +128,11 @@ function SettingsPage() {
           <li>Android: no Chrome, abra o menu e toque em "Instalar aplicativo".</li>
           <li>Computador: no Chrome ou Edge, clique no ícone de instalar na barra de endereço.</li>
         </ul>
+      </section>
+
+      <section className={card} aria-label="Jogos">
+        <h2 className="mb-3 text-lg font-semibold">Área privada de jogos</h2>
+        <Retro email={userEmail}/>
       </section>
 
       <section className={card} aria-label="Conta">
