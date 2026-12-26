@@ -11,7 +11,11 @@ interface Core {
   _free(pointer: number): void;
   _mgbawasm_init(): void;
   _mgbawasm_load(ptr: number, size: number, bios: number, length: number, platform: number, model: number, skip: number): number;
+  _mgbawasm_reset(): void;
   _mgbawasm_run_frame(): void;
+  _mgbawasm_state_size(): number;
+  _mgbawasm_state_save(ptr: number): number;
+  _mgbawasm_state_load(ptr: number): number;
   _mgbawasm_video_ptr(): number;
   _mgbawasm_set_keys(mask: number): void;
   _mgbawasm_sample_rate(): number;
@@ -58,6 +62,16 @@ function copyToCore(core: Core, data: Uint8Array, run: (ptr: number) => number) 
   } finally { core._free(ptr); }
 }
 
+function snapshot(core: Core) {
+  const length = core._mgbawasm_state_size();
+  const ptr = core._malloc(length);
+  if (!ptr) throw Error("Memória insuficiente.");
+  try {
+    if (!core._mgbawasm_state_save(ptr)) throw Error("Erro ao salvar.");
+    return core.HEAPU8.slice(ptr, ptr + length);
+  } finally { core._free(ptr); }
+}
+
 export async function boot(canvas: HTMLCanvasElement, game: RetroGame, owner: string, warn: (message: string) => void) {
   const context = canvas.getContext("2d");
   if (!context) throw Error("Tela indisponível.");
@@ -65,7 +79,19 @@ export async function boot(canvas: HTMLCanvasElement, game: RetroGame, owner: st
   const core = await create({ locateFile: file => file.endsWith(".wasm") ? wasmUrl : new URL(file, document.baseURI).href });
   core._mgbawasm_init();
   copyToCore(core, new Uint8Array(data), ptr => core._mgbawasm_load(ptr, data.byteLength, 0, 0, 0, 0, 1));
-  if (saved) copyToCore(core, saved, ptr => core._mgbawasm_sram_load(ptr, saved.length));
+  if (saved) {
+    // The core can report success before it has detected the cartridge's save
+    // hardware. Restore the detected type, then cold boot with the in-game save.
+    if (saved.state.length !== core._mgbawasm_state_size()) throw Error("Formato de partida incompatível.");
+    copyToCore(core, saved.state, ptr => core._mgbawasm_state_load(ptr));
+    core._mgbawasm_reset();
+    copyToCore(core, saved.bytes, ptr => core._mgbawasm_sram_load(ptr, saved.bytes.length));
+    const size = core._mgbawasm_sram_save();
+    const start = core._mgbawasm_sram_ptr();
+    if (size !== saved.bytes.length || !saved.bytes.every((b, i) => core.HEAPU8[start + i] === b)) {
+      throw Error("Não foi possível recuperar a partida.");
+    }
+  }
   const frame = context.createImageData(240, 160);
   const soundBuffer = core._malloc(4096 * 4);
   let audio: AudioContext | undefined;
@@ -91,7 +117,7 @@ export async function boot(canvas: HTMLCanvasElement, game: RetroGame, owner: st
     nextSound += buffer.duration;
   }
 
-  let previous = saved;
+  let previous = saved?.bytes;
   let writes = Promise.resolve();
   function flush() {
     const length = core._mgbawasm_sram_save();
@@ -99,9 +125,16 @@ export async function boot(canvas: HTMLCanvasElement, game: RetroGame, owner: st
     if (!ptr || length <= 0) return;
     const bytes = core.HEAPU8.slice(ptr, ptr + length);
     if (previous?.length === length && previous.every((b, i) => b === bytes[i])) return;
+    let state: Uint8Array;
+    try {
+      state = snapshot(core);
+    } catch {
+      warn("Memória insuficiente para salvar a partida.");
+      return;
+    }
     previous = bytes;
     writes = writes.then(async () => {
-      await writeSave(owner, game.id, bytes);
+      await writeSave(owner, game.id, { state, bytes });
     }).catch(() => {
       previous = undefined;
       warn("Não foi possível guardar a partida neste navegador.");

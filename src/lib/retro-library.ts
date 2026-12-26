@@ -76,8 +76,10 @@ export async function importGame(key: string, source: File) {
   await transaction(key, "readwrite", s => s.put({ id, name, rom: new Blob([data]) }));
 }
 
-export const readSave = (key: string, id: string) =>
-  transaction<Uint8Array | undefined>(key, "readonly", s => s.get(id), "saves");
+export type CartridgeSave = { state: Uint8Array; bytes: Uint8Array };
 
-export const writeSave = (key: string, id: string, bytes: Uint8Array) =>
-  transaction(key, "readwrite", s => s.put(bytes, id), "saves");
+export const readSave = (key: string, id: string) =>
+  transaction<CartridgeSave | undefined>(key, "readonly", s => s.get(id), "saves");
+
+export const writeSave = (key: string, id: string, save: CartridgeSave) =>
+  transaction(key, "readwrite", s => s.put(save, id), "saves");
