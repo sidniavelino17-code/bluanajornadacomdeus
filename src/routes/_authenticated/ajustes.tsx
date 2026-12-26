@@ -4,6 +4,7 @@ import { Download, Loader2, LogOut, Smartphone, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Retro } from "@/components/retro";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,8 +131,12 @@ function SettingsPage() {
       </section>
 
       <section className={card} aria-label="Jogos">
-        <h2 className="mb-3 text-lg font-semibold">Área privada de jogos</h2>
-        <div className="rounded-xl border border-border p-4"><div className="flex flex-wrap items-center gap-2"><span className="font-semibold">BluAna Retro</span><span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">Em desenvolvimento</span></div><p className="mt-2 text-sm text-muted-foreground">Área privada de jogos GBA. O acesso será liberado quando o emulador estiver pronto.</p><Button className="mt-3" variant="outline" disabled>Em breve</Button></div>
+        <h2 className="text-lg font-semibold">BluAna Retro · GBA</h2>
+        <p className="mb-4 mt-1 text-sm text-muted-foreground">
+          Biblioteca local com senha a cada entrada. Importe um jogo .gba ou um .zip com um jogo.
+          Os jogos e as partidas ficam fora do backup de músicas.
+        </p>
+        <Retro email={userEmail} onPlay={() => player.pause()} />
       </section>
 
       <section className={card} aria-label="Conta">
