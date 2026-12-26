@@ -7,7 +7,7 @@ import { build, preview } from "vite";
 import { chromium } from "playwright-core";
 import JSZip from "jszip";
 
-// Original ARM test program. Mode 3, first pixel red, green while A is held.
+// Original ARM test program. Backdrop red, green while A is held.
 // No commercial cartridge, logo or BIOS is used.
 function cartridge() {
   const data = Buffer.alloc(32768);
@@ -17,15 +17,14 @@ function cartridge() {
   data[0xbd] = -0x19 - data.subarray(0xa0, 0xbd).reduce((sum, value) => sum + value, 0);
   [
     0xe3a00301, // r0 = 0x04000000
-    0xe3a01b01, // r1 = 0x400
-    0xe3811003, // r1 |= 3
+    0xe3a01000, // r1 = 0 (enable display, mode 0)
     0xe1c010b0, // DISPCNT
-    0xe3a02406, // r2 = 0x06000000
+    0xe3a02405, // r2 = 0x05000000 (background palette)
     0xe5903130, // r3 = KEYINPUT
     0xe3130001, // test A
     0x13a0401f, // red
     0x03a04e3e, // green
-    0xe1c240b0, // store pixel
+    0xe1c240b0, // set backdrop
     0xeafffff9, // repeat from KEYINPUT
   ].forEach((word, index) => data.writeUInt32LE(word, 0xc0 + 4 * index));
   return data;
@@ -38,7 +37,7 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
 }, async t => {
   const root = await mkdtemp(path.resolve(".retro-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  await writeFile(path.join(root, "index.html"), '<meta name="viewport" content="width=device-width"><div id="root"></div><script type="module" src="./main.tsx"></script>');
+  await writeFile(path.join(root, "index.html"), '<link rel="icon" href="data:,"><meta name="viewport" content="width=device-width"><div id="root"></div><script type="module" src="./main.tsx"></script>');
   await writeFile(path.join(root, "main.tsx"), `
     import React from "react";
     import { createRoot } from "react-dom/client";
@@ -54,7 +53,7 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 }, hasTouch: true });
   page.setDefaultTimeout(10000);
   page.on("pageerror", error => console.error(error.message));
-  page.on("console", msg => { if (msg.type() === "error") console.error(msg.text()); });
+  page.on("console", msg => { if (msg.type() !== "debug") console.log(msg.type(), msg.text().slice(0, 300)); });
   page.on("response", r => { if (!r.ok()) console.error(r.url(), r.status()); });
   await page.goto("http://127.0.0.1:" + server.httpServer.address().port);
   const button = name => page.getByRole("button", { name, exact: true });
@@ -90,7 +89,15 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
     if (document.querySelector('[role="alert"]')) throw Error(document.body.innerText);
     const rgb = canvas?.getContext("2d").getImageData(0, 0, 1, 1).data;
     return rgb && rgb[i] > 220 && rgb[1-i] < 30;
-  }, channel);
+  }, channel).catch(async error => {
+    console.log("GBA status", await page.evaluate(() => {
+      const c = document.querySelector("canvas");
+      return [document.body.innerText, document.visibilityState, c?.width, c?.height,
+        c && Array.from(c.getContext("2d").getImageData(0, 0, 1, 1).data),
+        performance.getEntriesByType("resource").map(e => e.name.slice(0, 120))];
+    }));
+    throw error;
+  });
   await pixel(0);
   const a = await button("A").boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
