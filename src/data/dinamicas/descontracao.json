@@ -1,720 +1,720 @@
 [
   {
     "title": "O Mestre Mandou Invertido",
-    "people": "10 a 50 pessoas",
+    "people": "A partir de 5 pessoas",
     "time": "10 a 15 minutos",
     "materials": "Nenhum",
-    "goal": "Descontrair o grupo com uma brincadeira rápida de atenção e reação.",
+    "goal": "Estimular a atenção, o raciocínio rápido e gerar risadas com erros involuntários.",
     "steps": [
-      "1. Reúna todos em círculo, voltados para quem conduz.",
-      "2. Explique que uma ordem só deve ser cumprida quando vier acompanhada da expressão combinada; sem ela, todos permanecem parados.",
-      "3. Dê comandos simples, como pular, girar ou bater palmas, alternando ordens válidas e inválidas.",
-      "4. Quem se mexer na hora errada sai da rodada ou se senta.",
-      "5. Aumente gradualmente a velocidade e a dificuldade até restar uma pessoa."
+      "1. Explique ao grupo que todas as ordens dadas pelo líder devem ser executadas ao contrário (ex.: se o líder disser “levantem a mão direita”, todos devem levantar a esquerda).",
+      "2. O líder começa a dar comandos em ritmo acelerado: “sentem”, “olhem para cima”, “deem um passo para a frente”.",
+      "3. Quem errar o comando invertido cumpre uma pequena prenda divertida (ex.: imitar um bicho por 5 segundos) ou sai da rodada.",
+      "4. Aumente a velocidade dos comandos conforme o grupo vai pegando o ritmo.",
+      "5. Finalize com o comando “ficarem em silêncio” para ver quem vai gritar."
     ],
-    "tip": "Comece com comandos fáceis e, depois, inclua ordens engraçadas e inesperadas.",
-    "free": ""
+    "tip": "Mantenha um tom bem-humorado para que a dinâmica seja leve e descontraída, sem foco excessivo na competição.",
+    "free": "Utilizar apenas o espaço disponível e comandos corporais básicos."
   },
   {
     "title": "Telefone Sem Fio de Mímicas",
-    "people": "8 a 15 pessoas por fila",
+    "people": "8 a 15 pessoas por fileira",
     "time": "15 a 20 minutos",
-    "materials": "Cartões com ações ou frases",
-    "goal": "Provocar risadas mostrando como um gesto muda ao passar de pessoa para pessoa. ",
+    "materials": "Cartões com frases ou ações escritas",
+    "goal": "Promover descontração através do mal-entendido e da expressão corporal.",
     "steps": [
-      "1. Forme uma fila com todos olhando para as costas da pessoa à frente.",
-      "2. Mostre uma ação apenas à última pessoa, sem que as demais vejam.",
-      "3. Essa pessoa toca o ombro de quem está à frente; quando ela se virar, reproduz a ação somente com gestos.",
-      "4. Repita a transmissão silenciosa até chegar à primeira pessoa da fila.",
-      "5. A primeira pessoa apresenta sua versão para todo o grupo e tenta adivinhar qual era a ação original."
+      "1. Peça aos participantes para formarem uma fila, todos virados de costas para o líder.",
+      "2. O líder mostra uma ação escrita em um cartão para a última pessoa da fila (ex.: “um macaco escovando os dentes”).",
+      "3. A pessoa toca no ombro da frente, que se vira e assiste à mímica (sem nenhum som).",
+      "4. O processo se repete pessoa por pessoa até chegar ao primeiro da fila.",
+      "5. O primeiro da fila deve fazer a mímica para todos e adivinhar qual era a ação original."
     ],
-    "tip": "Misture situações comuns com ideias absurdas para deixar as distorções ainda mais divertidas.",
-    "free": "O líder pode inventar as ações na hora, sem usar papel."
+    "tip": "Escolha ações cotidianas combinadas com elementos absurdos para garantir resultados engraçados ao final da fila.",
+    "free": "Criar as ações na hora, sem necessidade de papel."
   },
   {
     "title": "Cenas Impossíveis",
-    "people": "Mínimo de 6 pessoas, em duplas",
+    "people": "Mínimo de 6 pessoas (em duplas)",
     "time": "15 a 20 minutos",
-    "materials": "Papéis com situações estranhas",
-    "goal": "Estimular improvisação e criatividade por meio de encenações curtas e inusitadas. ",
+    "materials": "Papéis com situações inusitadas anotadas",
+    "goal": "Desenvolver o improviso, a criatividade e a integração entre os participantes.",
     "steps": [
-      "1. Organize o grupo em duplas.",
-      "2. Cada dupla recebe uma situação improvável para encenar.",
-      "3. Dê cerca de 30 segundos para combinarem a apresentação.",
-      "4. Cada dupla atua por, no máximo, um minuto.",
-      "5. Ao final, o grupo escolhe por aplausos a cena mais criativa ou engraçada."
+      "1. Divida o grupo em duplas e sorteie uma cena inusitada para cada uma (ex.: “um astronauta tentando pechinchar na feira”).",
+      "2. Cada dupla tem 30 segundos para planejar a atuação rapidamente.",
+      "3. Cada dupla se apresenta na frente do grupo por no máximo 1 minuto.",
+      "4. O grupo vota na cena mais criativa ou engraçada através de palmas.",
+      "5. Reforce que o foco é o improviso e a diversão, não a atuação perfeita."
     ],
-    "tip": "Mantenha as apresentações bem curtas para que todos participem sem a atividade ficar cansativa.",
-    "free": "O líder pode anunciar cada situação em voz alta."
+    "tip": "Mantenha o tempo de apresentação curto para que a atividade não fique cansativa e todos participem.",
+    "free": "O próprio líder fala as situações em voz alta na hora."
   },
   {
     "title": "Trava-Línguas Velocidade",
     "people": "Qualquer quantidade",
     "time": "10 a 15 minutos",
-    "materials": "Uma lista de trava-línguas",
-    "goal": "Divertir o grupo com desafios de pronúncia feitos em ritmo acelerado. ",
+    "materials": "Fichas impressas com trava-línguas de diferentes níveis",
+    "goal": "Desafiar a dicção e quebrar o gelo com falhas de fala divertidas.",
     "steps": [
-      "1. Reúna todos em círculo.",
-      "2. Apresente um trava-língua e peça que uma pessoa o repita três vezes, cada vez mais rápido.",
-      "3. Se ela errar, a vez passa para a próxima; se acertar, recebe aplausos.",
-      "4. Continue ao redor do círculo, aumentando a dificuldade dos desafios.",
-      "5. Encerre com uma tentativa coletiva, com todo o grupo falando ao mesmo tempo."
+      "1. Forme uma roda com todos os participantes.",
+      "2. Distribua ou mostre um trava-língua para o participante da vez.",
+      "3. O desafio é repetir a frase três vezes o mais rápido possível sem tropeçar nas palavras.",
+      "4. Se a pessoa errar, passa a vez e o grupo tenta junto.",
+      "5. Aumente a dificuldade dos trava-línguas conforme o jogo avança."
     ],
-    "tip": "Valorize as tentativas e trate os erros como parte da diversão, sem constranger ninguém.",
-    "free": "Use trava-línguas conhecidos, lembrados de memória."
+    "tip": "Faça você mesmo a primeira tentativa errando de propósito para deixar o grupo à vontade.",
+    "free": "Ler os trava-línguas direto da tela do celular."
   },
   {
     "title": "Corrida dos Sapatos",
-    "people": "Mínimo de 10 pessoas, divididas em 2 equipes",
+    "people": "Mínimo de 10 pessoas",
     "time": "15 minutos",
-    "materials": "Os calçados dos próprios participantes",
-    "goal": "Movimentar o grupo em uma competição leve, rápida e engraçada. ",
+    "materials": "Os próprios sapatos dos participantes",
+    "goal": "Agitar o ambiente e gerar momentos de agilidade e desordem divertida.",
     "steps": [
-      "1. Separe o grupo em duas equipes e peça que todos tirem os calçados.",
-      "2. Misture todos os pares em uma pilha no centro do espaço.",
-      "3. Ao sinal, cada participante corre até a pilha, encontra seus dois calçados, calça-os e volta ao lugar da equipe.",
-      "4. A primeira equipe com todos calçados e de volta vence.",
-      "5. Se quiser, repita misturando novamente os calçados."
+      "1. Peça para todos tirarem os sapatos e jogá-los em uma grande pilha no centro da sala.",
+      "2. Misture bem os sapatos.",
+      "3. Divida o grupo em duas equipes e posicione-as a uma distância de 5 metros da pilha.",
+      "4. Ao sinal do líder, um participante por vez de cada equipe corre até a pilha, encontra seus sapatos, calça-os corretamente e volta para dar o tchau para o próximo.",
+      "5. A equipe que terminar de calçar todos os integrantes primeiro vence."
     ],
-    "tip": "Confira se o chão está limpo e seguro antes de começar a corrida.",
-    "free": "Não há gasto, pois usa-se o que cada um já está calçando."
+    "tip": "Garanta que o espaço esteja livre de obstáculos para evitar acidentes durante a corrida.",
+    "free": "Não exige nenhum recurso externo."
   },
   {
     "title": "Pobre Gatinho",
-    "people": "Mínimo de 10 pessoas",
+    "people": "Mínimo de 8 pessoas",
     "time": "10 a 15 minutos",
     "materials": "Nenhum",
-    "goal": "Criar um momento de riso coletivo ao tentar manter a seriedade diante de uma encenação engraçada.",
+    "goal": "Testar o autocontrole do riso em uma dinâmica clássica de descontração.",
     "steps": [
-      "1. Forme um círculo com todos sentados.",
-      "2. Uma pessoa fica no centro e assume o papel de um gatinho pedindo carinho.",
-      "3. Ela escolhe alguém do círculo, faz uma expressão triste e pede pena de forma teatral.",
-      "4. A pessoa escolhida precisa responder com a frase combinada e fazer carinho na cabeça do “gatinho”, sem rir.",
-      "5. Se rir, troca de lugar com quem está no centro; se conseguir manter a seriedade, o “gatinho” procura outra pessoa."
+      "1. Todos os participantes sentam em um círculo, exceto um, que será o “Gatinho”.",
+      "2. O Gatinho deve engatinhar até um participante, miar três vezes e fazer caretas ou gestos engraçados.",
+      "3. O participante abordado deve passar a mão na cabeça do Gatinho e dizer “Pobre gatinho...” três vezes sem sorrir ou rir.",
+      "4. Se a pessoa rir, ela vira o novo Gatinho.",
+      "5. Se a pessoa resistir firme, o Gatinho precisa tentar outra pessoa na roda."
     ],
-    "tip": "Incentive expressões bem exageradas para aumentar o desafio de não rir.",
-    "free": ""
+    "tip": "Incentive o “Gatinho” a usar miados em tons dramáticos para tornar a tarefa de não rir mais difícil.",
+    "free": "Executável em qualquer espaço aberto ou fechado sem materiais."
   },
   {
     "title": "Desenho nas Costas",
-    "people": "Qualquer quantidade, em duplas",
-    "time": "10 a 15 minutos",
-    "materials": "Papel e caneta para cada dupla",
-    "goal": "Trabalhar percepção pelo tato e comunicação sem palavras de forma divertida. ",
+    "people": "Grupos de 5 a 8 pessoas por fila",
+    "time": "15 minutos",
+    "materials": "Folhas de papel A4 e canetas para o primeiro de cada fila",
+    "goal": "Trabalhar percepção tátil e gerar risadas com a distorção do desenho final.",
     "steps": [
-      "1. Organize duplas, com uma pessoa sentada à frente da outra.",
-      "2. Quem está atrás desenha com o dedo nas costas do parceiro uma forma simples, como uma casa, uma estrela ou um coração.",
-      "3. Quem recebe o desenho tenta reproduzi-lo no papel apenas pela sensação do toque.",
-      "4. Comparem o desenho feito com a forma pretendida.",
-      "5. Troquem os papéis e repitam com outra figura."
+      "1. Organize os participantes em filas, um atrás do outro, virados para a mesma direção.",
+      "2. O último da fila recebe uma imagem simples mostrada pelo líder (ex.: uma casa, um sol, um carro).",
+      "3. Ele deve desenhar a imagem usando o dedo nas costas da pessoa da frente.",
+      "4. Cada pessoa repassa a sensação desenhando nas costas do próximo até chegar ao primeiro da fila.",
+      "5. O primeiro da fila desenha no papel o que sentiu nas costas e compara com a imagem original."
     ],
-    "tip": "Comece com formas bem simples e só depois passe para desenhos mais detalhados.",
-    "free": "Faça apenas o desenho nas costas, sem registrar no papel."
+    "tip": "Escolha imagens simples no início e aumente a complexidade na segunda rodada.",
+    "free": "Usar papel de rascunho e lápis comum."
   },
   {
     "title": "A Grande Escultura",
-    "people": "Mínimo de 12 pessoas, em grupos de 4 a 6",
+    "people": "Mínimo de 8 pessoas (divididas em 2 times)",
     "time": "15 a 20 minutos",
     "materials": "Nenhum",
-    "goal": "Promover cooperação e expressão corporal ao montar uma imagem coletiva com os próprios corpos.",
+    "goal": "Estimular o trabalho em equipe sob pressão de tempo e criatividade.",
     "steps": [
-      "1. Divida o grupo em equipes de 4 a 6 pessoas.",
-      "2. Anuncie um tema para a escultura, como uma ponte, uma árvore ou uma cena conhecida.",
-      "3. Cada equipe tem dois minutos para montar a imagem usando o corpo de todos os integrantes.",
-      "4. Ao final do tempo, todos congelam na posição para uma “fotografia” imaginária.",
-      "5. O grupo aplaude e escolhe a escultura mais criativa."
+      "1. Divida os participantes em equipes com pelo menos 4 pessoas.",
+      "2. O líder grita o nome de um objeto ou cena complexa (ex.: “um helicóptero”, “uma montanha-russa”, “um dinossauro”).",
+      "3. As equipes têm 30 segundos para usar seus próprios corpos e montar uma escultura viva representando o pedido.",
+      "4. Ao final do tempo, todos congelam.",
+      "5. O líder avalia a escultura mais criativa ou fiel para pontuar a equipe."
     ],
-    "tip": "Incentive poses diferentes e o uso de todos os membros da equipe na composição.",
-    "free": ""
+    "tip": "Valorize a participação de todos os membros do grupo na montagem da cena.",
+    "free": "Não necessita de materiais adicionais."
   },
   {
     "title": "Dança das Cadeiras Sem Eliminação",
-    "people": "Mínimo de 10 pessoas",
-    "time": "10 a 15 minutos",
-    "materials": "Cadeiras em círculo e um aparelho para tocar música",
-    "goal": "Adaptar a brincadeira clássica para que ninguém fique de fora e a cooperação aumente a cada rodada. ",
+    "people": "Mínimo de 8 pessoas",
+    "time": "15 minutos",
+    "materials": "Cadeiras e um aparelho de som (ou celular)",
+    "goal": "Proporcionar cooperação e contato físico leve em uma versão inclusiva do jogo clássico.",
     "steps": [
-      "1. Coloque cadeiras em círculo, em quantidade igual à de participantes.",
-      "2. Toque a música enquanto todos circulam ao redor das cadeiras.",
-      "3. Quando a música parar, cada pessoa senta; quem não encontrar cadeira livre senta no colo de alguém ou divide o assento.",
-      "4. Retire uma cadeira e repita a rodada.",
-      "5. Continue retirando cadeiras até restarem poucas, com várias pessoas compartilhando cada uma."
+      "1. Coloque cadeiras em círculo (uma a menos que o número de participantes).",
+      "2. Toque a música enquanto todos giram ao redor das cadeiras.",
+      "3. Quando a música parar, todos devem se sentar. A regra é que ninguém pode ficar de pé (vale sentar no colo, dividir assento, etc.).",
+      "4. A cada rodada, retire mais uma cadeira e repita o processo.",
+      "5. O jogo termina quando restarem poucas cadeiras e todo o grupo conseguir se acomodar junto."
     ],
-    "tip": "Use músicas animadas e conhecidas para manter a energia do grupo.",
-    "free": "O líder pode bater palmas ou cantar no lugar da música."
+    "tip": "Garanta que o clima seja de apoio mútuo para que ninguém se machuque ao se acomodar.",
+    "free": "Cantar uma música agitada caso não haja caixa de som."
   },
   {
     "title": "Troca de Roupas",
-    "people": "Mínimo de 8 pessoas, em 2 equipes",
+    "people": "Mínimo de 4 pessoas (divididas em duplas)",
     "time": "10 a 15 minutos",
-    "materials": "Uma sacola com roupas e acessórios variados",
-    "goal": "Gerar risadas com uma corrida de revezamento em que os participantes vestem peças engraçadas. ",
+    "materials": "Acessórios extras opcionais (óculos, bonés, casacos)",
+    "goal": "Desenvolver a observação de detalhes de forma leve e divertida.",
     "steps": [
-      "1. Forme duas equipes em fila.",
-      "2. Coloque uma sacola de roupas e acessórios diante de cada equipe.",
-      "3. Ao sinal, a primeira pessoa de cada fila veste três peças da sacola, corre até um ponto combinado e volta.",
-      "4. Ao retornar, tira as peças e as passa para a próxima pessoa da equipe.",
-      "5. Vence a equipe que completar o revezamento primeiro."
+      "1. Em duplas, os participantes ficam frente a frente e se observam por 30 segundos.",
+      "2. As duplas viram de costas uma para a outra.",
+      "3. Cada participante deve alterar 3 coisas em seu visual (ex.: dobrar a manga, tirar o relógio, inverter o boné).",
+      "4. Ao se virarem de volta, um deve adivinhar as 3 mudanças feitas pelo outro.",
+      "5. Quem acertar primeiro ganha a rodada."
     ],
-    "tip": "Escolha peças grandes e fáceis de vestir sobre a roupa para a brincadeira fluir.",
-    "free": "Use acessórios dos próprios participantes, como bonés, óculos e lenços."
+    "tip": "Incentive os participantes a usarem detalhes sutis para tornar o desafio instigante.",
+    "free": "Usar apenas as roupas e objetos pessoais que já estão usando."
   },
   {
     "title": "História de Uma Palavra",
-    "people": "8 a 20 pessoas",
+    "people": "A partir de 6 pessoas",
     "time": "10 a 15 minutos",
     "materials": "Nenhum",
-    "goal": "Construir uma narrativa coletiva e imprevisível, palavra por palavra.",
+    "goal": "Exercitar o raciocínio em grupo e criar narrativas cômicas imprevisíveis.",
     "steps": [
-      "1. Reúna todos em círculo.",
-      "2. O líder começa uma história dizendo apenas uma palavra.",
-      "3. Cada pessoa, na sua vez, acrescenta somente uma palavra, mantendo a frase fazendo sentido.",
-      "4. Quem travar por mais de cinco segundos ou quebrar a lógica da frase sai da rodada ou recomeça a história.",
-      "5. Continue até a história chegar a um final engraçado."
+      "1. Os participantes se sentam em roda.",
+      "2. O líder estabelece um tema geral (ex.: “Uma viagem assustadora” ou “O dia em que o bolo queimou”).",
+      "3. Em sequência na roda, cada pessoa pode falar exatamente uma palavra para dar continuidade à frase.",
+      "4. O objetivo é manter a coerência gramatical enquanto a história ganha rumos absurdos.",
+      "5. A história é encerrada quando o grupo conseguir dar um fim lógico ou absurdamente engraçado."
     ],
-    "tip": "Se a história ficar travada, ajude com uma palavra que abra um novo rumo.",
-    "free": ""
+    "tip": "Mantenha o ritmo rápido definindo um limite de tempo curto para cada pessoa falar sua palavra.",
+    "free": "Realizável totalmente sem recursos."
   },
   {
     "title": "Estátua Engraçada",
     "people": "Qualquer quantidade",
     "time": "10 minutos",
-    "materials": "Um aparelho para tocar música",
-    "goal": "Soltar o corpo e provocar risadas com poses congeladas ao parar a música. ",
+    "materials": "Fonte de som para tocar música",
+    "goal": "Estimular a desinibição e o senso de humor do grupo.",
     "steps": [
-      "1. Espalhe os participantes pelo espaço.",
-      "2. Toque a música e peça que todos dancem livremente.",
-      "3. Pause a música de repente; nesse instante, cada um congela na pose mais engraçada que conseguir.",
-      "4. Quem se mexer ou rir demais sai da rodada ou paga uma prenda leve.",
-      "5. Retome a música e repita várias vezes."
+      "1. Mantenha o grupo dançando ou se movimentando enquanto a música toca.",
+      "2. Quando o som for pausado, o líder grita um tema de pose (ex.: “pose de super-herói atrapalhado” ou “pose de estátua antiga”).",
+      "3. Todos devem congelar instantaneamente na pose solicitada.",
+      "4. O líder caminha entre as estátuas tentando fazê-las rir sem tocar nelas.",
+      "5. Quem se mexer ou rir cumpre uma tarefa leve definida no momento."
     ],
-    "tip": "Varie os estilos musicais para inspirar poses cada vez mais criativas.",
+    "tip": "Use temas de poses que exijam expressões faciais engraçadas.",
     "free": "O líder pode bater palmas ou cantar."
   },
   {
     "title": "Siga o Líder Invisível",
-    "people": "Mínimo de 10 pessoas",
-    "time": "10 a 15 minutos",
+    "people": "Mínimo de 8 pessoas",
+    "time": "15 minutos",
     "materials": "Nenhum",
-    "goal": "Exercitar observação e atenção ao tentar descobrir quem comanda os movimentos do círculo.",
+    "goal": "Desenvolver atenção visual e sincronia em grupo.",
     "steps": [
-      "1. Forme um círculo e peça que um voluntário saia do ambiente por alguns instantes.",
-      "2. Enquanto ele está fora, escolha discretamente uma pessoa para comandar os gestos.",
-      "3. O voluntário volta para o centro e o grupo começa a imitar os movimentos do líder escolhido, sem olhar diretamente para ele.",
-      "4. O líder muda os gestos de tempos em tempos, e todos acompanham.",
-      "5. A pessoa no centro tem três tentativas para descobrir quem está comandando."
+      "1. Um participante sai da sala ou fecha os olhos por alguns instantes.",
+      "2. O grupo escolhe em silêncio quem será o “Líder Invisível”.",
+      "3. O participante retorna ao centro da roda.",
+      "4. O Líder começa a fazer gestos discretos (ex.: coçar a cabeça, bater o pé) e todos o imitam ao mesmo tempo.",
+      "5. O adivinhador tem 3 tentativas para descobrir quem está iniciando os movimentos."
     ],
-    "tip": "Oriente o grupo a disfarçar o olhar para não entregar quem é o líder.",
-    "free": ""
+    "tip": "Oriente o grupo a não olhar fixamente para o Líder para não entregar a resposta rapidamente.",
+    "free": "Sem necessidade de materiais."
   },
   {
     "title": "Alfabeto Temático Rápido",
-    "people": "Mínimo de 6 pessoas",
+    "people": "A partir de 5 pessoas",
     "time": "10 a 15 minutos",
-    "materials": "Nenhum",
-    "goal": "Agilizar o raciocínio com respostas rápidas dentro de um tema, seguindo a ordem do alfabeto.",
+    "materials": "Uma bola pequena ou objeto leve para passar",
+    "goal": "Testar agilidade mental e vocabulário sob pressão de tempo.",
     "steps": [
-      "1. Reúna todos em círculo.",
-      "2. Anuncie um tema, como animais, comidas ou personagens bíblicos.",
-      "3. A primeira pessoa diz uma palavra do tema começando com a letra A, a seguinte com B, e assim por diante.",
-      "4. Quem não responder em cinco segundos ou repetir uma palavra já dita sai da rodada.",
-      "5. Continue até o fim do alfabeto ou até restar uma pessoa."
+      "1. Defina um tema genérico (ex.: “Comidas”, “Animais”, “Objetos de casa”).",
+      "2. A bola começa com o líder, que fala um item com a letra A (ex.: “Azeitona”) e joga a bola para alguém.",
+      "3. A pessoa que recebe a bola deve imediatamente falar um item com a letra B (ex.: “Banana”) e jogar para outro.",
+      "4. O tempo limite para responder ao pegar a bola é de 3 segundos.",
+      "5. Se a pessoa demorar, errar a letra ou repetir a palavra, o grupo recomeça com outro tema."
     ],
-    "tip": "Escolha temas conhecidos pelo grupo para ninguém travar logo no início.",
-    "free": ""
+    "tip": "Mantenha a bola em movimento rápido para pressionar o raciocínio instantâneo.",
+    "free": "Usar um papel amassado em formato de bola."
   },
   {
     "title": "Troca de Lugares",
     "people": "Mínimo de 10 pessoas",
     "time": "15 minutos",
-    "materials": "Cadeiras em círculo, uma a menos que o número de pessoas",
-    "goal": "Movimentar o grupo enquanto os participantes descobrem características que têm em comum. ",
+    "materials": "Cadeiras dispostas em círculo (uma a menos que o total de pessoas)",
+    "goal": "Movimentar o grupo e identificar características comuns entre os integrantes.",
     "steps": [
-      "1. Todos se sentam em círculo e uma pessoa fica em pé no centro.",
-      "2. Quem está no centro diz uma característica verdadeira sobre si e convida quem também a tiver a trocar de lugar.",
-      "3. Todos que se enquadrarem na afirmação levantam e procuram outro assento livre.",
-      "4. Não é permitido sentar na cadeira imediatamente ao lado da que acabou de deixar.",
-      "5. Quem ficar sem cadeira vai para o centro e faz a próxima afirmação."
+      "1. Todos sentam em círculo e um participante fica em pé no centro.",
+      "2. A pessoa do centro fala uma afirmação verdadeira sobre si (ex.: “Troca de lugar quem está de tênis branco”).",
+      "3. Todos que se enquadrarem na afirmação precisam se levantar e procurar um novo assento vago.",
+      "4. Não vale sentar na cadeira imediatamente ao lado.",
+      "5. Quem sobrar sem cadeira assume o centro e faz a próxima afirmação."
     ],
-    "tip": "Estimule afirmações engraçadas ou hábitos curiosos para deixar as trocas mais animadas.",
-    "free": "Marque os lugares com folhas de papel no chão."
+    "tip": "Incentive frases engraçadas ou hábitos curiosos para dinamizar a atividade.",
+    "free": "Demarcar os lugares com folhas de papel no chão."
   },
   {
     "title": "Mímica de Objetos",
-    "people": "Mínimo de 8 pessoas",
-    "time": "cerca de 15 minutos",
-    "materials": "Papéis com nomes de objetos comuns escritos",
-    "goal": "Fazer a turma identificar itens do dia a dia apenas pela encenação silenciosa de quem os utiliza. ",
+    "people": "Mínimo de 6 pessoas",
+    "time": "15 minutos",
+    "materials": "Cartões com nomes de objetos inusitados do dia a dia",
+    "goal": "Estimular a expressão corporal pura sem uso de palavras ou sons.",
     "steps": [
-      "1. Monte equipes ou duplas e defina uma ordem de revezamento.",
-      "2. Quem for atuar retira um papel sem mostrar aos demais.",
-      "3. Sem emitir sons, essa pessoa representa com gestos a maneira de usar o objeto sorteado.",
-      "4. Os colegas têm até um minuto para descobrir qual é o item; se acertarem, marcam um ponto.",
-      "5. Repita o sorteio e a encenação por várias rodadas, alternando quem atua."
+      "1. Um participante sorteia um objeto (ex.: “um liquidificador”, “um guarda-chuva quebrado”, “uma batedeira”).",
+      "2. Ele tem 45 segundos para representar o objeto utilizando o próprio corpo (ou simular seu uso de forma caricata).",
+      "3. Os demais tentam adivinhar o que é.",
+      "4. Quem acertar ganha o direito de ser o próximo a fazer a mímica."
     ],
-    "tip": "Comece você mesmo encenando algo bem simples, para quebrar o gelo antes de chamar voluntários.",
-    "free": "Dispensar os papéis e pedir que o participante imagine um item presente no ambiente."
+    "tip": "Escolha objetos com funcionamentos mecânicos marcantes para facilitar a interpretação.",
+    "free": "Falar o objeto no ouvido do participante."
   },
   {
     "title": "Palavra Proibida",
-    "people": "Mínimo de 6 pessoas",
-    "time": "cerca de 10 minutos",
-    "materials": "Nenhum",
-    "goal": "Treinar atenção e autocontrole respondendo a perguntas sem deixar escapar um termo previamente vetado. ",
+    "people": "Qualquer quantidade",
+    "time": "15 a 20 minutos (pode ser feita durante o lanche/intervalo)",
+    "materials": "Adesivos ou prendedores de roupa",
+    "goal": "Exercitar o autocontrole da linguagem em conversas informais.",
     "steps": [
-      "1. Forme um círculo com o grupo e anuncie qual palavra não poderá ser dita (por exemplo, “sim”).",
-      "2. Faça perguntas rápidas a um participante por vez, tentando induzi-lo a usar o termo proibido.",
-      "3. Cada pessoa responde contornando a palavra vetada, mesmo sob pressão do ritmo acelerado.",
-      "4. Quem pronunciar o termo sai da rodada ou cumpre uma prenda combinada.",
-      "5. Continue até restar uma única pessoa, que vence."
+      "1. No início do momento, entregue a cada participante um prendedor de roupa preso na camiseta.",
+      "2. Proíba uma palavra extremamente comum para o resto da atividade (ex.: “Não”, “Sim”, “Hoje”).",
+      "3. Os participantes devem conversar normalmente entre si e tentar induzir os colegas a falarem a palavra proibida.",
+      "4. Se alguém disser a palavra, deve entregar seu prendedor para quem percebeu o erro.",
+      "5. Ao final do tempo, quem tiver acumulado mais prendedores vence."
     ],
-    "tip": "Prefira perguntas bem simples e mantenha o ritmo ágil, pois é a pressa que provoca os deslizes.",
-    "free": "A palavra vetada pode ser combinada apenas verbalmente, sem qualquer material."
+    "tip": "Escolha palavras difíceis de evitar no cotidiano para tornar o desafio instigante.",
+    "free": "Contagem mental de pontos ou marcação em papel."
   },
   {
     "title": "Dueto Desafinado",
-    "people": "Mínimo de 6 pessoas, em duplas",
-    "time": "cerca de 15 minutos",
-    "materials": "Tiras de papel com títulos de canções bastante conhecidas",
-    "goal": "Divertir o grupo com apresentações musicais em dupla interpretadas de maneiras inusitadas. ",
+    "people": "Mínimo de 6 pessoas (em duplas)",
+    "time": "15 minutos",
+    "materials": "Tiras de papel com nomes de músicas conhecidas",
+    "goal": "Quebrar a timidez com apresentações musicais sem compromisso com a perfeição.",
     "steps": [
-      "1. Sorteie as duplas e, para cada uma, uma canção conhecida.",
-      "2. Entregue também um desafio de interpretação, como cantar tremendo de frio ou imitando um cantor de ópera.",
-      "3. Cada dupla apresenta um trecho de aproximadamente 30 segundos seguindo o estilo sorteado.",
-      "4. Ao final de cada apresentação, o restante do grupo aplaude."
+      "1. Sorteie duplas e atribua a cada uma uma música muito conhecida.",
+      "2. A dupla recebe um desafio de interpretação (ex.: “cantar como se estivessem com muito frio” ou “cantar em ritmo de ópera dramática”).",
+      "3. Cada dupla tem 30 segundos para cantar um trecho da música no estilo sorteado.",
+      "4. O restante do grupo acompanha batendo palmas e rindo do resultado."
     ],
-    "tip": "Participe da primeira dupla para mostrar que a proposta é brincar, e não cantar bem.",
-    "free": "Usar apenas músicas populares que todos já saibam de cor."
+    "tip": "Participe do primeiro dueto para demonstrar que o objetivo é apenas se divertir.",
+    "free": "Usar canções populares que todos saibam de cor."
   },
   {
     "title": "Aperto de Mão Maluco",
     "people": "Mínimo de 8 pessoas",
-    "time": "cerca de 10 minutos",
+    "time": "10 minutos",
     "materials": "Nenhum",
-    "goal": "Estimular a criatividade e a aproximação entre os jovens por meio de saudações inventadas em dupla. ",
+    "goal": "Fomentar a descontração inicial através de cumprimentos corporais criativos.",
     "steps": [
-      "1. Divida o grupo em duplas.",
-      "2. Dê um minuto para cada dupla criar um cumprimento próprio, combinando movimentos das mãos, batidas de pé ou sons.",
-      "3. Em seguida, todos circulam e ensinam sua saudação a pelo menos três colegas, em até dois minutos.",
-      "4. Reúna novamente o grupo e peça que algumas duplas demonstrem o cumprimento criado."
+      "1. Divida os participantes em duplas.",
+      "2. Cada dupla tem 1 minuto para inventar um cumprimento de mãos totalmente personalizado e extravagante (incluindo gestos, batidas de pé ou sons).",
+      "3. Após criar, as duplas se misturam.",
+      "4. Cada pessoa deve ensinar seu cumprimento novo para pelo menos 3 outras pessoas em 2 minutos.",
+      "5. Reúna todos e peça para realizarem os cumprimentos criados."
     ],
-    "tip": "Limite a invenção a gestos com braços e ombros, para que as saudações permaneçam respeitosas e confortáveis para todos.",
-    "free": "A atividade usa somente o corpo e a imaginação."
+    "tip": "Estimule o uso de movimentos de braços, ombros e saudações divertidas.",
+    "free": "Não exige recursos materiais."
   },
   {
     "title": "Sopro na Bolinha",
-    "people": "Mínimo de 8 pessoas, em duplas",
-    "time": "cerca de 10 minutos",
-    "materials": "Uma bolinha de pingue-pongue, fita para marcar o centro da mesa e dois copos para formar os gols",
-    "goal": "Disputar, em duplas, quem consegue conduzir uma bolinha leve apenas soprando. ",
+    "people": "2 a 4 por rodada (em mesa)",
+    "time": "10 a 15 minutos",
+    "materials": "Bolinhas de pingue-pongue e uma mesa retangular",
+    "goal": "Focar o controle respiratório em um jogo competitivo leve em mesas.",
     "steps": [
-      "1. Posicione os dois jogadores em lados opostos de uma mesa, com a fita marcando o meio e um gol em cada extremidade.",
-      "2. Coloque a bolinha no centro para dar início à disputa.",
-      "3. Cada jogador sopra para empurrar a bolinha em direção ao gol adversário, sem tocar nela com as mãos.",
-      "4. Quem fizer a bolinha atravessar o gol do oponente marca um ponto.",
-      "5. Encerre a partida após dois minutos ou quando alguém alcançar três pontos, e então troque as duplas."
+      "1. Coloque a bolinha de pingue-pongue no centro de uma mesa.",
+      "2. Dois participantes ficam em extremidades opostas da mesa com as mãos para trás das costas.",
+      "3. Ao sinal, eles devem assoprar a bolinha com o objetivo de fazê-la cair do lado do adversário.",
+      "4. É proibido encostar as mãos ou o rosto na mesa.",
+      "5. Quem conseguir fazer a bola cair no campo oposto 3 vezes ganha o duelo."
     ],
-    "tip": "Garanta que a bolinha seja realmente leve — papel amassado funciona bem — para que o sopro consiga movê-la.",
-    "free": "Substituir a bolinha por papel amassado ou outro objeto bem leve."
+    "tip": "Certifique-se de que a mesa esteja limpa e nivelada para uma competição justa.",
+    "free": "Usar bolinhas feitas de papel bem leve."
   },
   {
     "title": "Dublagem Maluca",
-    "people": "6 ou mais",
-    "time": "10 a 12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Nenhum",
-    "goal": "Gerar humor separando atuação e voz, de modo que uma dupla encena enquanto outra inventa as falas.",
+    "goal": "Duplas encenam uma situação enquanto outra pessoa fornece falas improvisadas.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Uma dupla encena sem falar, enquanto outra dupla improvisa as vozes e falas da cena.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Estátua Bíblica",
-    "people": "6 ou mais",
-    "time": "10 a 12 minutos",
+    "people": "6+",
+    "time": "12–15 min",
     "materials": "Papéis",
-    "goal": "Representar uma cena das Escrituras em posição imóvel para que os demais descubram qual é.",
+    "goal": "Equipes representam uma cena bíblica congelada para os demais adivinharem.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada equipe monta uma cena bíblica congelada, como estátuas, e os demais tentam identificar qual cena é.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Desenho de Olhos Fechados",
-    "people": "6 ou mais",
-    "time": "8 a 10 minutos",
+    "people": "6+",
+    "time": "10 min",
     "materials": "Papel e caneta",
-    "goal": "Produzir desenhos sem enxergar o papel e se divertir com o resultado inesperado.",
+    "goal": "Um participante descreve uma figura enquanto o outro desenha sem olhar.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada participante desenha o tema combinado de olhos fechados; depois todos veem e riem do resultado.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Mímica em Cadeia",
-    "people": "8 ou mais",
-    "time": "10 a 12 minutos",
-    "materials": "Papéis com frases escritas",
-    "goal": "Transmitir uma frase apenas por gestos, de pessoa em pessoa, e observar como ela se transforma no caminho.",
+    "people": "8+",
+    "time": "12 min",
+    "materials": "Frases em papéis",
+    "goal": "Uma mensagem passa por mímicas sucessivas e o grupo compara o resultado final.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. A frase sorteada passa de um participante a outro somente por mímica, até o último dizer o que entendeu.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Narrador Improvisado",
-    "people": "6 ou mais",
-    "time": "10 a 12 minutos",
-    "materials": "Cartões com temas",
-    "goal": "Contar uma história inventada na hora a partir de um tema sorteado.",
+    "people": "6+",
+    "time": "12 min",
+    "materials": "Cartões de temas",
+    "goal": "Um participante narra uma história enquanto outros representam sem ensaio.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada narrador sorteia um tema e improvisa uma história curta a partir dele.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Riso Contagiante",
-    "people": "8 ou mais",
-    "time": "6 a 8 minutos",
+    "people": "8+",
+    "time": "8 min",
     "materials": "Nenhum",
-    "goal": "Provocar gargalhadas em cadeia a partir de uma risada forçada que se espalha pelo grupo.",
+    "goal": "O grupo tenta manter seriedade enquanto participantes fazem expressões engraçadas.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Uma pessoa começa uma risada forçada e os demais vão entrando até o riso se espalhar por todo o grupo.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Objeto com Nova Função",
-    "people": "6 ou mais",
-    "time": "8 a 10 minutos",
-    "materials": "Um objeto simples",
-    "goal": "Exercitar a imaginação atribuindo usos diferentes e engraçados a um item comum.",
+    "people": "6+",
+    "time": "10 min",
+    "materials": "Objeto simples",
+    "goal": "Equipes inventam usos absurdos para um objeto comum.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada um apresenta um uso novo e inventado para o objeto, encenando como ele funcionaria.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Comercial de 30 Segundos",
-    "people": "6 ou mais",
-    "time": "12 a 15 minutos",
-    "materials": "Objetos variados",
-    "goal": "Criar, em equipe, uma propaganda bem-humorada e curtíssima para um objeto qualquer.",
+    "people": "6+",
+    "time": "15 min",
+    "materials": "Objetos",
+    "goal": "Equipes criam propaganda engraçada para um objeto improvável.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada equipe recebe um objeto e apresenta um comercial de apenas 30 segundos para vendê-lo.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "A Palavra Proibida",
-    "people": "6 ou mais",
-    "time": "8 a 10 minutos",
-    "materials": "Lista de palavras proibidas",
-    "goal": "Conversar sobre um assunto sem pronunciar determinados termos previamente vetados.",
+    "people": "6+",
+    "time": "10 min",
+    "materials": "Lista de palavras",
+    "goal": "Participantes conversam sem usar uma palavra definida pelo líder.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. As duplas conversam sobre o tema combinado evitando todas as palavras da lista proibida.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Dança Congelante",
-    "people": "6 ou mais",
-    "time": "8 a 10 minutos",
-    "materials": "Música (opcional)",
-    "goal": "Movimentar-se livremente e parar de repente ao sinal, seguindo comandos variados.",
+    "people": "6+",
+    "time": "8–10 min",
+    "materials": "Música opcional",
+    "goal": "Todos se movimentam e congelam ao sinal, seguindo comandos diferentes.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Todos dançam ou se movimentam e congelam de repente quando o sinal é dado, seguindo o comando da rodada.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um clima descontraído e ofereça uma função alternativa a quem preferir não se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Entrevista Absurda",
-    "people": "6 ou mais",
-    "time": "12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Cartões",
-    "goal": "Descontrair o grupo com uma entrevista improvisada feita só de perguntas bem fora do comum.",
+    "goal": "Um jovem entrevista outro assumindo uma profissão ou personagem improvável.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. O entrevistador sorteia ou recebe um cartão e faz a pergunta absurda; o parceiro responde improvisando, sem pensar muito.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve um ambiente leve e ofereça uma função alternativa a quem não quiser se expor.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Tradução Inventada",
-    "people": "6 ou mais",
-    "time": "12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Nenhum",
-    "goal": "Gerar risadas com uma conversa encenada que outra dupla “traduz” de forma totalmente inventada.",
+    "goal": "Uma dupla encena uma conversa e outra dupla inventa a tradução.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Uma dupla encena uma conversa em sons ou língua inventada, enquanto outra dupla improvisa em voz alta o que supostamente está sendo dito.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha o tom brincalhão e permita que os mais tímidos participem de outra forma.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Desafio do Sotaque",
-    "people": "6 ou mais",
-    "time": "10 minutos",
-    "materials": "Frases preparadas pelo líder",
-    "goal": "Divertir o grupo lendo frases comuns com jeitos de falar bem diferentes do habitual.",
+    "people": "6+",
+    "time": "10 min",
+    "materials": "Frases",
+    "goal": "Participantes leem frases neutras usando estilos de fala diferentes.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada participante lê uma frase neutra usando um sotaque ou estilo de fala diferente do seu.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Cuide para o clima continuar leve e dê alternativa a quem não quiser ler em voz alta.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Objeto na Testa",
-    "people": "6 ou mais",
-    "time": "10 minutos",
+    "people": "6+",
+    "time": "10 min",
     "materials": "Papéis adesivos",
-    "goal": "Fazer cada participante descobrir, por meio de perguntas ao grupo, qual objeto ou personagem está no papel colado em sua testa.",
+    "goal": "Um participante tenta descobrir o objeto ou personagem escrito em seu cartão.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cole um papel adesivo com um objeto ou personagem na testa de um participante, sem que ele veja; ele faz perguntas ao grupo até adivinhar o que é.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Garanta um ambiente descontraído e ofereça outra função a quem não quiser ser o centro das atenções.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "História com Emoções",
-    "people": "6 ou mais",
-    "time": "12 minutos",
-    "materials": "Cartões",
-    "goal": "Contar a mesma historinha várias vezes, mudando a emoção indicada a cada repetição.",
+    "people": "6+",
+    "time": "12 min",
+    "materials": "Cartões de emoções",
+    "goal": "A mesma história é repetida mudando a emoção indicada pelo líder.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Um participante conta uma história curta; depois sorteia-se um cartão com uma emoção e a mesma história é recontada naquele tom.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha a leveza e deixe os mais reservados escolherem uma participação alternativa.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Jornal do Culto",
-    "people": "8 ou mais",
-    "time": "15 minutos",
+    "people": "8+",
+    "time": "15 min",
     "materials": "Papel",
-    "goal": "As equipes criam e apresentam notícias fictícias e engraçadas sobre o próprio encontro.",
+    "goal": "Equipes apresentam notícias fictícias e engraçadas sobre acontecimentos do encontro.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada equipe escreve no papel suas notícias fictícias sobre o encontro e depois as apresenta como um telejornal.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve o tom leve e permita que quem não quer apresentar ajude na criação das notícias.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Pose de Equipe",
-    "people": "6 ou mais",
-    "time": "8 minutos",
+    "people": "6+",
+    "time": "8 min",
     "materials": "Nenhum",
-    "goal": "Cada equipe monta, em poucos segundos, uma pose coletiva que represente a palavra anunciada.",
+    "goal": "Grupos recebem uma palavra e criam uma pose coletiva em poucos segundos.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Anuncie uma palavra e dê poucos segundos para cada equipe se organizar numa pose conjunta que a represente.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha o ambiente descontraído e ofereça função alternativa a quem não quiser posar.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Adivinhe pelo Som",
-    "people": "6 ou mais",
-    "time": "10 minutos",
+    "people": "6+",
+    "time": "10 min",
     "materials": "Objetos diversos",
-    "goal": "Identificar objetos apenas ouvindo o som que eles produzem.",
+    "goal": "Um participante produz um som e o grupo tenta identificar a origem.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Produza o som de um objeto sem mostrá-lo; as equipes tentam descobrir de onde o som veio.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Cuide do clima leve e dê outra função a quem não quiser adivinhar na frente de todos.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Frase Impossível",
-    "people": "6 ou mais",
-    "time": "10 minutos",
+    "people": "6+",
+    "time": "10 min",
     "materials": "Cartões",
-    "goal": "Montar uma frase que faça sentido usando três palavras bem diferentes entre si.",
+    "goal": "O líder combina três palavras aleatórias e a equipe cria uma frase coerente.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada dupla ou equipe recebe três palavras em cartões e precisa criar uma frase coerente que inclua todas elas.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha a descontração e permita que os mais tímidos ajudem na criação sem ler em voz alta.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Repórter Relâmpago",
-    "people": "6 ou mais",
-    "time": "12 minutos",
-    "materials": "Perguntas preparadas pelo líder",
-    "goal": "Responder de improviso a perguntas rápidas e inesperadas, como numa entrevista-relâmpago.",
+    "people": "6+",
+    "time": "12 min",
+    "materials": "Perguntas",
+    "goal": "Duplas fazem uma entrevista engraçada seguindo perguntas inesperadas.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. O repórter dispara perguntas curtas e inesperadas, e o entrevistado responde na hora, sem tempo para elaborar.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve o clima leve e ofereça alternativa a quem não quiser ser entrevistado.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Cadeira do Personagem",
-    "people": "6 ou mais",
-    "time": "12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Cartões",
-    "goal": "Um participante senta na “cadeira” e responde às perguntas do grupo como se fosse o personagem sorteado.",
+    "goal": "Quem senta responde perguntas assumindo um personagem sorteado.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Um participante sorteia um cartão de personagem, senta-se à frente e responde às perguntas dos demais incorporando esse personagem.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha o ambiente descontraído e dê outra função a quem não quiser ir para a cadeira.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Desenho Coletivo",
-    "people": "6 ou mais",
-    "time": "12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Papel",
-    "goal": "Construir um desenho em sequência, com cada pessoa acrescentando uma parte sem saber a intenção de quem desenhou antes.",
+    "goal": "Todos desenham em sequência sem saber exatamente o que o anterior pretendia.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Uma pessoa começa um desenho e passa adiante; a próxima continua a partir do que vê, sem saber o que o anterior pretendia, até revelar o desenho completo.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Cuide para o clima seguir leve e permita participação alternativa a quem não quiser desenhar.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Aplauso Criativo",
-    "people": "6 ou mais",
-    "time": "8 minutos",
+    "people": "6+",
+    "time": "8 min",
     "materials": "Nenhum",
-    "goal": "Cada equipe inventa um jeito próprio e original de aplaudir e o apresenta ao grupo.",
+    "goal": "Equipes inventam formas diferentes de aplaudir e apresentam ao grupo.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Dê um tempo curto para cada equipe criar seu aplauso original, combinando gestos e sons, e apresentar ao grupo.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha a leveza e ofereça outra função a quem não quiser se apresentar.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "Estátua em Dupla",
-    "people": "6 ou mais",
-    "time": "10 minutos",
+    "people": "6+",
+    "time": "10 min",
     "materials": "Cartões",
-    "goal": "As duplas representam situações sorteadas ficando imóveis como estátuas por cinco segundos.",
+    "goal": "Duplas recebem situações e criam uma estátua em cinco segundos.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada dupla sorteia um cartão com uma situação e se posiciona como uma estátua que a represente, mantendo a pose por cinco segundos.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Preserve o tom descontraído e dê alternativa a quem não quiser posar diante do grupo.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   },
   {
     "title": "História ao Contrário",
-    "people": "6 ou mais",
-    "time": "12 minutos",
+    "people": "6+",
+    "time": "12 min",
     "materials": "Cartões",
-    "goal": "A partir do final já dado de uma história, a equipe improvisa o caminho que levou até aquele desfecho.",
+    "goal": "Uma equipe recebe o final de uma história e precisa improvisar como chegou até ele.",
     "steps": [
-      "1. Explique a proposta em uma frase e faça uma demonstração rápida para ninguém ficar com vergonha de começar.",
-      "2. Organize o grupo em duplas ou equipes, conforme o número de pessoas.",
-      "3. Cada equipe recebe um cartão com o final de uma história e improvisa, narrando ou encenando, os acontecimentos que conduziram até ele.",
-      "4. Faça rodadas curtas, trocando os participantes para todos terem sua vez, valorizando a criatividade sem transformar em competição constrangedora.",
-      "5. Feche com uma rodada final com todo o grupo e agradeça a participação."
+      "1. Explique a regra principal e faça uma rodada de demonstração.",
+      "2. Divida os participantes em duplas ou equipes conforme o número de pessoas.",
+      "3. Inicie as rodadas curtas, trocando participantes para manter todos envolvidos.",
+      "4. Evite transformar a atividade em competição constrangedora; valorize criatividade e participação.",
+      "5. Encerre com uma última rodada coletiva e agradeça a participação."
     ],
-    "tip": "Mantenha o clima leve e permita que quem não quiser encenar ajude a criar a história.",
+    "tip": "Mantenha o clima leve e permita que quem não quiser se expor escolha uma função alternativa.",
     "free": ""
   }
 ]
