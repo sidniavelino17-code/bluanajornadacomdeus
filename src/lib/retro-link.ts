@@ -40,14 +40,23 @@ export class LinkRoom {
   private dispose?: () => void;
   private timer = 0;
   private ping = 0;
+  private lastPacket = 0;
+  private interrupted = false;
+  private expiry = 0;
   constructor(readonly host:boolean, private game:RetroGame,
     private connected:()=>void, private status:(text:string)=>void, private ended:(msg:string)=>void) {
+    this.expiry=window.setTimeout(()=>this.close("Convite expirado. Crie uma nova sala."),300000);
     this.pc.onconnectionstatechange = () => {
       if(this.pc.connectionState === "failed") this.close("Falha de conexão. Tente outra rede ou crie um novo convite.");
-      if(this.pc.connectionState === "disconnected") this.status("Conexão interrompida. Aguardando a rede…");
+      if(this.pc.connectionState === "disconnected") this.interrupt();
     };
     if(host) this.attach(this.pc.createDataChannel("blu-link-1"));
     else this.pc.ondatachannel = e => this.attach(e.channel);
+  }
+  private interrupt() {
+    if(this.closed || this.interrupted) return;
+    this.interrupted=true;
+    this.status("Conexão interrompida. Aguardando a rede…");
   }
   async signal(code = "") {
     if(code) {
@@ -72,6 +81,7 @@ export class LinkRoom {
     this.dispose?.();
     clearInterval(this.timer);
     clearInterval(this.ping);
+    clearTimeout(this.expiry);
     this.channel?.close();
     this.pc.close();
     if(msg) this.ended(msg);
@@ -86,8 +96,17 @@ export class LinkRoom {
     this.channel=ch;
     ch.onclose=()=>this.close("A outra pessoa saiu ou a conexão terminou.");
     ch.onopen=()=>{
+      if(this.closed) return;
+      clearTimeout(this.expiry);
+      this.lastPacket=Date.now();
       this.connected();
-      this.ping=window.setInterval(()=>this.send(4,Date.now()),2000);
+      this.ping=window.setInterval(()=>{
+        const now=Date.now();
+        const silence=now-this.lastPacket;
+        if(silence>20000) return this.close("A conexão foi perdida. Crie uma nova sala.");
+        if(silence>3000) this.interrupt();
+        this.send(4,now);
+      },1000);
     };
     ch.onmessage=e=>{
       try {
@@ -95,6 +114,11 @@ export class LinkRoom {
         const packet = JSON.parse(e.data);
         if(!Array.isArray(packet) || !packet.every(Number.isSafeInteger)) throw Error();
         const [type,n,a,b]=packet;
+        this.lastPacket=Date.now();
+        if(this.interrupted){
+          this.interrupted=false;
+          this.status(this.remotePaused?"O outro jogador pausou.":"Conexão recuperada.");
+        }
         const mask = (value:number) => value>=0 && value<=1023;
         if(type===0) this.remoteReady=true;
         else if(type===1 && this.host && mask(n)) this.other=n;
@@ -140,7 +164,7 @@ export class LinkRoom {
     let local=0;
     this.send(0);
     if(this.host) this.timer=window.setInterval(()=>{
-      if(!this.remoteReady || this.localPaused || this.remotePaused || this.frame-this.acknowledged>8) return;
+      if(this.interrupted || !this.remoteReady || this.localPaused || this.remotePaused || this.frame-this.acknowledged>8) return;
       try {
         this.draw?.(local,this.other);
         this.send(2,this.frame++,local,this.other);

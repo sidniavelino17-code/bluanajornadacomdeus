@@ -193,6 +193,16 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     const peer = await browser.newPage({viewport:{width:360,height:800}});
     peer.setDefaultTimeout(25000);
     peer.on("pageerror", e=>console.error(e.message));
+    // Delay ordered delivery without changing the real WebRTC negotiation.
+    await peer.addInitScript(() => {
+      const send = RTCDataChannel.prototype.send;
+      RTCDataChannel.prototype.send = function(data) {
+        const channel = this;
+        const deliver = () => { if (channel.readyState === "open") send.call(channel, data); };
+        if (window.holdPackets) window.holdPackets.push(deliver);
+        else setTimeout(deliver, 60);
+      };
+    });
     await peer.goto(page.url());
     await peer.getByText("Abrir BluAna Retro").click();
     await peer.getByLabel("Crie sua senha").fill(password);
@@ -203,7 +213,18 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     return peer;
   }));
   const [host,guest]=peers;
+  await guest.locator("textarea").fill("convite inválido");
+  await guest.getByText("Gerar resposta").click();
+  await guest.getByText(/Falha na conexão/).waitFor();
   await host.getByText("Criar convite").click();
+  const invite = await host.locator("textarea[readonly]").inputValue();
+  const prefix="BluLink1-";
+  const wrong = JSON.parse(Buffer.from(invite.slice(prefix.length),"base64").toString());
+  wrong[0]="outro-jogo";
+  await guest.locator("textarea").fill(prefix+Buffer.from(JSON.stringify(wrong)).toString("base64"));
+  await guest.getByText("Gerar resposta").click();
+  await guest.getByText(/Falha na conexão/).waitFor();
+  assert.equal(await guest.locator("canvas").count(),0);
   await guest.locator("textarea").fill(await host.locator("textarea[readonly]").inputValue());
   await guest.getByText("Gerar resposta").click();
   await host.locator("textarea:not([readonly])").fill(await guest.locator("textarea[readonly]").inputValue());
@@ -213,6 +234,18 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     return data && data.slice(0,3).join(",")===color;
   },rgb)));
   await colors("0,255,0");
+  await guest.getByRole("button",{name:"Pausar",exact:true}).click();
+  await host.getByText("O outro jogador pausou.").waitFor();
+  await guest.getByRole("button",{name:"Continuar",exact:true}).click();
+  await host.getByText(/Conectado · .* ms/).waitFor();
+  await Promise.all(peers.map(p => p.evaluate(() => { window.holdPackets=[]; })));
+  await Promise.all(peers.map(p => p.getByText(/Conexão interrompida/).waitFor()));
+  await Promise.all(peers.map(p => p.evaluate(() => {
+    const queued=window.holdPackets;
+    window.holdPackets=null;
+    queued.forEach(deliver=>deliver());
+  })));
+  await Promise.all(peers.map(p => p.getByText(/Conectado · .* ms/).waitFor()));
   await guest.keyboard.down("x");
   await colors("255,255,0");
   await host.keyboard.down("x");
@@ -221,5 +254,7 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
   await host.keyboard.up("x");
   await colors("0,255,0");
   await host.getByRole("button",{name:"Biblioteca",exact:true}).click();
+  await host.getByText("Bloquear área").click();
+  await host.getByLabel("Senha de acesso").waitFor();
   await guest.getByText(/A outra pessoa saiu|conexão foi perdida/).waitFor();
 });
