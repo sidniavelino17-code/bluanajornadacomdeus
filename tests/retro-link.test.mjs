@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 1549)
-Total output lines: 145
-
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -73,7 +70,17 @@ test("Two linked GBAs in each of two independent WebRTC peers", {timeout: 90000}
   const [host, guest] = await Promise.all([browser.newPage(), browser.newPage()]);
   await Promise.all([host, guest].map(async (page,index) => {
     page.on("pageerror", err => console.error(err.message));
-    // No app context, cookies, signaling service or network access from th…149 tokens truncated…;
+    // No app context, cookies, signaling service or network access from the fixture.
+    await page.route("**/*", route => {
+      const url = route.request().url();
+      if (url === "https://link.test/") return route.fulfill({ contentType:"text/html", body:"<title>Lab</title>" });
+      if (url === "https://link.test/core.wasm") return route.fulfill({contentType:"application/wasm",body:wasm});
+      return route.abort();
+    });
+    await page.goto("https://link.test/");
+    await page.addScriptTag({content:js.toString()});
+    await page.evaluate(async ({index,bytes}) => {
+      const m = await window.MgbaSplitScreenWasm({ locateFile: () => "/core.wasm" });
       m._mgs_init(2);
       const ptr = m._malloc(bytes.length);
       m.HEAPU8.set(bytes, ptr);
