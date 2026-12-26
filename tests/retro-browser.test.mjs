@@ -8,12 +8,13 @@ import tailwind from "@tailwindcss/vite";
 import { chromium } from "playwright-core";
 import JSZip from "jszip";
 
-// Original ARM test program. Backdrop red, green while A is held.
+// Original ARM test program. Red at boot, green on A, blue after restoring SRAM.
 // No commercial cartridge, logo or BIOS is used.
 function cartridge() {
   const data = Buffer.alloc(32768);
   data.writeUInt32LE(0xea00002e, 0); // branch to 0xc0
   data.write("BLUANATEST", 0xa0);
+  data.write("SRAM_V113", 0x200);
   data[0xb2] = 0x96;
   data[0xbd] = -0x19 - data.subarray(0xa0, 0xbd).reduce((sum, value) => sum + value, 0);
   [
@@ -21,18 +22,25 @@ function cartridge() {
     0xe3a01000, // r1 = 0 (enable display, mode 0)
     0xe1c010b0, // DISPCNT
     0xe3a02405, // r2 = 0x05000000 (background palette)
+    0xe3a0540e, // r5 = 0x0e000000 (cartridge SRAM)
+    0xe5d56000, // load saved byte
+    0xe356002a, // compare with 42
+    0x13a0701f, // default color = red
+    0x03a07b1f, // saved color = blue
     0xe5903130, // r3 = KEYINPUT
     0xe3130001, // test A
-    0x13a0401f, // red
+    0x11a04007, // restore boot color
     0x03a04e3e, // green
+    0x03a0602a, // if pressed, r6 = 42
+    0x05c56000, // if pressed, store it in cartridge SRAM
     0xe1c240b0, // set backdrop
-    0xeafffff9, // repeat from KEYINPUT
+    0xeafffff7, // repeat from KEYINPUT
   ].forEach((word, index) => data.writeUInt32LE(word, 0xc0 + 4 * index));
   return data;
 }
 
 const executablePath = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium", chromium.executablePath()].find(p => p && existsSync(p));
-test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
+test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salva", {
   timeout: 90000,
   skip: !executablePath && !process.env.CI,
 }, async t => {
@@ -90,7 +98,7 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
     const canvas = document.querySelector("canvas");
     if (document.querySelector('[role="alert"]')) throw Error(document.body.innerText);
     const rgb = canvas?.getContext("2d").getImageData(0, 0, 1, 1).data;
-    return rgb && rgb[i] > 220 && rgb[1-i] < 30;
+    return rgb && rgb[i] > 220 && rgb[(i + 1) % 3] < 30 && rgb[(i + 2) % 3] < 30;
   }, channel).catch(async error => {
     console.log("GBA status", await page.evaluate(() => {
       const c = document.querySelector("canvas");
@@ -108,13 +116,31 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
   }
   await button("A").scrollIntoViewIfNeeded();
   const a = await button("A").boundingBox();
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart", touchPoints: [{ x: a.x + a.width / 2, y: a.y + a.height / 2 }],
+  });
   await pixel(1);
-  await page.mouse.up();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await pixel(0);
   await button("Pausar").click();
   await button("Continuar").click();
+  await button("Biblioteca").click();
+  await input.setInputFiles({ name: "direto.gba", mimeType: "application/octet-stream", buffer: rom });
+  await page.getByText("direto", { exact: true }).waitFor();
+  assert.equal(await button("Jogar").count(), 1);
+  await page.getByText("Alterar senha", { exact: true }).click();
+  await page.getByLabel("Senha atual").fill(password);
+  await page.getByLabel("Nova senha", { exact: true }).fill(password + "2");
+  await page.getByLabel("Confirme a senha").fill(password + "2");
+  await button("Alterar e bloquear").click();
+  await page.getByLabel("Senha de acesso").fill(password);
+  await button("Desbloquear").click();
+  await page.getByText("Senha incorreta.").waitFor();
+  await page.getByLabel("Senha de acesso").fill(password + "2");
+  await button("Desbloquear").click();
+  await button("Jogar").click();
+  await pixel(2);
   await button("Fechar").click();
   await button("Abrir BluAna Retro").click();
   await page.getByLabel("Senha de acesso").waitFor();
