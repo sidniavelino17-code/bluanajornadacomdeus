@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { build, preview } from "vite";
+import tailwind from "@tailwindcss/vite";
 import { chromium } from "playwright-core";
 import JSZip from "jszip";
 
@@ -40,12 +41,13 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
   await writeFile(path.join(root, "index.html"), '<link rel="icon" href="data:,"><meta name="viewport" content="width=device-width"><div id="root"></div><script type="module" src="./main.tsx"></script>');
   await writeFile(path.join(root, "main.tsx"), `
     import React from "react";
+    import "@/styles.css";
     import { createRoot } from "react-dom/client";
     import { Retro } from "@/components/retro";
     createRoot(document.getElementById("root")).render(<Retro email="teste@example.org" onPlay={() => {}} />);
   `);
   const config = { root, configFile: false, logLevel: "warn", resolve: { alias: { "@": path.resolve("src") } } };
-  await build({ ...config, build: { reportCompressedSize: false } });
+  await build({ ...config, plugins: [tailwind()], build: { reportCompressedSize: false } });
   const server = await preview({ ...config, preview: { host: "127.0.0.1", port: 0, open: false } });
   t.after(() => server.httpServer.close());
   const browser = await chromium.launch({ executablePath });
@@ -53,7 +55,7 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 }, hasTouch: true });
   page.setDefaultTimeout(10000);
   page.on("pageerror", error => console.error(error.message));
-  page.on("console", msg => { if (msg.type() !== "debug") console.log(msg.type(), msg.text().slice(0, 300)); });
+  page.on("console", msg => { if (msg.type() === "error") console.log(msg.type(), msg.text().slice(0, 300)); });
   page.on("response", r => { if (!r.ok()) console.error(r.url(), r.status()); });
   await page.goto("http://127.0.0.1:" + server.httpServer.address().port);
   const button = name => page.getByRole("button", { name, exact: true });
@@ -99,6 +101,12 @@ test("BluAna Retro · senha, ZIP, execução, controle A e bloqueio", {
     throw error;
   });
   await pixel(0);
+  const dialog = page.getByRole("dialog");
+  for (const width of [320, 360, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await button("A").scrollIntoViewIfNeeded();
   const a = await button("A").boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();

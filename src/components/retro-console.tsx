@@ -8,9 +8,7 @@ type Session = Awaited<ReturnType<typeof boot>>;
 // Let the previous session flush its cartridge save before opening another.
 let pendingClose = Promise.resolve();
 
-function sendKey(code: string, down: boolean) {
-  window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code, cancelable: true }));
-}
+const codes = ["KeyX", "KeyZ", "ShiftRight", "Enter", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "KeyS", "KeyA"];
 
 export function RetroConsole({ game, owner, onBack }: {
   game: RetroGame;
@@ -20,17 +18,25 @@ export function RetroConsole({ game, owner, onBack }: {
   const canvas = useRef<HTMLCanvasElement>(null);
   const session = useRef<Session | null>(null);
   const [phase, setPhase] = useState<"loading" | "running" | "paused" | "error">("loading");
-  const pointers = useRef(new Map<number, string>());
+  const pointers = useRef(new Map<number | string, string>());
+  const [warning, setWarning] = useState("");
+
+  function updateInput() {
+    let mask = 0;
+    for (const code of pointers.current.values()) mask |= 1 << codes.indexOf(code);
+    session.current?.input(mask);
+  }
 
   function releaseAll() {
-    for (const code of pointers.current.values()) sendKey(code, false);
+
     pointers.current.clear();
+    updateInput();
   }
 
   function pause() {
     if (!session.current) return;
     releaseAll();
-    session.current.pause("bluana");
+    session.current.pause();
     setPhase("paused");
   }
 
@@ -40,35 +46,47 @@ export function RetroConsole({ game, owner, onBack }: {
     const start = pendingClose.then(async () => {
       const { boot } = await import("@/lib/retro-engine");
       if (cancelled) return;
-      const play = await boot(screen, game, owner);
+      const play = await boot(screen, game, owner, setWarning);
       if (cancelled) return play.destroy();
       session.current = play;
       setPhase("running");
       if (document.hidden) pause();
-    }).catch(() => {
+    }).catch(error => {
+      console.error("BluAna Retro", error);
       if (!cancelled) setPhase("error");
     });
     function background() {
       if (document.hidden) pause();
     }
+    function keyboard(e: KeyboardEvent) {
+      if (e.repeat || !codes.includes(e.code) || !session.current) return;
+      if (e.type === "keydown" && (e.ctrlKey || e.metaKey || e.altKey)) return;
+      if (e.code === "Enter" && e.target instanceof HTMLButtonElement) return;
+      e.preventDefault();
+      if (e.type === "keydown") pointers.current.set(e.code, e.code);
+      else pointers.current.delete(e.code);
+      updateInput();
+    }
+    window.addEventListener("keydown", keyboard);
+    window.addEventListener("keyup", keyboard);
     document.addEventListener("visibilitychange", background);
     window.addEventListener("blur", pause);
     return () => {
       cancelled = true;
+      window.removeEventListener("keydown", keyboard);
+      window.removeEventListener("keyup", keyboard);
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", background);
       releaseAll();
       const play = session.current;
       session.current = null;
-      play?.pause("bluana");
+      play?.pause();
       pendingClose = start.then(() => play?.destroy()).catch(() => undefined);
     };
   }, [game, owner]);
 
   function up(id: number) {
-    const code = pointers.current.get(id);
-    pointers.current.delete(id);
-    if (code && !Array.from(pointers.current.values()).includes(code)) sendKey(code, false);
+    if (pointers.current.delete(id)) updateInput();
   }
 
   function key(label: string, code: string, shape = "", name = label) {
@@ -84,15 +102,16 @@ export function RetroConsole({ game, owner, onBack }: {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
           pointers.current.set(e.pointerId, code);
-          sendKey(code, true);
+          updateInput();
         }}
         onPointerUp={e => up(e.pointerId)}
         onPointerCancel={e => up(e.pointerId)}
         onLostPointerCapture={e => up(e.pointerId)}
         onClick={e => {
           if (e.detail === 0) {
-            sendKey(code, true);
-            requestAnimationFrame(() => sendKey(code, false));
+            pointers.current.set(-1, code);
+            updateInput();
+            requestAnimationFrame(() => up(-1));
           }
         }}
       >{label}</button>
@@ -105,7 +124,7 @@ export function RetroConsole({ game, owner, onBack }: {
         <Button variant="outline" onClick={onBack}><ArrowLeft /> Biblioteca</Button>
         <Button disabled={phase !== "running" && phase !== "paused"} onClick={() => {
           if (phase === "paused") {
-            session.current?.resume("bluana");
+            session.current?.resume();
             setPhase("running");
           } else pause();
         }}>{phase === "paused" ? <><Play /> Continuar</> : <><Pause /> Pausar</>}</Button>
@@ -137,6 +156,7 @@ export function RetroConsole({ game, owner, onBack }: {
           </div>
         </div>
       )}
+      {warning && <p role="alert">{warning}</p>}
       <p className="text-xs text-muted-foreground">
         Salve pelo menu do jogo antes de sair. Teclado · setas, X/Z para A/B, A/S para L/R, Enter e Shift direito.
       </p>
