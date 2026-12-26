@@ -24,9 +24,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowLeft, BookOpen, Brain, CalendarDays, Flame, Heart, Check,
-  MessageCircleQuestion, PartyPopper, Sparkles, Smile, Trophy, Users,
-  UsersRound,
+  ArrowLeft, BookOpen, Check,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -44,18 +42,18 @@ export const Route = createFileRoute("/_authenticated/dinamicas")({
 });
 
 const categories = [
-  { id: "Quebra-gelo", description: "Comece o encontro de um jeito leve.", icon: Smile },
-  { id: "Integração", description: "Aproxime pessoas e fortaleça o grupo.", icon: Users },
-  { id: "Descontração", description: "Momentos leves e divertidos.", icon: PartyPopper },
-  { id: "Reflexão", description: "Atividades que levam a pensar.", icon: Brain },
-  { id: "Jogos e desafios", description: "Raciocínio, cooperação e estratégia.", icon: Trophy },
-  { id: "Comunhão", description: "Fortaleça amizade e cuidado mútuo.", icon: Heart },
-  { id: "Fé e propósito", description: "Atividades ligadas à caminhada cristã.", icon: Sparkles },
-  { id: "Com a Bíblia", description: "Aprendizado e conhecimento bíblico.", icon: BookOpen },
-  { id: "Conversas e conexões", description: "Perguntas para boas conversas.", icon: MessageCircleQuestion },
-  { id: "Momentos de avivamento", description: "Fé, oração e renovação espiritual.", icon: Flame },
-  { id: "Pequenos grupos e células", description: "Ideias para grupos menores.", icon: UsersRound },
-  { id: "Eventos especiais", description: "Encontros, celebrações e datas especiais.", icon: CalendarDays },
+  { id: "Quebra-gelo", description: "Comece o encontro de um jeito leve.", emoji: "🧊" },
+  { id: "Integração", description: "Aproxime pessoas e fortaleça o grupo.", emoji: "🤝" },
+  { id: "Descontração", description: "Momentos leves e divertidos.", emoji: "😄" },
+  { id: "Reflexão", description: "Atividades que levam a pensar.", emoji: "💭" },
+  { id: "Jogos e desafios", description: "Raciocínio, cooperação e estratégia.", emoji: "🏆" },
+  { id: "Comunhão", description: "Fortaleça amizade e cuidado mútuo.", emoji: "❤️" },
+  { id: "Fé e propósito", description: "Atividades ligadas à caminhada cristã.", emoji: "🙏" },
+  { id: "Com a Bíblia", description: "Aprendizado e conhecimento bíblico.", emoji: "📖" },
+  { id: "Conversas e conexões", description: "Perguntas para boas conversas.", emoji: "💬" },
+  { id: "Momentos de avivamento", description: "Fé, oração e renovação espiritual.", emoji: "🔥" },
+  { id: "Pequenos grupos e células", description: "Ideias para grupos menores.", emoji: "👥" },
+  { id: "Eventos especiais", description: "Encontros, celebrações e datas especiais.", emoji: "🎉" },
 ] as const;
 
 type CategoryId = (typeof categories)[number]["id"];
@@ -338,6 +336,7 @@ function Collections(){
 
 function DynamicsPage() {
   const {all}=useStudio();
+  const [progress, setProgress] = useState(false);
   const [mine,onlyMine]=useState(false);
   const games=all.filter(x=>x.type==="Brincadeira"&&!x.id.startsWith("base:extra:"));
   const changes=new Map(games.map(x=>[x.id,x] as const));
@@ -357,7 +356,16 @@ function DynamicsPage() {
   const [active, setActive] = useState<Activity | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const term = normalizeSearch(query.trim());
-  const results = combined.filter(a => (!mine||a.custom) && (!category || (category === a.category&&!a.key.startsWith("studio:"))) &&
+  function inCategory(item: Activity, id: CategoryId) {
+    if (item.category !== id || item.key.startsWith("studio:")) return false;
+    // Os dois catálogos dos PDFs não incluem os extras do modo rápido.
+    return !item.key.startsWith("express:") || (id !== "Integração" && id !== "Descontração");
+  }
+  const listStart = useRef<HTMLDivElement>(null);
+  function showList() {
+    requestAnimationFrame(() => listStart.current?.scrollIntoView({ block: "start" }));
+  }
+  const results = combined.filter(a => (!progress || done.includes(a.key)) && (!mine||a.custom) && (!category || inCategory(a, category)) &&
     (!term || normalizeSearch([a.title, a.materials, a.goal, a.category].join(" ")).includes(term)));
   function finish(item: Activity) {
     const next = [...new Set([...done, item.key])];
@@ -382,27 +390,46 @@ function DynamicsPage() {
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
       {message && <p role="status" className="text-sm font-bold text-primary">{message}</p>}
-      {!mine && !category && !term ? (<>
+      <div ref={listStart} className="scroll-mt-24" />
+      {!progress && !mine && !category && !term ? (<>
 
-        <div className="blu-tiles grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3">
-          {categories.map(({ id, icon: Icon }) => (
-            <button key={id} disabled={!catalog[id]} onClick={() => setCategory(id)}
-              className="space-y-2 rounded-2xl border bg-card p-4 text-left hover:border-primary disabled:opacity-60">
-              <Icon className="size-6 text-primary" />
-              <span className="block text-sm font-bold">{id}</span>
-              <span className="block text-xs text-muted-foreground">{catalog[id] ? catalog[id]?.length + " dinâmicas" : "Sem atividades"}</span>
-            </button>
-          ))}
-        </div>
+        <section className="mx-auto max-w-[480px] rounded-[28px] bg-[radial-gradient(circle_at_0_0,#06307a,transparent_45%),radial-gradient(circle_at_100%_70%,#052a6b,transparent_45%)] bg-[#020b26] px-3 py-5 text-white sm:px-5">
+          <header className="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+            <h2 className="rounded-sm border-l-[5px] border-[#139cff] pl-2.5 text-[15px] font-bold uppercase">Explore as categorias</h2>
+            <span className="text-[13px] text-[#54bdff]">{categories.length} para descobrir</span>
+          </header>
+          <div className="grid grid-cols-1 gap-[18px]">
+            {categories.map(({ id, emoji }) => {
+              const items = combined.filter(item => inCategory(item, id));
+              const count = items.filter(item => done.includes(item.key)).length;
+              return (
+                <button type="button" key={id} disabled={!items.length} onClick={() => { setCategory(id); showList(); }}
+                  className="flex min-w-0 items-center gap-2 rounded-[26px] border border-[#0e4fae] bg-[#041440] p-3 text-left shadow-[0_0_14px_#0660d055,inset_0_0_18px_#0a3a8a55] hover:border-sky-400 focus-visible:outline-sky-300 min-[400px]:gap-[18px]">
+                  <span aria-hidden="true" className="grid size-[clamp(48px,17vw,74px)] shrink-0 place-items-center rounded-[18px] bg-gradient-to-br from-[#0b3c8c] to-[#06163f] text-[clamp(28px,10vw,44px)] shadow-[0_0_12px_#1479ff66]">{emoji}</span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <strong className="mb-2 block text-[19px] leading-tight">{id}</strong>
+                    <small className="block text-sm text-[#b9c9ee]">{items.length} dinâmicas • <span className="inline-block">{count} {count === 1 ? "concluída" : "concluídas"}</span></small>
+                  </span>
+                  <span aria-hidden="true" className="text-3xl">›</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="p-3.5 text-center text-[13px]">Pequenas atividades. Grandes conexões. ✦</p>
+          <nav aria-label="Atalhos das brincadeiras" className="flex justify-around rounded-[30px] border-t border-[#1462d0] bg-[#041440] py-3 text-center text-sm">
+            <Link to="/">Início<span aria-hidden="true" className="block text-2xl">🏠</span></Link>
+            <button onClick={() => { setProgress(true); showList(); }}>Meu progresso<span aria-hidden="true" className="block text-2xl">📈</span></button>
+          </nav>
+        </section>
         {games.length>0&&<Button className="w-full" onClick={()=>onlyMine(true)}>Brincadeiras do Estúdio · {games.length}</Button>}
         <Collections/>
         </>
       ) : (
         <section className="space-y-3">
-          <Button variant="outline" onClick={() => { onlyMine(false);setCategory(null); setQuery(""); setMessage(""); }}><ArrowLeft />Categorias</Button>
-          <h2 className="font-bold">{mine?"Estúdio":category ?? "Resultados"} · {results.length}</h2>
+          <Button variant="outline" onClick={() => { setProgress(false);onlyMine(false);setCategory(null); setQuery(""); setMessage(""); }}><ArrowLeft />Categorias</Button>
+          <h2 className="font-bold">{progress?"Meu progresso":mine?"Estúdio":category ?? "Resultados"} · {results.length}</h2>
           {category==="Eventos especiais"&&<Original id="eventos"/>}
-          {!results.length && <p>Tente outra palavra ou volte às categorias.</p>}
+          {!results.length && <p>{progress && !term ? "Conclua uma dinâmica para vê-la aqui." : "Tente outra palavra ou volte às categorias."}</p>}
           {results.map(item => (
             <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
