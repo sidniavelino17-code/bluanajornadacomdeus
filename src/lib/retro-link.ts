@@ -1,6 +1,11 @@
 import type { RetroGame } from "./retro-library";
 
 interface Core {
+  HEAP16: Int16Array;
+  _mgs_set_audio_source(player:number): void;
+  _mgs_get_audio(): number;
+  _mgs_audio_frames(): number;
+  _mgs_get_audio_rate(): number;
   HEAPU8: Uint8Array;
   _mgs_init(count: number): void;
   _malloc(bytes: number): number;
@@ -40,6 +45,44 @@ export class LinkRoom {
   private dispose?: () => void;
   private timer = 0;
   private ping = 0;
+  private audio?: AudioContext;
+  private nextSound = 0;
+
+  async sound(enabled:boolean) {
+    if(this.closed) return false;
+    try {
+      if(!enabled) {
+        await this.audio?.suspend();
+        return false;
+      }
+      this.audio ??= new AudioContext();
+      await this.audio.resume();
+      return true;
+    } catch {
+      this.status("Som indisponível neste navegador.");
+      return false;
+    }
+  }
+
+  private playAudio(m:Core) {
+    const offset=m._mgs_get_audio()/2;
+    const frames=m._mgs_audio_frames();
+    const ctx=this.audio;
+    if(!ctx || ctx.state!=="running" || !frames || this.localPaused || this.remotePaused) return;
+    const rate=m._mgs_get_audio_rate();
+    if(rate<8000 || rate>96000 || this.nextSound>ctx.currentTime+0.16) return;
+    const buffer=ctx.createBuffer(2,frames,rate);
+    for(let channel=0;channel<2;channel++){
+      const data=buffer.getChannelData(channel);
+      for(let i=0;i<frames;i++) data[i]=m.HEAP16[offset+i*2+channel]!/65536;
+    }
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    source.connect(ctx.destination);
+    if(this.nextSound<ctx.currentTime) this.nextSound=ctx.currentTime+0.04;
+    source.start(this.nextSound);
+    this.nextSound+=buffer.duration;
+  }
   private lastPacket = 0;
   private interrupted = false;
   private expiry = 0;
@@ -79,6 +122,7 @@ export class LinkRoom {
     if(this.closed) return;
     this.closed=true;
     this.dispose?.();
+    void this.audio?.close().catch(()=>{});
     clearInterval(this.timer);
     clearInterval(this.ping);
     clearTimeout(this.expiry);
@@ -152,11 +196,13 @@ export class LinkRoom {
     const result=m._mgs_load_rom(ptr,bytes.length);
     m._free(ptr);
     if(result!==0) throw Error();
+    m._mgs_set_audio_source(this.host?1:2);
     const image=ctx.createImageData(240,160);
     this.draw=(a,b)=>{
       m._mgs_set_keys(0,a);
       m._mgs_set_keys(1,b);
       m._mgs_run_frame();
+      this.playAudio(m);
       const start=m._mgs_get_video(this.host?0:1);
       image.data.set(m.HEAPU8.subarray(start,start+image.data.length));
       ctx.putImageData(image,0,0);

@@ -10,13 +10,14 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   const [output,setOutput]=useState("");
   const [busy,setBusy]=useState(false);
   const [message,status]=useState("");
+  const [sound,setSound]=useState(false);
   const [playing,start]=useState(false);
   const [waiting,wait]=useState(false);
   useEffect(()=>()=>room.current?.close(),[]);
   function reset(msg="") {
     room.current?.close();
     room.current=null;
-    start(false);wait(false);setInput("");setOutput("");status(msg);
+    setSound(false);start(false);wait(false);setInput("");setOutput("");status(msg);
   }
   async function connect(host:boolean) {
     setBusy(true);status("Preparando conexão…");
@@ -34,12 +35,13 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   }
   if(playing && room.current) return <>
     <p className="text-sm text-primary" role="status">{message}</p>
+    <Button variant="outline" aria-pressed={sound} onClick={()=>void room.current?.sound(!sound).then(setSound)}>{sound?"Silenciar":"Ativar som"}</Button>
     <RetroConsole game={game} owner="" link={room.current} onBack={back}/>
   </>;
   return <div className="grid min-w-0 grid-cols-1 gap-3 text-sm">
     <h3 className="font-bold">Online · dois jogadores · experimental</h3>
     <p className="break-all">{game.name}</p>
-    <p>Usem a mesma versão do jogo. Cada um joga em sua tela. Partida temporária, sem som e sem usar os baralhos ou salvamentos individuais.</p>
+    <p>Usem a mesma versão do jogo. Cada um joga em sua tela. Partida temporária, com som opcional e sem usar os baralhos ou salvamentos individuais.</p>
     <p>Compartilhe os códigos só com alguém de confiança. A conexão direta pode revelar seu IP ao outro jogador e usa STUN do Google. O jogo fica no aparelho.</p>
     {!output && !waiting && <Button disabled={busy} onClick={()=>void connect(true)}>Criar convite</Button>}
     {output && <>

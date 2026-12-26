@@ -22,6 +22,12 @@ function linkProbe() {
     0xe3a01000,
     0xe1c010b0, // enable mode 0
     0xe3a02405, // r2 palette
+    // Enable PSG channel 2 and trigger a single test tone.
+    0xe3a01080,0xe1c018b4,
+    0xe3a01c22,0xe3811077,0xe1c018b0,
+    0xe3a01a0f,0xe3811080,0xe1c016b8,
+    0xe3a01c86,0xe1c016bc,
+    0xe3a01000,
     0xe2803c01, // r3 io +0x100
     0xe1c313b4, // RCNT=0
     0xe3a04a02, // r4 0x2000
@@ -195,6 +201,12 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     peer.on("pageerror", e=>console.error(e.message));
     // Delay ordered delivery without changing the real WebRTC negotiation.
     await peer.addInitScript(() => {
+      const schedule = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function(...args) {
+        const result=schedule.apply(this,args);
+        if(this.buffer.getChannelData(0).some(v=>Math.abs(v)>0.002)) window.heard=true;
+        return result;
+      };
       const send = RTCDataChannel.prototype.send;
       RTCDataChannel.prototype.send = function(data) {
         const channel = this;
@@ -234,6 +246,11 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     return data && data.slice(0,3).join(",")===color;
   },rgb)));
   await colors("0,255,0");
+  await Promise.all(peers.map(async p=>{
+    await p.getByText("Ativar som",{exact:true}).click();
+    await p.waitForFunction(()=>window.heard);
+    await p.getByText("Silenciar",{exact:true}).click();
+  }));
   await guest.getByRole("button",{name:"Pausar",exact:true}).click();
   await host.getByText("O outro jogador pausou.").waitFor();
   await guest.getByRole("button",{name:"Continuar",exact:true}).click();
