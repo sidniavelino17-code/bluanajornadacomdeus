@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --test tests/retro-browser.test.mjs && vitest run",
+    "test:retro-link": "node --test tests/retro-link.test.mjs",
+    "test": "npm run test:retro-link && node --test tests/retro-browser.test.mjs && vitest run",
     "test:watch": "vitest"
   },
   "overrides": {
