@@ -1,0 +1,3 @@
+mGBA SplitScreen — web core, MPL 2.0 (see LICENSE)
+Unmodified JS and WASM. Corresponding source and build instructions:
+https://github.com/Spuds0588/mgba-splitscreen/tree/a8cb708e04be7d0ba8eabfd6b44349a43bc59607/mgba-splitscreen/web

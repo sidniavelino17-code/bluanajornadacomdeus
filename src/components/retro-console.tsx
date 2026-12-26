@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RetroGame } from "@/lib/retro-library";
+import type { LinkRoom } from "@/lib/retro-link";
 import type { boot } from "@/lib/retro-engine";
 
 type Session = Awaited<ReturnType<typeof boot>>;
@@ -10,7 +11,8 @@ let pendingClose = Promise.resolve();
 
 const codes = ["KeyX", "KeyZ", "ShiftRight", "Enter", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "KeyS", "KeyA"];
 
-export function RetroConsole({ game, owner, onBack }: {
+export function RetroConsole({ game, owner, onBack, link }: {
+  link?: LinkRoom;
   game: RetroGame;
   owner: string;
   onBack: () => void;
@@ -46,7 +48,7 @@ export function RetroConsole({ game, owner, onBack }: {
     const start = pendingClose.then(async () => {
       const { boot } = await import("@/lib/retro-engine");
       if (cancelled) return;
-      const play = await boot(screen, game, owner, setWarning);
+      const play = link ? await link.boot(screen) : await boot(screen, game, owner, setWarning);
       if (cancelled) return play.destroy();
       session.current = play;
       setPhase("running");
@@ -83,7 +85,7 @@ export function RetroConsole({ game, owner, onBack }: {
       play?.pause();
       pendingClose = start.then(() => play?.destroy()).catch(() => undefined);
     };
-  }, [game, owner]);
+  }, [game, owner, link]);
 
   function up(id: number) {
     if (pointers.current.delete(id)) updateInput();
@@ -158,7 +160,7 @@ export function RetroConsole({ game, owner, onBack }: {
       )}
       {warning && <p role="alert">{warning}</p>}
       <p className="text-xs text-muted-foreground">
-        Salve pelo menu do jogo antes de sair. Teclado · setas, X/Z para A/B, A/S para L/R, Enter e Shift direito.
+        {link ? "Partida temporária. Sair encerra a conexão." : "Salve pelo menu do jogo antes de sair."} Teclado · setas, X/Z para A/B, A/S para L/R, Enter e Shift direito.
       </p>
     </div>
   );

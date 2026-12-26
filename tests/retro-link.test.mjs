@@ -3,15 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { chromium } from "playwright-core";
 
-// Only for this feasibility study. No game files or app accounts involved.
-// https://github.com/Spuds0588/mgba-splitscreen (MPL 2.0), browser core only.
-const revision = "a8cb708e04be7d0ba8eabfd6b44349a43bc59607";
+import { readFile } from "node:fs/promises";
+
 async function artifact(ext, expected) {
-  const url = "https://raw.githubusercontent.com/Spuds0588/mgba-splitscreen/" + revision
-    + "/mgba-splitscreen/web/mgba-splitscreen-web." + ext;
-  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-  assert.equal(response.status, 200);
-  const data = Buffer.from(await response.arrayBuffer());
+  const data = await readFile("public/retro-link/mgba-splitscreen-web." + ext);
   assert.equal(createHash("sha256").update(data).digest("hex"), expected);
   return data;
 }
@@ -60,7 +55,7 @@ function rom() {
   return buf;
 }
 
-test("Two linked GBAs in each of two independent WebRTC peers", {timeout: 90000}, async t => {
+test("Two linked GBAs in each of two independent WebRTC peers", {timeout: 90000, skip: !process.env.CI && !process.env.CHROME_PATH}, async t => {
   const [js, wasm] = await Promise.all([
     artifact("js", "a1876c78a8e01b3f443682c5f26b3cee0d786b07a590cba0905f91cd08052e59"),
     artifact("wasm", "fabe384a48841445ce821ab079e7a22f2752f791ca2cec8017c6df01d2bbf94b"),

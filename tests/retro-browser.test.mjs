@@ -8,6 +8,50 @@ import tailwind from "@tailwindcss/vite";
 import { chromium } from "playwright-core";
 import JSZip from "jszip";
 
+// Original ARM probe. Each console sends its A button as a 16-bit color.
+// The backdrop is the OR of SIOMULTI0 and SIOMULTI1, so a yellow result
+// requires two different values to travel over the emulated serial bus.
+function linkProbe() {
+  const buf = Buffer.alloc(32768);
+  buf.writeUInt32LE(0xea00002e);
+  buf.write("LINKLAB", 0xa0);
+  buf[178] = 150;
+  buf[189] = -25 - buf.subarray(160, 189).reduce((a,b) => a + b, 0);
+  const code = [
+    0xe3a00301, // r0 io
+    0xe3a01000,
+    0xe1c010b0, // enable mode 0
+    0xe3a02405, // r2 palette
+    0xe2803c01, // r3 io +0x100
+    0xe1c313b4, // RCNT=0
+    0xe3a04a02, // r4 0x2000
+    0xe3844003, // fast
+    0xe1c342b8, // SIOCNT
+    0xe1d352b8, // r5 SIOCNT
+    0xe3150080,
+    0x1afffffc, // wait busy
+    0xe1d362b0, // multi0
+    0xe1d372b2, // multi1
+    0xe1866007, // OR
+    0xe1c260b0,
+    0xe5908130, // read keys
+    0xe3180001,
+    0x03a0901f, // if A send red
+    0x13a09e3e, // else green
+    0xe1c392ba, // SIOMLT_SEND
+    0xe3a0aa01, // delay
+    0xe25aa001,
+    0x1afffffd,
+    0xe205500c, // master & all ready?
+    0xe3550008,
+    0x03841080,
+    0x01c312b8,
+    0xeaffffeb
+  ];
+  code.forEach((v,i) => buf.writeUInt32LE(v, 192 + 4*i));
+  return buf;
+}
+
 // Original ARM test program. Red at boot, green on A, blue after restoring SRAM.
 // No commercial cartridge, logo or BIOS is used.
 function cartridge() {
@@ -54,7 +98,7 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     import { Retro } from "@/components/retro";
     createRoot(document.getElementById("root")).render(<Retro email="teste@example.org" onPlay={() => {}} />);
   `);
-  const config = { root, configFile: false, logLevel: "warn", resolve: { alias: { "@": path.resolve("src") } } };
+  const config = { root, publicDir:path.resolve("public"), configFile: false, logLevel: "warn", resolve: { alias: { "@": path.resolve("src") } } };
   await build({ ...config, plugins: [tailwind()], build: { reportCompressedSize: false } });
   const server = await preview({ ...config, preview: { host: "127.0.0.1", port: 0, open: false } });
   t.after(() => server.httpServer.close());
@@ -145,4 +189,37 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
   await button("Abrir BluAna Retro").click();
   await page.getByLabel("Senha de acesso").waitFor();
   assert.equal(await page.locator("canvas").count(), 0);
+  const peers = await Promise.all([0,1].map(async () => {
+    const peer = await browser.newPage({viewport:{width:360,height:800}});
+    peer.setDefaultTimeout(25000);
+    peer.on("pageerror", e=>console.error(e.message));
+    await peer.goto(page.url());
+    await peer.getByText("Abrir BluAna Retro").click();
+    await peer.getByLabel("Crie sua senha").fill(password);
+    await peer.getByLabel("Confirme a senha").fill(password);
+    await peer.getByText("Criar senha e entrar").click();
+    await peer.locator('input[type=file]').setInputFiles({name:"link.gba",mimeType:"application/octet-stream",buffer:linkProbe()});
+    await peer.getByText("Online · 2 jogadores").click();
+    return peer;
+  }));
+  const [host,guest]=peers;
+  await host.getByText("Criar convite").click();
+  await guest.locator("textarea").fill(await host.locator("textarea[readonly]").inputValue());
+  await guest.getByText("Gerar resposta").click();
+  await host.locator("textarea:not([readonly])").fill(await guest.locator("textarea[readonly]").inputValue());
+  await host.getByRole("button",{name:"Conectar",exact:true}).click();
+  const colors = rgb => Promise.all(peers.map(p=>p.waitForFunction(color=>{
+    const data=document.querySelector("canvas")?.getContext("2d").getImageData(0,0,1,1).data;
+    return data && data.slice(0,3).join(",")===color;
+  },rgb)));
+  await colors("0,255,0");
+  await guest.keyboard.down("x");
+  await colors("255,255,0");
+  await host.keyboard.down("x");
+  await colors("255,0,0");
+  await guest.keyboard.up("x");
+  await host.keyboard.up("x");
+  await colors("0,255,0");
+  await host.getByRole("button",{name:"Biblioteca",exact:true}).click();
+  await guest.getByText(/A outra pessoa saiu|conexão foi perdida/).waitFor();
 });

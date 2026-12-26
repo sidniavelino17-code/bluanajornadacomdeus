@@ -1,0 +1,156 @@
+import type { RetroGame } from "./retro-library";
+
+interface Core {
+  HEAPU8: Uint8Array;
+  _mgs_init(count: number): void;
+  _malloc(bytes: number): number;
+  _free(ptr: number): void;
+  _mgs_load_rom(ptr: number, bytes: number): number;
+  _mgs_run_frame(): void;
+  _mgs_set_keys(player: number, mask: number): void;
+  _mgs_get_video(player: number): number;
+  _mgs_quit(): void;
+}
+type Factory = () => Promise<Core>;
+let loading: Promise<Factory> | undefined;
+function load() {
+  if (!loading) loading = new Promise((resolve,reject) => {
+    const script = document.createElement("script");
+    script.src = "/retro-link/mgba-splitscreen-web.js";
+    script.onload = () => resolve((window as Window & {MgbaSplitScreenWasm: Factory}).MgbaSplitScreenWasm);
+    script.onerror = () => { loading = undefined; reject(Error("Núcleo indisponível.")); };
+    document.head.appendChild(script);
+  });
+  return loading;
+}
+
+const signalPrefix = "BluLink1-";
+export class LinkRoom {
+  private pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  private channel?: RTCDataChannel;
+  private closed = false;
+  private started = false;
+  private remoteReady = false;
+  private remotePaused = false;
+  private localPaused = false;
+  private other = 0;
+  private frame = 0;
+  private acknowledged = -1;
+  private draw?: (a:number,b:number) => void;
+  private dispose?: () => void;
+  private timer = 0;
+  private ping = 0;
+  constructor(readonly host:boolean, private game:RetroGame,
+    private connected:()=>void, private status:(text:string)=>void, private ended:(msg:string)=>void) {
+    this.pc.onconnectionstatechange = () => {
+      if(this.pc.connectionState === "failed") this.close("Falha de conexão. Tente outra rede ou crie um novo convite.");
+      if(this.pc.connectionState === "disconnected") this.status("Conexão interrompida. Aguardando a rede…");
+    };
+    if(host) this.attach(this.pc.createDataChannel("blu-link-1"));
+    else this.pc.ondatachannel = e => this.attach(e.channel);
+  }
+  async signal(code = "") {
+    if(code) {
+      const text = code.replace(/\s/g,"");
+      if(!text.startsWith(signalPrefix) || text.length>32000) throw Error();
+      const [id,type,sdp] = JSON.parse(atob(text.slice(signalPrefix.length)));
+      if(id!==this.game.id || type!==(this.host?"answer":"offer") || typeof sdp!=="string") throw Error();
+      await this.pc.setRemoteDescription({type,sdp});
+      if(this.host) return "";
+    }
+    await this.pc.setLocalDescription();
+    const until = Date.now()+6500;
+    while(!this.closed && this.pc.iceGatheringState!=="complete" && Date.now()<until)
+      await new Promise(resolve=>setTimeout(resolve,100));
+    const desc = this.pc.localDescription;
+    if(!desc || !desc.sdp.includes("a=candidate:")) throw Error();
+    return signalPrefix+btoa(JSON.stringify([this.game.id,desc.type,desc.sdp]));
+  }
+  close(msg="") {
+    if(this.closed) return;
+    this.closed=true;
+    this.dispose?.();
+    clearInterval(this.timer);
+    clearInterval(this.ping);
+    this.channel?.close();
+    this.pc.close();
+    if(msg) this.ended(msg);
+  }
+  private send(...parts:number[]) {
+    if(this.channel?.readyState==="open" && this.channel.bufferedAmount<65536)
+      this.channel.send(JSON.stringify(parts));
+    else this.close("A conexão foi perdida. Crie uma nova sala.");
+  }
+  private attach(ch:RTCDataChannel) {
+    if(this.closed || this.channel || ch.label!=="blu-link-1") { ch.close(); return; }
+    this.channel=ch;
+    ch.onclose=()=>this.close("A outra pessoa saiu ou a conexão terminou.");
+    ch.onopen=()=>{
+      this.connected();
+      this.ping=window.setInterval(()=>this.send(4,Date.now()),2000);
+    };
+    ch.onmessage=e=>{
+      try {
+        if(typeof e.data!=="string" || e.data.length>90) throw Error();
+        const packet = JSON.parse(e.data);
+        if(!Array.isArray(packet) || !packet.every(Number.isSafeInteger)) throw Error();
+        const [type,n,a,b]=packet;
+        const mask = (value:number) => value>=0 && value<=1023;
+        if(type===0) this.remoteReady=true;
+        else if(type===1 && this.host && mask(n)) this.other=n;
+        else if(type===2 && !this.host && this.draw && n===this.frame && mask(a) && mask(b)){
+          this.draw(a,b);
+          this.send(3,this.frame++);
+        } else if(type===3 && this.host && n===this.acknowledged+1 && n<this.frame) this.acknowledged=n;
+        else if(type===4) this.send(5,n);
+        else if(type===5 && !this.remotePaused) this.status("Conectado · "+(Date.now()-n)+" ms");
+        else if(type===6) {
+          this.remotePaused=!!n;
+          this.status(n?"O outro jogador pausou.":"Conectado");
+        } else if(type!==5) throw Error();
+      } catch { this.close("A partida perdeu a sincronização."); }
+    };
+  }
+  async boot(canvas:HTMLCanvasElement) {
+    if(this.started || this.closed) throw Error();
+    this.started=true;
+    const create=await load();
+    const ctx=canvas.getContext("2d");
+    if(!ctx || this.closed) throw Error();
+    const bytes=new Uint8Array(await this.game.rom.arrayBuffer());
+    const m=await create();
+    if(this.closed) throw Error();
+    m._mgs_init(2);
+    this.dispose=()=>{this.draw=undefined; m._mgs_quit();};
+    const ptr=m._malloc(bytes.length);
+    if(!ptr) throw Error();
+    m.HEAPU8.set(bytes,ptr);
+    const result=m._mgs_load_rom(ptr,bytes.length);
+    m._free(ptr);
+    if(result!==0) throw Error();
+    const image=ctx.createImageData(240,160);
+    this.draw=(a,b)=>{
+      m._mgs_set_keys(0,a);
+      m._mgs_set_keys(1,b);
+      m._mgs_run_frame();
+      const start=m._mgs_get_video(this.host?0:1);
+      image.data.set(m.HEAPU8.subarray(start,start+image.data.length));
+      ctx.putImageData(image,0,0);
+    };
+    let local=0;
+    this.send(0);
+    if(this.host) this.timer=window.setInterval(()=>{
+      if(!this.remoteReady || this.localPaused || this.remotePaused || this.frame-this.acknowledged>8) return;
+      try {
+        this.draw?.(local,this.other);
+        this.send(2,this.frame++,local,this.other);
+      } catch { this.close("Não foi possível continuar a partida."); }
+    },17);
+    return {
+      input:(value:number)=>{ if(this.host) local=value; else this.send(1,value); },
+      pause:()=>{ this.localPaused=true; this.send(6,1); },
+      resume:()=>{ this.localPaused=false; this.send(6,0); },
+      destroy:async()=>this.close(),
+    };
+  }
+}
