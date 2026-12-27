@@ -119,6 +119,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef(state);
   const tokenRef = useRef(0);
   const unlockedRef = useRef(false);
+  const loadedPathRef = useRef<string | null>(null);
   const endedRef = useRef<() => void>(() => {});
   const fadeRef = useRef(0);
   const beforeChorusRef = useRef(0);
@@ -143,6 +144,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = new Audio();
     audio.preload = "auto";
     audioRef.current = audio;
+    unlockedRef.current = false;
+    loadedPathRef.current = null;
     const onTime = () => {
       if (isReal(audio) && !stateRef.current.prayerBackground) {
         const currentTime = audio.currentTime;
@@ -152,7 +155,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const onPlay = () => isReal(audio) && update({ isPlaying: true });
     const onPause = () => isReal(audio) && update({ isPlaying: false });
-    const onEnded = () => isReal(audio) && endedRef.current();
+    const onEnded = () => isReal(audio) && audio.ended && endedRef.current();
+    const onError = () => {
+      if (!isReal(audio) || !audio.error) return;
+      loadedPathRef.current = null;
+      update({ isPlaying: false, fading: false, loading: false });
+    };
+    audio.addEventListener("error", onError);
     audio.addEventListener("timeupdate", onTime);
     audio.addEventListener("durationchange", onTime);
     audio.addEventListener("play", onPlay);
@@ -165,6 +174,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
       audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
@@ -232,13 +242,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const token = ++tokenRef.current;
       if (!path) {
         audio.pause();
+        loadedPathRef.current = null;
+        audio.removeAttribute("src");
+        audio.load();
+        update({ loading: false, isPlaying: false });
         toast.error(`"${song.title}" ainda não tem arquivo de áudio.`);
-        return;
+        return false;
       }
       update({ loading: true });
       try {
         const url = readyUrl ?? preparedAudio(path) ?? (await getSignedUrl(path));
         if (token !== tokenRef.current) return;
+        loadedPathRef.current = path;
         audio.src = url;
         if (!stateRef.current.prayerBackground) setProgress({ currentTime: position, duration: 0 });
         audio.volume = fadeIn && autoplay ? 0 : stateRef.current.volume;
@@ -257,6 +272,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           );
         }
         if (autoplay) await audio.play();
+        if (token !== tokenRef.current) return;
         if (fadeIn && autoplay && token === tokenRef.current) {
           void ramp(0, stateRef.current.volume, fadeMs);
         }
@@ -264,6 +280,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         if (token !== tokenRef.current) return;
         if (error instanceof DOMException && error.name === "AbortError") return;
+        loadedPathRef.current = null;
+        audio.pause();
+        update({ isPlaying: false, fading: false });
         toast.error(`Não foi possível tocar "${song.title}".`);
         return false;
       } finally {
@@ -298,6 +317,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     prayerSessionRef.current = null;
       restoreLevel();
     audio.pause();
+    loadedPathRef.current = null;
     audio.removeAttribute("src");
     audio.load();
     update({ prayerBackground: null, fading: false, isPlaying: false });
@@ -511,7 +531,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     if (!song) return;
     update({ miniPlayerHidden: false });
-    if (!isReal(audio)) {
+    if (s.loading || switchingRef.current) {
+      cancelPendingAudio();
+      cancelFade();
+      audio.pause();
+      update({ loading: false, isPlaying: false });
+      return;
+    }
+    if (!isReal(audio) || loadedPathRef.current !== audioPath(song, s.variant)) {
       unlock();
       void load(song, s.variant, 0, true);
     } else if (s.fading) {
@@ -521,7 +548,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.volume = 0;
       audio
         .play()
-        .then(() => ramp(0, stateRef.current.volume, FADE_MS))
+        .then(() => { if (!audio.paused && !stateRef.current.loading && !switchingRef.current) return ramp(0, stateRef.current.volume, FADE_MS); })
         .catch(() => {
           audio.volume = stateRef.current.volume;
           toast.error("Não foi possível retomar a música.");
@@ -529,7 +556,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } else {
       void fadeOutAndPause(FADE_MS);
     }
-  }, [cancelFade, fadeOutAndPause, finishPrayerBackground, load, ramp, unlock, update]);
+  }, [cancelFade, cancelPendingAudio, fadeOutAndPause, finishPrayerBackground, load, ramp, unlock, update]);
 
   const pause = useCallback(() => {
     if (stateRef.current.prayerBackground) {
@@ -550,14 +577,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const fadeOutForPrayer = useCallback(
     () => {
       if (stateRef.current.prayerBackground) void finishPrayerBackground(PRAYER_FADE_MS, false);
-      else void fadeOutAndPause(PRAYER_FADE_MS);
+      else {
+        cancelPendingAudio();
+        update({ loading: false });
+        void fadeOutAndPause(PRAYER_FADE_MS);
+      }
     },
-    [fadeOutAndPause, finishPrayerBackground],
+    [cancelPendingAudio, fadeOutAndPause, finishPrayerBackground, update],
   );
 
   const stopWithFade = useCallback(() => {
     if (stateRef.current.prayerBackground) {
-      void finishPrayerBackground(STOP_FADE_MS);
+      void finishPrayerBackground(STOP_FADE_MS, false);
       return;
     }
     cancelPendingAudio();
@@ -647,6 +678,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const setVolume = useCallback(
     (volume: number, separate = false) => {
       if (separate && stateRef.current.prayerBackground) originalLevel.current ??= {volume: stateRef.current.volume, muted: stateRef.current.muted};
+      if (!Number.isFinite(volume)) return;
       const v = Math.min(1, Math.max(0, volume));
       fadeRef.current++;
       if (audioRef.current) {
@@ -666,11 +698,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const seek = useCallback((seconds: number) => {
     const audio = audioRef.current;
-    if (!audio || !isReal(audio)) return;
-    if (prayerSessionRef.current) prayerSessionRef.current.position = seconds;
-    else audio.currentTime = seconds;
-    setProgress((p) => ({ ...p, currentTime: seconds }));
-  }, []);
+    if (!audio || !isReal(audio) || !Number.isFinite(seconds)) return;
+    const duration = prayerSessionRef.current ? progress.duration : audio.duration;
+    const position = Math.max(0, Number.isFinite(duration) && duration > 0 ? Math.min(seconds, duration) : seconds);
+    if (prayerSessionRef.current) prayerSessionRef.current.position = position;
+    else if (audio.readyState > 0) audio.currentTime = position;
+    else return;
+    setProgress((p) => ({ ...p, currentTime: position }));
+  }, [progress.duration]);
 
   const removeFromQueue = useCallback(
     (index: number) => {
@@ -702,10 +737,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     navigator.mediaSession.metadata = audible
       ? new MediaMetadata({ title: audible.title, artist: audible.artist, album: "Bluana" })
       : null;
-    navigator.mediaSession.setActionHandler("play", toggle);
-    navigator.mediaSession.setActionHandler("pause", pause);
-    navigator.mediaSession.setActionHandler("nexttrack", next);
-    navigator.mediaSession.setActionHandler("previoustrack", prev);
+    const handlers = [["play", () => { if (!stateRef.current.isPlaying && !stateRef.current.loading) toggle(); }], ["pause", pause], ["nexttrack", next], ["previoustrack", prev]] as const;
+    for (const [action, handler] of handlers) {
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch { /* Browser does not support this action. */ }
+    }
+    return () => {
+      for (const [action] of handlers) {
+        try { navigator.mediaSession.setActionHandler(action, null); } catch { /* Unsupported action. */ }
+      }
+    };
   }, [audible, toggle, pause, next, prev]);
 
   const value = useMemo<PlayerValue>(
