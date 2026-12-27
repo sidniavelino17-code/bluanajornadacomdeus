@@ -49,6 +49,28 @@ export class LinkRoom {
   private audio?: AudioContext;
   private nextSound = 0;
 
+  private duelInputs: [number,number][] = [];
+
+  duelCommand(enter:boolean, done:()=>void) {
+    if(!this.host || !this.draw || !this.remoteReady || this.closed || this.localPaused ||
+       this.remotePaused || this.interrupted || this.duelInputs.length) return false;
+    // AY5E needs P1 to initialize the cable before P2. Card confirmations
+    // instead need the same frame. Only advance on frames sent to both peers.
+    const pulse=(frames:number,a:number,b:number)=>{
+      for(let i=0;i<frames;i++) this.duelInputs.push([a,b]);
+    };
+    pulse(3,0,0);
+    if(enter){
+      pulse(5,1,0);
+      pulse(60,0,0);
+      pulse(5,0,1);
+    } else pulse(5,1,1);
+    pulse(3,0,0);
+    this.duelDone=done;
+    return true;
+  }
+  private duelDone?:()=>void;
+
   async sound(enabled:boolean) {
     if(this.closed) return false;
     try {
@@ -215,8 +237,13 @@ export class LinkRoom {
     if(this.host) this.timer=window.setInterval(()=>{
       if(this.interrupted || !this.remoteReady || this.localPaused || this.remotePaused || this.frame-this.acknowledged>8) return;
       try {
-        this.draw?.(local,this.other);
-        this.send(2,this.frame++,local,this.other);
+        const [a,b]=this.duelInputs.shift() ?? [local,this.other];
+        this.draw?.(a,b);
+        this.send(2,this.frame++,a,b);
+        if(!this.duelInputs.length && this.duelDone){
+          this.duelDone();
+          this.duelDone=undefined;
+        }
       } catch { this.close("Não foi possível continuar a partida."); }
     },17);
     return {

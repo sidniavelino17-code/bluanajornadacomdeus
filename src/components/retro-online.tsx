@@ -13,17 +13,23 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   const [sound,setSound]=useState(false);
   const [playing,start]=useState(false);
   const [waiting,wait]=useState(false);
-  const [linkWarning,setLinkWarning]=useState(false);
+  const [duel,setDuel]=useState(false);
   useEffect(()=>{
     let active=true;
-    setLinkWarning(false);
+    setDuel(false);
     // Read only the four-byte GBA game code, even for renamed cartridges.
     void game.rom.slice(0xac,0xb0).text().then(code=>{
-      if(active) setLinkWarning(code==="AY5E");
+      if(active) setDuel(code==="AY5E");
     }).catch(()=>{ /* The loader handles unreadable cartridges. */ });
     return ()=>{active=false;room.current?.close();};
   },[game.rom]);
+  const [sending,setSending]=useState(false);
+  function command(enter:boolean) {
+    if(room.current?.duelCommand(enter,()=>setSending(false))) setSending(true);
+    else status("Aguarde os dois consoles estarem conectados e sem pausa.");
+  }
   function reset(msg="") {
+    setSending(false);
     room.current?.close();
     room.current=null;
     setSound(false);start(false);wait(false);setInput("");setOutput("");status(msg);
@@ -45,14 +51,24 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   if(playing && room.current) return <>
     <p className="text-sm text-primary" role="status">{message}</p>
     <Button variant="outline" aria-pressed={sound} onClick={()=>void room.current?.sound(!sound).then(setSound)}>{sound?"Silenciar":"Ativar som"}</Button>
+    {duel && <div className="grid gap-2 rounded-xl border border-primary p-3 text-sm">
+      {room.current.host ? <>
+        <p>Com Link Battle destacado nos dois menus, toque em Entrar juntos. Cada um escolhe com as setas, sem apertar A. Quando os dois estiverem prontos, confirme juntos. Repita a confirmação após o resultado, se necessário.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={sending} onClick={()=>command(true)}>Entrar juntos</Button>
+          <Button disabled={sending} variant="outline" onClick={()=>command(false)}>Confirmar juntos</Button>
+        </div>
+      </> : <p>Destaque Link Battle e aguarde quem criou a sala iniciar. Escolha com as setas e avise quando estiver pronto. Quem criou a sala confirma pelos dois. Depois, jogue normalmente.</p>}
+      <p>Se travar em “Wait”, os dois podem voltar com B.</p>
+    </div>}
     <RetroConsole game={game} owner="" link={room.current} onBack={back}/>
   </>;
   return <div className="grid min-w-0 grid-cols-1 gap-3 text-sm">
     <h3 className="font-bold">Online · dois jogadores · experimental</h3>
     <p className="break-all">{game.name}</p>
     <p>Usem a mesma versão do jogo. Cada um começa do zero, sem precisar de arquivo .sav. O progresso online é temporário e os salvamentos individuais ficam separados.</p>
-    {linkWarning && <p role="note" className="rounded-lg border border-primary p-3">
-      The Eternal Duelist Soul · O Link Battle pode travar em “Wait” após a escolha das cartas. Se acontecer, ambos podem apertar B para voltar ao menu. O modo individual continua disponível na biblioteca.
+    {duel && <p role="note" className="rounded-lg border border-primary p-3">
+      The Eternal Duelist Soul · No Link Battle, quem cria a sala controla a entrada e a confirmação inicial dos dois jogadores. Usem os botões sincronizados para evitar a espera em “Wait”.
     </p>}
     <p>Compartilhe os códigos só com alguém de confiança. A conexão direta pode revelar seu IP ao outro jogador e usa STUN do Google. O jogo fica no aparelho.</p>
     {!output && !waiting && <Button disabled={busy} onClick={()=>void connect(true)}>Criar convite</Button>}

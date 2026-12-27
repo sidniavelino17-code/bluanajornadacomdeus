@@ -210,6 +210,8 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
       };
       const send = RTCDataChannel.prototype.send;
       RTCDataChannel.prototype.send = function(data) {
+        const packet=JSON.parse(data);
+        if(packet[0]===2 && window.framesSent) window.framesSent.push(packet.slice(2).join(""));
         const channel = this;
         const deliver = () => { if (channel.readyState === "open") send.call(channel, data); };
         if (window.holdPackets) window.holdPackets.push(deliver);
@@ -248,6 +250,13 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     const data=document.querySelector("canvas")?.getContext("2d").getImageData(0,0,1,1).data;
     return data && data.slice(0,3).join(",")===color;
   },rgb)));
+  await colors("0,255,0");
+  assert.equal(await guest.getByText("Entrar juntos").count(),0);
+  await host.evaluate(()=>{window.framesSent=[];});
+  await host.getByText("Entrar juntos",{exact:true}).click();
+  await host.waitForFunction(()=>window.framesSent.join("").includes("10".repeat(5)+"00".repeat(60)+"01".repeat(5)+"00".repeat(3)));
+  await host.getByText("Confirmar juntos",{exact:true}).click();
+  await host.waitForFunction(()=>window.framesSent.join("").includes("11".repeat(5)+"00".repeat(3)));
   await colors("0,255,0");
   await Promise.all(peers.map(async p=>{
     await p.getByText("Ativar som",{exact:true}).click();
