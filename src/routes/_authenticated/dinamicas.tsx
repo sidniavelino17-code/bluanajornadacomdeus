@@ -1,3 +1,4 @@
+import extraKits from "@/data/dinamicas/reserva-bluana.json";
 import reserveData from "@/data/dinamicas/reserva.json";
 import {Studio} from "@/components/studio-ui";
 import {useStudio} from "@/components/studio-store";
@@ -207,7 +208,7 @@ function clock(ms: number) {
 }
 
 type ReserveKit = { title:string; kit:string; prep:string; items:string[] };
-const kits: Record<string, ReserveKit> = reserveData;
+const kits: Record<string, ReserveKit> = {...extraKits, ...reserveData};
 function kitFor(item:Activity) {
   const kit = kits[item.key];
   return kit?.title === item.title ? kit : undefined;
@@ -220,10 +221,11 @@ function ReservePanel({item, preparation}:{item:Activity; preparation:Preparatio
   if(!kit) return null;
   const {checked,change}=preparation;
   const {title,prep,items,kit:heading}=kit;
-  async function copy() {
+  const hasAnswers=items.some(line=>line.includes(" → "));
+  async function copy(questionsOnly=false) {
     try {
-      await navigator.clipboard.writeText([title,heading,"Preparo: "+prep,...items.map(line=>"• "+line)].join("\n"));
-      notify("Material copiado.");
+      await navigator.clipboard.writeText([title,heading,"Preparo: "+prep,...items.map(line=>"• "+(questionsOnly?line.split(" → ")[0]:line))].join("\n"));
+      notify(questionsOnly?"Pistas copiadas sem respostas.":"Material copiado.");
     } catch { notify("Selecione o texto abaixo para copiar manualmente."); }
   }
   return <details className="min-w-0 rounded-2xl border border-primary/40 bg-primary/5 p-3 [overflow-wrap:anywhere]"
@@ -235,7 +237,8 @@ function ReservePanel({item, preparation}:{item:Activity; preparation:Preparatio
     {open && <div className="mt-3 space-y-3">
       <p><strong>Preparo</strong><br/>{prep}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" onClick={copy}>Copiar material</Button>
+        <Button type="button" size="sm" onClick={()=>copy()}>{hasAnswers?"Copiar com respostas":"Copiar material"}</Button>
+        {hasAnswers && <Button type="button" size="sm" variant="outline" onClick={()=>copy(true)}>Copiar sem respostas</Button>}
         <Button type="button" size="sm" variant="outline" disabled={!checked.length} onClick={()=>change([])}>Desmarcar tudo</Button>
       </div>
       <p role="status" className="text-xs text-muted-foreground">{feedback || "Marque os itens conforme preparar ou usar."}</p>
@@ -244,8 +247,12 @@ function ReservePanel({item, preparation}:{item:Activity; preparation:Preparatio
           <label className="flex min-h-11 cursor-pointer gap-3 py-3">
             <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked.includes(i)}
               onChange={e=>change(e.target.checked ? [...checked,i] : checked.filter(n=>n!==i))}/>
-            <span className="min-w-0">{line}</span>
+            <span className="min-w-0">{line.split(" → ")[0]}</span>
           </label>
+          {line.includes(" → ") && <details className="mb-3 ml-8">
+            <summary className="cursor-pointer py-2 font-semibold text-primary">Ver resposta</summary>
+            <p className="rounded-lg bg-card p-3">{line.split(" → ")[1]}</p>
+          </details>}
         </li>)}
       </ul>
     </div>}
@@ -485,7 +492,7 @@ function DynamicsPage() {
           {results.map(item => (
             <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
-                {item.title} {done.includes(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
+                {item.title} {kitFor(item) && <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Material reserva</span>} {done.includes(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
               </summary>
               <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
