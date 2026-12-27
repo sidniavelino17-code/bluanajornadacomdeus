@@ -109,7 +109,10 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
         {meeting.day}
       </p>
       <h1 className="mt-1 text-3xl font-bold [overflow-wrap:anywhere] md:text-4xl">{meeting.name}</h1>
-      {!simple && <><PrayerShortcuts meetingId={meeting.id} /><MeetingTools meetingId={meeting.id} /></>}
+      <div className="mt-4 rounded-2xl border border-border bg-card p-3">
+        <PrayerShortcuts meetingId={meeting.id} />
+        {!simple && <MeetingTools meetingId={meeting.id} />}
+      </div>
 
       <Tabs
         value={tab}
@@ -134,7 +137,7 @@ function MeetingView({ meeting }: { meeting: Meeting }) {
           <SetlistTab simple={simple} meeting={meeting} openForm={setForm} ask={setConfirm} />
         </TabsContent>
         <TabsContent value="historico" className="mt-5">
-          {simple && <><PrayerShortcuts meetingId={meeting.id} /><MeetingTools meetingId={meeting.id} /></>}
+          {simple && <MeetingTools meetingId={meeting.id} />}
           <HistoryTab meeting={meeting} ask={setConfirm} />
         </TabsContent>
       </Tabs>
@@ -405,6 +408,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
   const missing = queue.filter(song => !song.audio_path && !song.backing_path && !song.chorus_path);
   return (
     <section aria-label="Roteiro de reprodução" className="rounded-2xl border border-border bg-card p-4">
+      {player.prayerBackground && player.meetingId === meeting.id && <div role="status" className="mb-4 rounded-xl border border-primary/40 bg-primary/10 p-3"><p className="font-semibold">Fundo rápido em reprodução</p><p className="text-sm text-muted-foreground">Seu roteiro permanece disponível.</p><Button className="mt-2" variant="outline" onClick={player.toggle}>{player.current ? "Voltar ao roteiro" : "Encerrar fundo"}</Button></div>}
       <div className="mb-4 rounded-xl border border-border p-3"><h2 className="font-semibold">Antes da reunião · separado</h2><p className="text-xs text-muted-foreground">Não faz parte do roteiro oficial.</p>{before.map(song=><Button key={song.id} variant="ghost" className="w-full justify-start text-left whitespace-normal [overflow-wrap:anywhere]" onClick={()=>player.playQueue([song],0,meeting.id)}><Play /><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{song.title}</span></Button>)}</div>
       <div className="mb-3 flex flex-wrap gap-1">{roteiroCategories(meeting).map((stage,i)=><span key={stage.id} className="max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-md bg-secondary px-2 py-1 text-xs">{i+1}. {stage.label}</span>)}</div>
       {simple ? <>
