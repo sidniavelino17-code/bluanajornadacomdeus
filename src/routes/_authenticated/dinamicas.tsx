@@ -1,3 +1,4 @@
+import reserveData from "@/data/dinamicas/reserva.json";
 import {Studio} from "@/components/studio-ui";
 import {useStudio} from "@/components/studio-store";
 import {fresh,type Item as StudioItem} from "@/lib/studio";
@@ -205,7 +206,53 @@ function clock(ms: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
 
-function Guide({ item, finish, user }: { user:string; item: Activity; finish: () => void }) {
+type ReserveKit = { title:string; kit:string; prep:string; items:string[] };
+const kits: Record<string, ReserveKit> = reserveData;
+function kitFor(item:Activity) {
+  const kit = kits[item.key];
+  return kit?.title === item.title ? kit : undefined;
+}
+type Preparation = { checked:number[]; change:(next:number[])=>void };
+function ReservePanel({item, preparation}:{item:Activity; preparation:Preparation}) {
+  const kit=kitFor(item);
+  const [feedback,notify]=useState("");
+  const [open,expand]=useState(false);
+  if(!kit) return null;
+  const {checked,change}=preparation;
+  const {title,prep,items,kit:heading}=kit;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText([title,heading,"Preparo: "+prep,...items.map(line=>"• "+line)].join("\n"));
+      notify("Material copiado.");
+    } catch { notify("Selecione o texto abaixo para copiar manualmente."); }
+  }
+  return <details className="min-w-0 rounded-2xl border border-primary/40 bg-primary/5 p-3 [overflow-wrap:anywhere]"
+    onToggle={event=>expand(event.currentTarget.open)}>
+    <summary className="cursor-pointer font-bold text-primary">
+      Material reserva · {checked.length}/{items.length}
+      <span className="mt-1 block text-sm font-normal text-foreground">{kit.kit}</span>
+    </summary>
+    {open && <div className="mt-3 space-y-3">
+      <p><strong>Preparo</strong><br/>{prep}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" onClick={copy}>Copiar material</Button>
+        <Button type="button" size="sm" variant="outline" disabled={!checked.length} onClick={()=>change([])}>Desmarcar tudo</Button>
+      </div>
+      <p role="status" className="text-xs text-muted-foreground">{feedback || "Marque os itens conforme preparar ou usar."}</p>
+      <ul className="divide-y divide-border">
+        {items.map((line,i)=><li key={i}>
+          <label className="flex min-h-11 cursor-pointer gap-3 py-3">
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked.includes(i)}
+              onChange={e=>change(e.target.checked ? [...checked,i] : checked.filter(n=>n!==i))}/>
+            <span className="min-w-0">{line}</span>
+          </label>
+        </li>)}
+      </ul>
+    </div>}
+  </details>;
+}
+
+function Guide({ item, finish, user, preparation }: { preparation:Preparation; user:string; item: Activity; finish: () => void }) {
   const {a:{look},all}=useStudio();
   const attachments=all.filter(x=>item.custom?.pack&&x.pack===item.custom.pack&&x.id!==item.custom.id);
   const stage=useRef<HTMLDivElement>(null);
@@ -254,6 +301,7 @@ function Guide({ item, finish, user }: { user:string; item: Activity; finish: ()
         <div className="mt-3"><Tools central points={item.custom?.points}/></div>
       </details>
       <p><strong>Materiais</strong><br />{item.materials}</p>
+      <ReservePanel item={item} preparation={preparation}/>
       <div ref={stage} aria-live="polite" className="space-y-2 rounded-2xl border border-primary/30 bg-card p-4">
         <p className="font-bold text-primary">Passo {step + 1} de {item.steps.length}</p>
         <p className="text-lg leading-relaxed">{item.steps[step].replace(/^\d+\.\s*/, "")}</p>
@@ -335,6 +383,10 @@ function Collections(){
 }
 
 function DynamicsPage() {
+  const [prepared,setPrepared]=useState<Record<string,number[]>>({});
+  function preparationFor(key:string):Preparation {
+    return {checked:prepared[key] ?? [],change:next=>setPrepared(old=>({...old,[key]:next}))};
+  }
   const {all}=useStudio();
   const [progress, setProgress] = useState(false);
   const [mine,onlyMine]=useState(false);
@@ -434,12 +486,13 @@ function DynamicsPage() {
             <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
                 {item.title} {done.includes(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
-                <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category} · {item.time} · {item.people}</span>
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
               </summary>
               <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
                 <p><strong>Objetivo</strong><br />{item.goal}</p>
                 <p><strong>Materiais</strong><br />{item.materials}</p>
                 {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
+                <ReservePanel item={item} preparation={preparationFor(item.key)}/>
                 <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar brincadeira</Button>
                 <Studio source={editable(item)} label="Editar no Estúdio"/>
                 <Support user={userEmail} title={item.title} category={item.category} />
@@ -463,9 +516,10 @@ function DynamicsPage() {
             <Button onClick={() => setConfirmExit(false)}>Continuar</Button>
             <Button variant="ghost" onClick={() => { setActive(null); setConfirmExit(false); }}>Encerrar</Button>
           </div>}
-          {active && <Guide user={userEmail} item={active} finish={() => finish(active)} />}
+          {active && <Guide preparation={preparationFor(active.key)} user={userEmail} item={active} finish={() => finish(active)} />}
         </DialogContent>
       </Dialog>
     </div>
   );
 }
+
