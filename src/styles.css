@@ -302,3 +302,37 @@ html[data-blusignature] {
 }
 @media(max-width:340px){[data-blusignature] .blu-tiles {grid-template-columns:minmax(0,1fr)}}
 @media(min-width:900px){[data-blusignature] .blu-tiles {grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Interface refresh: preserve palette, custom skins and player geometry. */
+@layer base {
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+.blu-shell > main { min-width: 0; }
+.blu-shell .blu-home-hero { isolation: isolate; }
+.blu-shell .blu-tiles > * { min-width: 0; }
+.blu-shell .blu-nav-item { min-width: 0; }
+html:not([data-blu]) .blu-shell .blu-home-hero {
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--primary) 18%, var(--card)), var(--card));
+  border-radius: calc(var(--radius) + 8px);
+}
+html:not([data-blu]) .blu-shell .blu-tiles > a {
+  border-radius: calc(var(--radius) + 4px);
+  min-height: 4.5rem;
+}
+html:not([data-blu]) .blu-shell .blu-nav-item.text-primary {
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  border-radius: var(--radius);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .blu-shell .blu-tiles > a { transition: border-color 160ms ease, box-shadow 160ms ease; }
+  .blu-shell .blu-tiles > a:hover { border-color: var(--primary); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blu-shell .blu-tiles > a, .blu-shell .blu-nav-item { transition: none; }
+}
+@media (max-width: 340px) {
+  .blu-shell .blu-tiles > * { overflow-wrap: anywhere; }
+}
