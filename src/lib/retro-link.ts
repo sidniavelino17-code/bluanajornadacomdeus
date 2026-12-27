@@ -7,6 +7,7 @@ interface Core {
   _mgs_audio_frames(): number;
   _mgs_get_audio_rate(): number;
   HEAPU8: Uint8Array;
+  _mgs_set_fs_assist(enabled:number): void;
   _mgs_init(count: number): void;
   _malloc(bytes: number): number;
   _free(ptr: number): void;
@@ -196,6 +197,8 @@ export class LinkRoom {
     const result=m._mgs_load_rom(ptr,bytes.length);
     m._free(ptr);
     if(result!==0) throw Error();
+    // Keep the experimental Four Swords memory workaround off.
+    m._mgs_set_fs_assist(0);
     m._mgs_set_audio_source(this.host?1:2);
     const image=ctx.createImageData(240,160);
     this.draw=(a,b)=>{

@@ -15,6 +15,7 @@ function linkProbe() {
   const buf = Buffer.alloc(32768);
   buf.writeUInt32LE(0xea00002e);
   buf.write("LINKLAB", 0xa0);
+  buf.write("AY5E", 0xac); // Exercise the compatibility notice with synthetic code only.
   buf[178] = 150;
   buf[189] = -25 - buf.subarray(160, 189).reduce((a,b) => a + b, 0);
   const code = [
@@ -222,6 +223,8 @@ test("BluAna Retro · senha, GBA, ZIP, controles por toque, pausa e partida salv
     await peer.getByText("Criar senha e entrar").click();
     await peer.locator('input[type=file]').setInputFiles({name:"link.gba",mimeType:"application/octet-stream",buffer:linkProbe()});
     await peer.getByText("Online · 2 jogadores").click();
+    await peer.getByRole("note").filter({hasText:"Link Battle"}).waitFor();
+    await peer.getByText(/sem precisar de arquivo \.sav/).waitFor();
     return peer;
   }));
   const [host,guest]=peers;

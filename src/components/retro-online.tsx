@@ -13,7 +13,16 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   const [sound,setSound]=useState(false);
   const [playing,start]=useState(false);
   const [waiting,wait]=useState(false);
-  useEffect(()=>()=>room.current?.close(),[]);
+  const [linkWarning,setLinkWarning]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    setLinkWarning(false);
+    // Read only the four-byte GBA game code, even for renamed cartridges.
+    void game.rom.slice(0xac,0xb0).text().then(code=>{
+      if(active) setLinkWarning(code==="AY5E");
+    }).catch(()=>{ /* The loader handles unreadable cartridges. */ });
+    return ()=>{active=false;room.current?.close();};
+  },[game.rom]);
   function reset(msg="") {
     room.current?.close();
     room.current=null;
@@ -41,7 +50,10 @@ export function RetroOnline({game,back,onPlay}:{game:RetroGame;back:()=>void;onP
   return <div className="grid min-w-0 grid-cols-1 gap-3 text-sm">
     <h3 className="font-bold">Online · dois jogadores · experimental</h3>
     <p className="break-all">{game.name}</p>
-    <p>Usem a mesma versão do jogo. Cada um joga em sua tela. Partida temporária, com som opcional e sem usar os baralhos ou salvamentos individuais.</p>
+    <p>Usem a mesma versão do jogo. Cada um começa do zero, sem precisar de arquivo .sav. O progresso online é temporário e os salvamentos individuais ficam separados.</p>
+    {linkWarning && <p role="note" className="rounded-lg border border-primary p-3">
+      The Eternal Duelist Soul · O Link Battle pode travar em “Wait” após a escolha das cartas. Se acontecer, ambos podem apertar B para voltar ao menu. O modo individual continua disponível na biblioteca.
+    </p>}
     <p>Compartilhe os códigos só com alguém de confiança. A conexão direta pode revelar seu IP ao outro jogador e usa STUN do Google. O jogo fica no aparelho.</p>
     {!output && !waiting && <Button disabled={busy} onClick={()=>void connect(true)}>Criar convite</Button>}
     {output && <>
