@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {HomeStudio} from "@/components/studio-ui";
 import {useStudio} from "@/components/studio-store";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -35,6 +36,9 @@ function Home() {
   const {a:{look}}=useStudio();
   const { data: songs } = useSuspenseQuery(songsQuery);
   const totalMeetingSongs = songs.length;
+  const [search, setSearch] = useState("");
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const visibleShortcuts = shortcuts.filter(item => !look.hidden.includes(item.to) && normalize([look.labels[item.to] || item.label, item.label, item.detail].join(" ")).includes(normalize(search)));
 
   return (
     <div className="blu-home mx-auto max-w-6xl space-y-7 rounded-3xl" style={look.background?{backgroundImage:"linear-gradient(#041129aa,#041129aa),url("+look.background+")",backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
@@ -53,11 +57,11 @@ function Home() {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link to="/agenda" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-blue-950/40 transition-transform hover:-translate-y-0.5">
-            Abrir agenda <ChevronRight className="size-4" />
+            Preparar reunião <ChevronRight className="size-4" />
           </Link>
-          <a href="/assistente" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-5 py-2.5 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-300/20">
+          <Link to="/assistente" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-5 py-2.5 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-300/20">
             <Sparkles className="size-4" /> Assistente IA
-          </a>
+          </Link>
           <span className="inline-flex items-center gap-2 text-xs text-blue-100/75">
             <Music2 className="size-4" /> {totalMeetingSongs} {totalMeetingSongs === 1 ? "música cadastrada" : "músicas cadastradas"}
           </span>
@@ -71,8 +75,12 @@ function Home() {
             <h2 id="areas-title" className="mt-1 text-xl font-bold sm:text-2xl">Acesse suas ferramentas</h2>
           </div>
         </div>
+        <label className="mb-3 block text-sm font-medium">Buscar ferramentas
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Músicas, Bíblia, brincadeiras..." className="mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 text-base" />
+        </label>
+        {visibleShortcuts.length === 0 && <p role="status" className="mb-3 text-sm text-muted-foreground">Nenhuma ferramenta encontrada.</p>}
         <div className="blu-tiles grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.filter(x=>!look.hidden.includes(x.to)).map((item) => (
+          {visibleShortcuts.map((item) => (
             <Link key={item.to} to={item.to}
               className="group relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-[0_12px_35px_-20px_rgba(0,130,255,.7)] sm:min-h-36 sm:gap-4 sm:p-5">
               <div aria-hidden="true" className={cn("absolute inset-0 bg-gradient-to-br to-transparent opacity-70", item.glow)} />
@@ -86,7 +94,7 @@ function Home() {
               <ChevronRight className="relative size-5 shrink-0 text-primary/80 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           ))}
-          <div aria-label="Diário espiritual em manutenção" className="relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-violet-400/30 bg-card/70 p-4 opacity-75 sm:min-h-36 sm:gap-4 sm:p-5">
+          {!search.trim() && <div aria-label="Diário espiritual em manutenção" className="relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-violet-400/30 bg-card/70 p-4 opacity-75 sm:min-h-36 sm:gap-4 sm:p-5">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-300 sm:size-14">
               <BookHeart className="size-7 sm:size-8" aria-hidden="true" />
             </span>
@@ -95,7 +103,7 @@ function Home() {
               <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-sm">Registros pessoais</span>
               <span className="mt-2 inline-flex rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300">Em manutenção</span>
             </span>
-          </div>
+          </div>}
         </div>
       </section>
 

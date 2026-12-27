@@ -45,7 +45,7 @@ function Frame() {
   const { pathname } = useLocation();
   const {userEmail}=Route.useRouteContext();
   const visual=useLook(userEmail);
-  const tabs=visual.look.order.map(i=>NAV[i]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to));
+  const tabs=visual.look.order.map(i=>NAV[i]).filter((item): item is (typeof NAV)[number] => Boolean(item)).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to));
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
     <PlayerProvider>
@@ -61,9 +61,9 @@ function Frame() {
                 </span>
               </Link>
               <nav aria-label="Principal" className="hidden min-w-0 overflow-x-auto whitespace-nowrap items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
-                <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                <Link to="/assistente" activeProps={{ className: "bg-primary/10 text-primary" }} className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
-                </a>
+                </Link>
                 {(visual.look.order.join() === "0,1,2,3,4,5" ? DESKTOP_NAV : [...tabs, ...DESKTOP_NAV.slice(5,7)]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to)).map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                     className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -73,6 +73,7 @@ function Frame() {
                 ))}
               </nav>
               <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Link to="/assistente" aria-label="Abrir assistente de reunião" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary lg:hidden" activeProps={{ className: "ring-2 ring-primary" }}><Sparkles className="size-5" aria-hidden="true" /></Link>
                 <Appearance {...visual} labels={NAV.map(item=>item.label)}/>
                 {visual.look.mascot && <div className="bluana-mascot-float relative flex h-14 w-11 items-end justify-center overflow-hidden rounded-xl border border-primary/30 bg-[#071b45]/80 shadow-[0_0_18px_rgba(37,99,235,.22)] sm:h-[3.7rem] sm:w-12" aria-label="Mascote Bluana">
                   <img
@@ -105,7 +106,7 @@ function Frame() {
                 className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5 shrink-0" aria-hidden="true" />
-                <span className="max-w-full px-0.5 text-center leading-tight line-clamp-2 [overflow-wrap:anywhere]">{look.labels[item.to]||item.label}</span>
+                <span className="max-w-full px-0.5 text-center leading-tight [overflow-wrap:anywhere]">{look.labels[item.to]||item.label}</span>
               </Link>
             ))}
           </nav>
