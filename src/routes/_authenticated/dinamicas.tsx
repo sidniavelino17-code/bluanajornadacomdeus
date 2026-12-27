@@ -1,3 +1,4 @@
+import {Director,useMeeting} from "@/components/director";
 import expansion from "@/data/dinamicas/reserva-expansao.json";
 import extraKits from "@/data/dinamicas/reserva-bluana.json";
 import reserveData from "@/data/dinamicas/reserva.json";
@@ -165,16 +166,24 @@ function suitability(a:Activity,n:number,minutes:number,material:number,goal:num
   return true;
 }
 
-function Improviso({activities,done,start}:{activities:Activity[];done:string[];start:(a:Activity)=>void}){
+function Improviso({activities,done,start,recent}:{recent:string[];activities:Activity[];done:string[];start:(a:Activity)=>void}){
   const [number,people]=useState("10");
   const [minutes,duration]=useState(10);
   const [material,materials]=useState(0);
   const [goal,objective]=useState(0);
   const [place,location]=useState(0);
   const [offset,page]=useState(0);
+  const [age,ages]=useState(0);
+  function matchAge(a:Activity){
+    if(!age)return true;
+    const text=normalizeSearch([a.materials,...a.steps].join(" "));
+    if(/vendad|olhos cobertos|no colo|amarr.*puls|chama acesa|fogo real|vela acesa|quebrar.*vaso/.test(text))return false;
+    if(age===1)return a.steps.length<=5 && !/intim|segredo pessoal|medo profundo|trauma|conflito familiar/.test(text) && +(a.time.match(/\d+/)?.[0]??60)<=15;
+    return age!==3||!/corrida|correr|pular|eliminad/.test(text);
+  }
   const valid=Number.isSafeInteger(+number)&&+number>0;
-  const hits=valid?activities.filter(a=>suitability(a,+number,minutes,material,goal,place))
-    .sort((a,b)=>Number(done.includes(a.key))-Number(done.includes(b.key))||
+  const hits=valid?activities.filter(a=>matchAge(a)&&suitability(a,+number,minutes,material,goal,place))
+    .sort((a,b)=>Number(recent.includes(a.key))-Number(recent.includes(b.key))||Number(done.includes(a.key))-Number(done.includes(b.key))||
       Math.abs(minutes-parseInt(a.time.replace(/^\D+/,"")))-Math.abs(minutes-parseInt(b.time.replace(/^\D+/,"")))):[];
   const field="block mt-1 w-full min-w-0 rounded-xl border bg-background p-2 text-base";
   function choice(label:string,options:string[],value:number,set:(i:number)=>void){
@@ -187,12 +196,13 @@ function Improviso({activities,done,start}:{activities:Activity[];done:string[];
     <div className="mt-4 grid grid-cols-2 gap-3">
       <label>Participantes<input className={field} type="number" min="1" inputMode="numeric" value={number} onChange={e=>{people(e.target.value);page(0)}}/></label>
       {choice("Tempo disponível",[2,5,10,15,20,30,45,60].map(t=>t+" min"),[2,5,10,15,20,30,45,60].indexOf(minutes),i=>duration([2,5,10,15,20,30,45,60][i]))}
+      {choice("Faixa etária",["Todas","Até 12 anos","13 a 17 anos","Grupo misto"],age,ages)}
       {choice("Materiais",["Qualquer","Sem objetos","Com objetos"],material,materials)}
       {choice("Objetivo",goals,goal,objective)}
       {choice("Ambiente",places,place,location)}
-      <Button className="self-end" variant="outline" onClick={()=>{people("10");duration(10);materials(0);objective(0);location(0);page(0)}}>Redefinir</Button>
+      <Button className="self-end" variant="outline" onClick={()=>{people("10");duration(10);materials(0);objective(0);location(0);ages(0);page(0)}}>Redefinir</Button>
     </div>
-    <p className="my-3 text-xs text-muted-foreground">Usamos a duração mínima e priorizamos as que você ainda não fez. O ambiente é estimado pelas instruções.{place===3?" Use apenas uma área reservada, sem trânsito.":""}</p>
+    <p className="my-3 text-xs text-muted-foreground">Priorizamos novidades e evitamos as últimas 12 conclusões. Idade e ambiente são estimativas pelas instruções. Confira a adequação ao grupo.{place===3?" Use apenas uma área reservada, sem trânsito.":""}</p>
     <p role="status">{!valid?"Informe um número inteiro de participantes.":hits.length?hits.length+" opções":"Nenhuma opção. Experimente mais tempo ou outro objetivo."}</p>
     {hits.slice(offset,offset+3).map(a=><article key={a.key} className="mt-3 space-y-2 border-t pt-3">
       <strong>{a.title}{done.includes(a.key)?" · Já realizada":""}</strong>
@@ -214,7 +224,7 @@ for (const [key, rounds] of Object.entries(expansion.rounds)) {
   const base = kits[key];
   if (base) kits[key] = {...base, items:[...base.items, ...rounds]};
 }
-function kitFor(item:Activity) {
+function kitFor(item:{key:string; title:string}) {
   const kit = kits[item.key];
   return kit?.title === item.title ? kit : undefined;
 }
@@ -407,6 +417,7 @@ function DynamicsPage() {
   const personalGames=games.filter(x=>!x.id.startsWith("base:")).map(x=>personal(x));
   const combined:Activity[]=[...personalGames,...activities.map(x=>{const v=changes.get("base:"+x.key);return v?personal(v,x):x})];
   const { userEmail } = Route.useRouteContext();
+  const meeting=useMeeting(userEmail);
   const storage = "bluana:dinamicas:realizadas:" + userEmail;
   const [done, setDone] = useState<string[]>(() => {
     try {
@@ -432,6 +443,7 @@ function DynamicsPage() {
   const results = combined.filter(a => (!progress || done.includes(a.key)) && (!mine||a.custom) && (!category || inCategory(a, category)) &&
     (!term || normalizeSearch([a.title, a.materials, a.goal, a.category].join(" ")).includes(term)));
   function finish(item: Activity) {
+    meeting.record(item.key);
     const next = [...new Set([...done, item.key])];
     setDone(next);
     setActive(null);
@@ -449,7 +461,8 @@ function DynamicsPage() {
         <h1 className="text-2xl font-black">Dinâmicas e Brincadeiras</h1>
         <p className="text-sm text-cyan-200">{combined.length} atividades · {done.length} realizadas</p>
       </header>
-      <Improviso activities={combined} done={done} start={item=>{setActive(item);setMessage("")}}/>
+      <Director key={userEmail} user={userEmail} games={activities} getKit={kitFor} meeting={meeting} finish={key=>{const entry=activities.find(a=>a.key===key);if(entry)finish(entry)}}/>
+      <Improviso activities={combined} recent={meeting.state.log.slice(0,12).map(x=>x.key)} done={done} start={item=>{setActive(item);setMessage("")}}/>
       <Support user={userEmail} />
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}
         onChange={e => setQuery(e.target.value)} className="min-h-12 rounded-xl" />
@@ -506,6 +519,7 @@ function DynamicsPage() {
                 {item.free && <p><strong>Opção sem custo</strong><br />{item.free}</p>}
                 <ReservePanel item={item} preparation={preparationFor(item.key)}/>
                 <Button className="min-h-12 w-full" onClick={() => { setActive(item); setMessage(""); }}>Iniciar brincadeira</Button>
+                {!item.key.startsWith("studio:") && <Button variant="outline" aria-pressed={meeting.state.stars.includes(item.key)} disabled={!meeting.ready} onClick={()=>meeting.star(item.key)}>{meeting.state.stars.includes(item.key)?"★ Remover dos favoritos":"☆ Favoritar brincadeira"}</Button>}
                 <Studio source={editable(item)} label="Editar no Estúdio"/>
                 <Support user={userEmail} title={item.title} category={item.category} />
                 <h3 className="font-bold text-primary">Como realizar</h3>
@@ -534,4 +548,5 @@ function DynamicsPage() {
     </div>
   );
 }
+
 

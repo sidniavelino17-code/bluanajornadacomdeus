@@ -239,6 +239,8 @@ export function Tools({central=false,points=1}:{central?:boolean;points?:number}
   const [low,min]=useState("1"),[high,max]=useState("100");
   const [scores,score]=useState<number[]>(Array(12).fill(0));
   const [flag,raise]=useState("");
+  const ranked=scores.slice(0,count).map((value,i)=>({value,i})).sort((a,b)=>b.value-a.value);
+  const leaders=ranked.filter(a=>a.value===ranked[0].value);
   const people=names.split(/[,\n]/).map(n=>n.trim()).filter(Boolean);
   const [rotation,spin]=useState(0);
   const [wheel,setWheel]=useState("");
@@ -280,6 +282,14 @@ export function Tools({central=false,points=1}:{central?:boolean;points?:number}
       <strong className="text-xl">{n}</strong>
       <Button aria-label={"Aumentar equipe "+(i+1)} onClick={()=>score(scores.map((v,j)=>j===i?v+points:v))}>+</Button>
     </div>)}
+    <section className="space-y-2 rounded-xl border p-3">
+      <h4 className="font-bold">Classificação</h4>
+      {ranked.map(({value,i})=><p key={i}>{ranked.findIndex(r=>r.value===value)+1}º · Equipe {i+1} · {value} pts</p>)}
+      {leaders.length>1&&ranked[0].value>0&&<>
+        <p>Desempate · Faça uma rodada extra e marque quem venceu.</p>
+        <div className="flex flex-wrap gap-2">{leaders.map(({i})=><Button key={i} onClick={()=>score(old=>old.map((v,j)=>j===i?v+1:v))}>Equipe {i+1} +1</Button>)}</div>
+      </>}
+    </section>
     <Button variant="outline" onClick={()=>score(scores.map(()=>0))}>Zerar placar</Button>
     <div className="grid grid-cols-2 gap-2">{["Verdadeiro","Falso"].map(v=><Button key={v} onClick={()=>raise(flag===v?"":v)}>{v}</Button>)}</div>
     {flag&&<button className={"w-full rounded-xl py-12 text-3xl font-bold text-white "+(flag==="Falso"?"bg-red-700":"bg-green-700")} onClick={()=>raise("")}>{flag}</button>}
@@ -287,3 +297,4 @@ export function Tools({central=false,points=1}:{central?:boolean;points?:number}
     <div className="grid grid-cols-2 gap-2">{["Acerto","Erro","Fim do tempo","Aplausos"].map((v,i)=><Button variant="secondary" key={v} onClick={()=>sound(i)}>{v}</Button>)}</div></>}
   </div>;
 }
+
