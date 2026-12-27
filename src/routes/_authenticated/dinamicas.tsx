@@ -1,3 +1,4 @@
+import expansion from "@/data/dinamicas/reserva-expansao.json";
 import extraKits from "@/data/dinamicas/reserva-bluana.json";
 import reserveData from "@/data/dinamicas/reserva.json";
 import {Studio} from "@/components/studio-ui";
@@ -208,7 +209,11 @@ function clock(ms: number) {
 }
 
 type ReserveKit = { title:string; kit:string; prep:string; items:string[] };
-const kits: Record<string, ReserveKit> = {...extraKits, ...reserveData};
+const kits: Record<string, ReserveKit> = {...expansion.kits, ...extraKits, ...reserveData};
+for (const [key, rounds] of Object.entries(expansion.rounds)) {
+  const base = kits[key];
+  if (base) kits[key] = {...base, items:[...base.items, ...rounds]};
+}
 function kitFor(item:Activity) {
   const kit = kits[item.key];
   return kit?.title === item.title ? kit : undefined;
@@ -493,7 +498,7 @@ function DynamicsPage() {
             <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
                 {item.title} {kitFor(item) && <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Material reserva</span>} {done.includes(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
-                <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{!item.key.startsWith("express:") && kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
               </summary>
               <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
                 <p><strong>Objetivo</strong><br />{item.goal}</p>

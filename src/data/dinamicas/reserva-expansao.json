@@ -1,0 +1,2864 @@
+{
+  "kits": {
+    "Com a Bíblia:26": {
+      "title": "Contexto em 60 Segundos",
+      "kit": "Marcos 2:1–12",
+      "prep": "Leia a passagem na Bíblia do grupo e distribua os cartões entre as equipes. Peça que expliquem a relação com o texto.",
+      "items": [
+        "Quem levou o homem até Jesus?",
+        "Por que abriram o telhado?",
+        "Quem questionou o perdão?",
+        "Como a multidão reagiu?"
+      ]
+    },
+    "Com a Bíblia:27": {
+      "title": "Parábola em Cena",
+      "kit": "Lucas 15:8–10",
+      "prep": "Leia a passagem na Bíblia do grupo e distribua os cartões entre as equipes. Peça que expliquem a relação com o texto.",
+      "items": [
+        "Quem procura a moeda?",
+        "Como representar a procura?",
+        "Qual objeto vai substituir a moeda?",
+        "Como mostrar a alegria final?"
+      ]
+    },
+    "Com a Bíblia:31": {
+      "title": "Contraste de Escolhas",
+      "kit": "Lucas 10:30–37",
+      "prep": "Leia a passagem na Bíblia do grupo e distribua os cartões entre as equipes. Peça que expliquem a relação com o texto.",
+      "items": [
+        "Quem viu o ferido?",
+        "Quem passou de largo?",
+        "Quem mudou de planos?",
+        "Quanto custou ajudar?"
+      ]
+    },
+    "Com a Bíblia:32": {
+      "title": "Pergunta ao Texto",
+      "kit": "João 6:1–13",
+      "prep": "Leia a passagem na Bíblia do grupo e distribua os cartões entre as equipes. Peça que expliquem a relação com o texto.",
+      "items": [
+        "Por que a multidão seguia Jesus?",
+        "Qual pergunta Filipe ouviu?",
+        "O que André encontrou?",
+        "Por que recolher as sobras?"
+      ]
+    },
+    "Com a Bíblia:33": {
+      "title": "Palavra-Chave",
+      "kit": "João 15:1–8",
+      "prep": "Cada equipe escolhe uma das palavras e mostra no trecho por que ela é importante.",
+      "items": [
+        "Videira",
+        "Ramos",
+        "Fruto",
+        "Permanecer"
+      ]
+    },
+    "Com a Bíblia:34": {
+      "title": "Mapa da História",
+      "kit": "Atos 8:26–40",
+      "prep": "Leia Atos 8:26–40. Marque os pontos na ordem da viagem e desenhe setas para ligar as cenas.",
+      "items": [
+        "Estrada de Jerusalém a Gaza",
+        "Carruagem do viajante",
+        "Lugar com água",
+        "Azoto"
+      ]
+    },
+    "Com a Bíblia:36": {
+      "title": "Versículo Musical",
+      "kit": "Salmos para marcar o ritmo",
+      "prep": "Leia o trecho na tradução local e deixe o grupo escolher um ritmo simples de palmas para acompanhar a leitura.",
+      "items": [
+        "Salmos 100:1–2",
+        "Salmos 96:1",
+        "Salmos 47:1",
+        "Salmos 150:6"
+      ]
+    },
+    "Com a Bíblia:37": {
+      "title": "Diálogo Imaginado",
+      "kit": "João 4:4–30",
+      "prep": "Leia João 4:4–30. Um jovem entrevista e o outro responde no papel da mulher samaritana. Identifiquem o que é imaginado.",
+      "items": [
+        "O que você veio buscar no poço?",
+        "O que mais surpreendeu nessa conversa?",
+        "Por que deixou o cântaro?",
+        "O que diria aos vizinhos?"
+      ]
+    },
+    "Com a Bíblia:38": {
+      "title": "Cena Congelada",
+      "kit": "Marcos 4:35–41",
+      "prep": "Prepare quatro grupos para representar as cenas em silêncio e na ordem do relato.",
+      "items": [
+        "Entrada no barco",
+        "Ondas fortes",
+        "Jesus dormindo",
+        "Calmaria e espanto"
+      ]
+    },
+    "Com a Bíblia:39": {
+      "title": "Uma Lição da História",
+      "kit": "Lucas 19:1–10",
+      "prep": "Leia a passagem na Bíblia do grupo e distribua os cartões entre as equipes. Peça que expliquem a relação com o texto.",
+      "items": [
+        "Por que Zaqueu subiu?",
+        "Quem tomou a iniciativa?",
+        "Qual foi a reparação proposta?",
+        "Como reparar um erro hoje?"
+      ]
+    },
+    "Com a Bíblia:44": {
+      "title": "Devocional em Cinco Minutos",
+      "kit": "Tiago 1:19–25",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "1 minuto · leitura",
+        "1 minuto · observe o espelho citado",
+        "2 minutos · escolha uma prática",
+        "1 minuto · oração"
+      ]
+    },
+    "Comunhão:0": {
+      "title": "Teia da Gratidão",
+      "kit": "Agradeço a quem…",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Separou meu lugar",
+        "Esperou por mim",
+        "Explicou a regra de novo",
+        "Ouviu sem interromper"
+      ]
+    },
+    "Comunhão:1": {
+      "title": "Correio Elegante de Encorajamento",
+      "kit": "Bilhetes de incentivo",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Eu acredito que você consegue…",
+        "Sua ideia me ajudou a…",
+        "Não desista de aprender…",
+        "Quando precisar, posso…"
+      ]
+    },
+    "Comunhão:2": {
+      "title": "O Pote da Bênção",
+      "kit": "Motivos de bênção",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Uma porta que se abriu",
+        "Uma refeição compartilhada",
+        "Uma amizade restaurada",
+        "Um aprendizado inesperado"
+      ]
+    },
+    "Comunhão:3": {
+      "title": "Lava-Mãos / Serviço Mútuo",
+      "kit": "Serviço com consentimento",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Oferecer uma toalha limpa",
+        "Perguntar se a pessoa quer ajuda",
+        "Entregar água em copo individual",
+        "Organizar o espaço depois da roda"
+      ]
+    },
+    "Comunhão:4": {
+      "title": "A Cadeira do Elogio",
+      "kit": "Elogios com exemplos",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Uma atitude corajosa que vi…",
+        "Você foi paciente ao…",
+        "Sua criatividade apareceu em…",
+        "Você acolheu alguém quando…"
+      ]
+    },
+    "Comunhão:5": {
+      "title": "Abraço Coletivo Progressivo",
+      "kit": "Cumprimentos sem obrigação de toque",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Aceno em dupla",
+        "Coração com as mãos",
+        "Abraço no ar em trio",
+        "Grande roda com braços abertos"
+      ]
+    },
+    "Comunhão:6": {
+      "title": "Árvore de Oração",
+      "kit": "Folhas por tema",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Verde · crescimento",
+        "Azul · serenidade",
+        "Amarelo · gratidão",
+        "Rosa · amizades"
+      ]
+    },
+    "Comunhão:7": {
+      "title": "A Caixa dos Segredos do Bem",
+      "kit": "Missões discretas",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Repor o papel que acabou",
+        "Guardar o material coletivo",
+        "Deixar uma mensagem de ânimo",
+        "Ajudar a preparar a sala"
+      ]
+    },
+    "Comunhão:8": {
+      "title": "Compartilhando o Pão",
+      "kit": "Perguntas à mesa",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Quem te ensinou a repartir?",
+        "Que lembrança o pão traz?",
+        "Como incluir quem chegou tarde?",
+        "O que dá para partilhar além da comida?"
+      ]
+    },
+    "Comunhão:9": {
+      "title": "Mãos de Apoio",
+      "kit": "Escreva na mão de papel",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Posso escutar…",
+        "Sei ensinar…",
+        "Posso acompanhar…",
+        "Preciso de apoio para…"
+      ]
+    },
+    "Comunhão:11": {
+      "title": "Fotos de Recordação",
+      "kit": "Legendas para fotos autorizadas",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "O dia em que nos conhecemos",
+        "Nossa primeira tarefa juntos",
+        "Uma surpresa boa",
+        "O que queremos repetir"
+      ]
+    },
+    "Comunhão:12": {
+      "title": "O Espelho Humano",
+      "kit": "Movimentos sem toque",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Abrir um livro imaginário",
+        "Arrumar os óculos",
+        "Desenhar um coração no ar",
+        "Acenar em câmera lenta"
+      ]
+    },
+    "Comunhão:13": {
+      "title": "Círculo de Proteção",
+      "kit": "Frases de acolhimento",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Você pode ficar perto de mim.",
+        "Quer que eu explique a atividade?",
+        "Podemos fazer uma pausa.",
+        "Seu lugar continua aqui."
+      ]
+    },
+    "Comunhão:15": {
+      "title": "Presente Amigo",
+      "kit": "Presentes sem custo",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Um cartão desenhado",
+        "Uma hora de ajuda combinada",
+        "Uma história escrita à mão",
+        "Uma lista de qualidades"
+      ]
+    },
+    "Comunhão:16": {
+      "title": "A Nuvem de Palavras",
+      "kit": "Palavras para a nuvem",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Pertencimento",
+        "Paciência",
+        "Lealdade",
+        "Generosidade",
+        "Escuta",
+        "Parceria"
+      ]
+    },
+    "Comunhão:17": {
+      "title": "Aperto de Mão Especial",
+      "kit": "Saudação combinada",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Acenar duas vezes",
+        "Juntar as próprias mãos",
+        "Fazer um sinal de positivo",
+        "Terminar com um cumprimento inventado"
+      ]
+    },
+    "Comunhão:18": {
+      "title": "Caminhada em Duplas",
+      "kit": "Perguntas pelo caminho",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Que lugar daqui chama sua atenção?",
+        "Com quem gosta de caminhar?",
+        "O que ajuda você a desacelerar?",
+        "Que caminho gostaria de conhecer?"
+      ]
+    },
+    "Comunhão:19": {
+      "title": "Mural da Unidade",
+      "kit": "Partes do mural",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "O que temos em comum",
+        "Diferenças que nos ensinam",
+        "Tarefas que podemos dividir",
+        "Nosso próximo gesto de união"
+      ]
+    },
+    "Comunhão:20": {
+      "title": "Círculo da Gratidão",
+      "kit": "Hoje agradeço…",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Por algo que aprendi",
+        "Por uma segunda chance",
+        "Por quem me corrigiu com carinho",
+        "Por um momento de descanso"
+      ]
+    },
+    "Comunhão:21": {
+      "title": "Palavras que Edificam",
+      "kit": "Troque a frase",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Deixe que eu faço → Quer tentar comigo?",
+        "Você errou de novo → Vamos rever este passo?",
+        "Não entendi nada → Pode mostrar um exemplo?",
+        "Isso é fácil → Como posso ajudar?"
+      ]
+    },
+    "Comunhão:22": {
+      "title": "Oração em Uma Frase",
+      "kit": "Começos de oração",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Deus, agradeço por…",
+        "Peço sabedoria para…",
+        "Ajuda nossa equipe a…",
+        "Ensina-me a cuidar de…"
+      ]
+    },
+    "Comunhão:23": {
+      "title": "Banco de Memórias",
+      "kit": "Lembranças para guardar",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Nossa primeira risada",
+        "O encontro mais inesperado",
+        "Uma dificuldade vencida juntos",
+        "Um conselho que ficou"
+      ]
+    },
+    "Comunhão:24": {
+      "title": "Círculo de Apoio",
+      "kit": "Apoio que respeita",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Quer conversar ou prefere companhia em silêncio?",
+        "O que seria útil agora?",
+        "Posso ajudar com uma tarefa?",
+        "Quer combinar outro momento?"
+      ]
+    },
+    "Comunhão:25": {
+      "title": "Mural da Gratidão",
+      "kit": "Colunas de gratidão",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Pessoas",
+        "Oportunidades",
+        "Pequenas alegrias",
+        "Respostas de oração"
+      ]
+    },
+    "Comunhão:26": {
+      "title": "Dupla de Oração",
+      "kit": "Dupla de oração",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "O que podemos agradecer juntos?",
+        "Há um pedido que deseja dividir?",
+        "Prefere uma oração breve ou silenciosa?",
+        "Quer retomar esse assunto outro dia?"
+      ]
+    },
+    "Comunhão:27": {
+      "title": "Carta de Encorajamento",
+      "kit": "Partes da carta",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Lembro do dia em que…",
+        "Uma qualidade sua que admiro…",
+        "Percebi seu esforço para…",
+        "Meu desejo para você é…"
+      ]
+    },
+    "Comunhão:28": {
+      "title": "Roda das Conquistas",
+      "kit": "Conquistas para lembrar",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Comecei algo novo",
+        "Concluí algo difícil",
+        "Pedi ajuda a tempo",
+        "Aprendi a esperar"
+      ]
+    },
+    "Comunhão:29": {
+      "title": "Escuta Atenta",
+      "kit": "Respostas de escuta",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Estou acompanhando.",
+        "O que aconteceu depois?",
+        "Essa parte parece importante para você.",
+        "Quer acrescentar alguma coisa?"
+      ]
+    },
+    "Comunhão:30": {
+      "title": "Círculo dos Sonhos",
+      "kit": "Sonhos por horizonte",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Até o próximo sábado",
+        "Até o fim do mês",
+        "No próximo ano",
+        "Um sonho para a comunidade"
+      ]
+    },
+    "Comunhão:31": {
+      "title": "Mãos que Servem",
+      "kit": "Serviço em equipe",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Preparar as cadeiras",
+        "Separar os cartões",
+        "Receber os visitantes",
+        "Recolher e conferir os materiais"
+      ]
+    },
+    "Comunhão:32": {
+      "title": "Uma Coisa que Aprendi",
+      "kit": "Aprendi com…",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Uma criança",
+        "Uma pessoa mais velha",
+        "Um erro que consegui reparar",
+        "Uma pergunta inesperada"
+      ]
+    },
+    "Comunhão:34": {
+      "title": "Círculo de Intercessão",
+      "kit": "Intercessão por círculos",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Pela família",
+        "Pelos colegas de escola",
+        "Pela vizinhança",
+        "Por quem está chegando ao grupo"
+      ]
+    },
+    "Comunhão:36": {
+      "title": "Histórias de Superação",
+      "kit": "História voluntária",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Um desafio que posso contar",
+        "Uma ajuda que aceitei",
+        "Algo que mudou no caminho",
+        "Uma lição que pode servir a alguém"
+      ]
+    },
+    "Comunhão:37": {
+      "title": "Rede de Apoio",
+      "kit": "Rede de apoio",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Quem pode explicar a tarefa?",
+        "Quem pode ouvir com calma?",
+        "Quem conhece um adulto de confiança?",
+        "Quem pode organizar uma dupla?"
+      ]
+    },
+    "Comunhão:41": {
+      "title": "Benção Coletiva",
+      "kit": "Desejos para o grupo",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Que haja paz em casa.",
+        "Que encontremos coragem nas escolhas.",
+        "Que ninguém passe despercebido.",
+        "Que a alegria seja repartida."
+      ]
+    },
+    "Comunhão:42": {
+      "title": "Um pelo Outro",
+      "kit": "Parcerias para a semana",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Revisar uma matéria juntos",
+        "Ensaiar uma leitura",
+        "Trocar uma mensagem de incentivo",
+        "Ajudar na próxima recepção"
+      ]
+    },
+    "Comunhão:43": {
+      "title": "Mesa Compartilhada",
+      "kit": "Conversas de mesa",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Qual prato aprendeu primeiro?",
+        "Quem gostaria de convidar para esta mesa?",
+        "O que torna uma refeição especial?",
+        "Como evitar desperdício aqui?"
+      ]
+    },
+    "Comunhão:44": {
+      "title": "Legado do Grupo",
+      "kit": "Nosso legado",
+      "prep": "Ofereça uma sugestão por pessoa. Adapte as frases à realidade da roda e permita passar a vez.",
+      "items": [
+        "Uma tradição que vale guardar",
+        "Uma atitude que queremos mudar",
+        "Um conselho aos próximos líderes",
+        "Uma missão para a próxima turma"
+      ]
+    },
+    "Conversas e conexões:1": {
+      "title": "Duas Verdades e Uma Mentira",
+      "kit": "Temas para as três afirmações",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Uma viagem",
+        "Uma habilidade",
+        "Um encontro curioso",
+        "Uma comida que já provei"
+      ]
+    },
+    "Conversas e conexões:2": {
+      "title": "O Mapa da Minha Vida",
+      "kit": "Legenda do mapa",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Casa · onde tudo começa",
+        "Ponte · uma mudança",
+        "Praça · pessoas importantes",
+        "Estrada · um plano"
+      ]
+    },
+    "Conversas e conexões:5": {
+      "title": "Teia das Afinidades",
+      "kit": "Afinidades inesperadas",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Manias de organização",
+        "Brincadeiras de infância",
+        "Lugares favoritos da cidade",
+        "Assuntos que dão vontade de estudar"
+      ]
+    },
+    "Conversas e conexões:6": {
+      "title": "O Objeto da Minha História",
+      "kit": "Perguntas sobre o objeto",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "De onde veio?",
+        "Quem estava lá?",
+        "Que história ele guarda?",
+        "O que escolheria para representá-lo se o perdesse?"
+      ]
+    },
+    "Conversas e conexões:9": {
+      "title": "O Que Temos na Bagagem?",
+      "kit": "Bagagem simbólica",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Uma lembrança leve",
+        "Uma lição útil",
+        "Algo que prefiro deixar",
+        "Algo novo que quero levar"
+      ]
+    },
+    "Conversas e conexões:11": {
+      "title": "Termômetro Emocional",
+      "kit": "Escala de disposição",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Azul · preciso de quietude",
+        "Verde · quero participar",
+        "Amarelo · estou me adaptando",
+        "Laranja · tenho energia para colaborar"
+      ]
+    },
+    "Conversas e conexões:12": {
+      "title": "Linha do Tempo de Interesses",
+      "kit": "Minha linha de interesses",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Primeira coleção",
+        "Hobby que deixei",
+        "Interesse que voltou",
+        "Algo que quero experimentar"
+      ]
+    },
+    "Conversas e conexões:16": {
+      "title": "O Jogo dos 5 Porquês",
+      "kit": "Cinco perguntas sobre uma meta",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Por que escolheu essa meta?",
+        "Por que ela importa agora?",
+        "Por que esse caminho faz sentido?",
+        "Por que vale continuar diante de dificuldades?",
+        "Por que gostaria de compartilhar o resultado?"
+      ]
+    },
+    "Conversas e conexões:17": {
+      "title": "O Escultor e a Argila Humana",
+      "kit": "Esculturas por instrução verbal",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Esperança olhando o horizonte",
+        "Curiosidade diante de uma caixa",
+        "Alegria ao encontrar alguém",
+        "Coragem antes de uma apresentação"
+      ]
+    },
+    "Conversas e conexões:18": {
+      "title": "Roda de Elogios Diretos",
+      "kit": "Elogios diretos",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Admiro sua forma de…",
+        "Você me deixou à vontade quando…",
+        "Foi gentil da sua parte…",
+        "Vi você se esforçar para…"
+      ]
+    },
+    "Conversas e conexões:19": {
+      "title": "O Que Eu Aprendi Com Você",
+      "kit": "Aprendizados em dupla",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Aprendi um jeito de…",
+        "Sua pergunta me fez pensar em…",
+        "Quero experimentar sua ideia de…",
+        "Percebi que também posso…"
+      ]
+    },
+    "Conversas e conexões:23": {
+      "title": "Conversa sem Conselhos",
+      "kit": "Escuta sem soluções prontas",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Quer me contar como começou?",
+        "Como foi para você?",
+        "O que você gostaria que eu entendesse?",
+        "Posso ficar aqui ouvindo."
+      ]
+    },
+    "Conversas e conexões:26": {
+      "title": "Memória Favorita",
+      "kit": "Memórias pelos sentidos",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Um cheiro de infância",
+        "Uma voz familiar",
+        "Uma paisagem querida",
+        "Um sabor de festa"
+      ]
+    },
+    "Conversas e conexões:27": {
+      "title": "Sonho e Medo",
+      "kit": "Caminhos possíveis",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "O que sonho aprender?",
+        "O que me deixa inseguro?",
+        "Quem poderia caminhar comigo?",
+        "Qual teste pequeno posso fazer?"
+      ]
+    },
+    "Conversas e conexões:29": {
+      "title": "Duas Verdades e um Aprendizado",
+      "kit": "Duas experiências e uma lição",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Uma estreia e um retorno",
+        "Um acerto e um engano",
+        "Uma decisão e uma surpresa",
+        "Uma ajuda dada e outra recebida"
+      ]
+    },
+    "Conversas e conexões:36": {
+      "title": "O Que Ninguém Vê",
+      "kit": "Esforços invisíveis",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Um treino que faço sozinho",
+        "Um cuidado que ninguém percebe",
+        "Uma escolha difícil que posso contar",
+        "Uma qualidade que estou desenvolvendo"
+      ]
+    },
+    "Conversas e conexões:37": {
+      "title": "Minha Maior Influência",
+      "kit": "Marcas de influência",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Quem ensinou pelo exemplo?",
+        "Que atitude ficou na memória?",
+        "O que escolhi fazer diferente?",
+        "O que gostaria de transmitir?"
+      ]
+    },
+    "Conversas e conexões:40": {
+      "title": "Pergunta de Uma Palavra",
+      "kit": "Responda em uma palavra",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Como chegou hoje?",
+        "O que te inspira?",
+        "O que deseja cultivar?",
+        "O que leva da conversa?"
+      ]
+    },
+    "Conversas e conexões:41": {
+      "title": "Carta que Eu Gostaria de Receber",
+      "kit": "Carta para mim",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Eu sei que você tentou…",
+        "Não esqueça que…",
+        "Você tem liberdade para…",
+        "Espero que amanhã…"
+      ]
+    },
+    "Conversas e conexões:43": {
+      "title": "O Que Mudou em Mim?",
+      "kit": "Antes e agora",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Minha forma de ouvir",
+        "Minha reação aos erros",
+        "O jeito de fazer amigos",
+        "Meu modo de organizar o tempo"
+      ]
+    },
+    "Conversas e conexões:44": {
+      "title": "Uma Pergunta para Jesus",
+      "kit": "Perguntas a partir dos Evangelhos",
+      "prep": "Escolha um tema por dupla. Dê um minuto para cada pessoa e troque de tema antes de trocar de parceiro.",
+      "items": [
+        "Como amar quem pensa diferente? Mateus 5:44",
+        "Como orar? Mateus 6:9–13",
+        "Quem é meu próximo? Lucas 10:29–37",
+        "Como servir? João 13:12–15"
+      ]
+    },
+    "Fé e propósito:0": {
+      "title": "A Rocha e a Areia",
+      "kit": "Mateus 7:24–27",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Qual era a diferença entre os terrenos?",
+        "O que as duas casas enfrentaram?",
+        "Qual parte representa ouvir?",
+        "Que atitude representa praticar?"
+      ]
+    },
+    "Fé e propósito:1": {
+      "title": "A Luz da Vela",
+      "kit": "Luz com lanterna ou vela de LED",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Onde a luz faz mais diferença?",
+        "O que acontece se cobrirmos a luz?",
+        "Quem iluminou um dia difícil?",
+        "Como levar esperança a alguém?"
+      ]
+    },
+    "Fé e propósito:2": {
+      "title": "Teste do Pano Limpo",
+      "kit": "Observação do pano",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Descreva a superfície antes do teste.",
+        "O que mudou primeiro?",
+        "Que cuidado evitaria a marca?",
+        "Qual hábito merece mais atenção?"
+      ]
+    },
+    "Fé e propósito:3": {
+      "title": "O Puzzle da Vida",
+      "kit": "Peças da vida",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Uma experiência que me formou",
+        "Um apoio que recebi",
+        "Uma habilidade que descobri",
+        "Uma peça que ainda procuro"
+      ]
+    },
+    "Fé e propósito:4": {
+      "title": "Carta para o Meu Futuro",
+      "kit": "Carta com data de abertura",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Hoje estou aprendendo…",
+        "Daqui a seis meses espero…",
+        "Não quero esquecer de…",
+        "Abra esta carta em…"
+      ]
+    },
+    "Fé e propósito:5": {
+      "title": "Barcos de Papel no Desafio",
+      "kit": "Missões de navegação",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Dê nome ao barco.",
+        "Desenhe um destino.",
+        "Faça uma bandeira de papel.",
+        "Conte como mudaria a rota diante do vento."
+      ]
+    },
+    "Fé e propósito:6": {
+      "title": "O Peso que Carregamos",
+      "kit": "Pesos simbólicos em papel",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Pressa de acertar",
+        "Comparação com colegas",
+        "Medo de decepcionar",
+        "Excesso de compromissos"
+      ]
+    },
+    "Fé e propósito:7": {
+      "title": "Pescadores de Homens",
+      "kit": "Peixes de papel",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Convide alguém para a roda.",
+        "Ouça uma história sem interromper.",
+        "Compartilhe um motivo de esperança.",
+        "Pergunte como pode ajudar."
+      ]
+    },
+    "Fé e propósito:9": {
+      "title": "O Escudo da Fé",
+      "kit": "Quatro partes do escudo",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Uma verdade em que confio",
+        "Um versículo que me orienta",
+        "Uma atitude que quero proteger",
+        "Um símbolo de coragem"
+      ]
+    },
+    "Fé e propósito:10": {
+      "title": "Mapa do Propósito Pessoal",
+      "kit": "Mapa pessoal",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Onde estou hoje?",
+        "O que faço com alegria?",
+        "Que necessidade percebo?",
+        "Qual caminho posso experimentar?"
+      ]
+    },
+    "Fé e propósito:11": {
+      "title": "Passo a Passo no Escuro",
+      "kit": "Comandos para simular o trajeto com um dedo no papel",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Avance duas casas.",
+        "Pare na primeira esquina.",
+        "Vire à esquerda.",
+        "Confirme a direção antes de prosseguir."
+      ]
+    },
+    "Fé e propósito:13": {
+      "title": "A Cadeia de Oração / Intenções",
+      "kit": "Intenções para a corrente",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Sabedoria nos estudos",
+        "Respeito nas amizades",
+        "União entre gerações",
+        "Acolhimento aos novos"
+      ]
+    },
+    "Fé e propósito:14": {
+      "title": "O Sal da Terra",
+      "kit": "Mateus 5:13",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "O que o sal muda numa receita?",
+        "O que significa perder o sabor?",
+        "Que atitude muda o ambiente?",
+        "Como contribuir sem chamar atenção?"
+      ]
+    },
+    "Fé e propósito:15": {
+      "title": "O Labirinto de Decisões",
+      "kit": "Bifurcações para discutir",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Corrigir um boato ou deixá-lo passar?",
+        "Pedir ajuda ou esconder a dúvida?",
+        "Assumir o erro ou procurar uma desculpa?",
+        "Dividir a tarefa ou tentar tudo sozinho?"
+      ]
+    },
+    "Fé e propósito:16": {
+      "title": "O Vaso do Oleiro",
+      "kit": "Etapas da modelagem",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Escolha uma forma simples.",
+        "Marque uma parte que deseja mudar.",
+        "Refaça essa parte com calma.",
+        "Dê um nome ao resultado."
+      ]
+    },
+    "Fé e propósito:17": {
+      "title": "O Testemunho em 1 Minuto",
+      "kit": "Quatro blocos de 15 segundos",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "Uma situação que vivi",
+        "Uma decisão de fé",
+        "O que aconteceu depois",
+        "Uma lição que quero deixar"
+      ]
+    },
+    "Fé e propósito:18": {
+      "title": "Árvore de Frutos e Raízes",
+      "kit": "Pares de raiz e fruto",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Escuta → compreensão",
+        "Prática → habilidade",
+        "Generosidade → partilha",
+        "Paciência → perseverança"
+      ]
+    },
+    "Fé e propósito:19": {
+      "title": "A Semente de Mostarda",
+      "kit": "Pequenos começos",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Cinco minutos de leitura",
+        "Uma oração curta",
+        "Uma mensagem de gratidão",
+        "Uma gentileza por dia"
+      ]
+    },
+    "Fé e propósito:20": {
+      "title": "Meu Porquê",
+      "kit": "Perguntas de propósito",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "O que me faz levantar cedo?",
+        "Que tarefa eu faria sem aplausos?",
+        "A quem isso beneficia?",
+        "O que justifica continuar?"
+      ]
+    },
+    "Fé e propósito:22": {
+      "title": "Chamado em Construção",
+      "kit": "Sinais de um caminho",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Algo que tenho vontade de aprender",
+        "Um serviço que já experimentei",
+        "Um retorno que recebi",
+        "Uma oportunidade para testar"
+      ]
+    },
+    "Fé e propósito:23": {
+      "title": "Mapa de Propósito",
+      "kit": "Pontos de encontro",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "O que gosto de fazer",
+        "O que sei fazer",
+        "O que a comunidade precisa",
+        "O que posso começar hoje"
+      ]
+    },
+    "Fé e propósito:25": {
+      "title": "Minha Marca",
+      "kit": "Marcas que ficam",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Como quero receber alguém?",
+        "Como quero reagir à crítica?",
+        "Como quero cumprir uma promessa?",
+        "Como quero ser lembrado?"
+      ]
+    },
+    "Fé e propósito:26": {
+      "title": "O Dom Esquecido",
+      "kit": "Talentos para retomar",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Contar histórias",
+        "Cuidar de plantas",
+        "Criar ilustrações",
+        "Organizar brincadeiras",
+        "Explicar um assunto"
+      ]
+    },
+    "Fé e propósito:31": {
+      "title": "Influência Positiva",
+      "kit": "Influência no cotidiano",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "O que minhas mensagens espalham?",
+        "Como trato quem discorda?",
+        "Que exemplo dou ao perder?",
+        "Quem incentivo a participar?"
+      ]
+    },
+    "Fé e propósito:32": {
+      "title": "Sonho Compartilhado",
+      "kit": "Sonho da equipe",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Que mudança desejamos?",
+        "Quem será beneficiado?",
+        "O que já temos em mãos?",
+        "Qual parte cabe a cada um?"
+      ]
+    },
+    "Fé e propósito:33": {
+      "title": "Coragem para Começar",
+      "kit": "Primeira tentativa",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Ensaiar com uma pessoa",
+        "Fazer uma versão em papel",
+        "Pedir uma opinião específica",
+        "Marcar o dia para tentar de novo"
+      ]
+    },
+    "Fé e propósito:35": {
+      "title": "Minha História Tem Propósito",
+      "kit": "Capítulos da história",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Uma origem que valorizo",
+        "Uma surpresa no caminho",
+        "Uma oportunidade de servir",
+        "Um capítulo que ainda quero escrever"
+      ]
+    },
+    "Fé e propósito:36": {
+      "title": "Próximo Passo",
+      "kit": "Passo concreto",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "A tarefa cabe em quinze minutos?",
+        "Qual material está faltando?",
+        "Quando vou começar?",
+        "Como vou registrar o avanço?"
+      ]
+    },
+    "Fé e propósito:37": {
+      "title": "Oportunidades ao Redor",
+      "kit": "Olhar ao redor",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Uma necessidade na escola",
+        "Uma melhoria na praça",
+        "Um cuidado na igreja",
+        "Uma tarefa em casa"
+      ]
+    },
+    "Fé e propósito:39": {
+      "title": "Quem Posso Ajudar?",
+      "kit": "Ofertas de ajuda",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Quer companhia para estudar?",
+        "Posso organizar os materiais?",
+        "Quer que eu explique o começo?",
+        "Posso ajudar a divulgar o encontro?"
+      ]
+    },
+    "Fé e propósito:40": {
+      "title": "Propósito em Equipe",
+      "kit": "Missão de equipe",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Definir a necessidade",
+        "Escolher uma meta pequena",
+        "Distribuir funções por interesse",
+        "Combinar uma data para avaliar"
+      ]
+    },
+    "Fé e propósito:43": {
+      "title": "O Que Quero Construir?",
+      "kit": "Projeto de construção",
+      "prep": "Use as sugestões na ordem ou escolha uma para a reflexão final. Cada jovem pode registrar a resposta em particular.",
+      "items": [
+        "Fundamento · valor central",
+        "Paredes · hábitos de sustentação",
+        "Porta · pessoas que quero incluir",
+        "Telhado · cuidados para manter"
+      ]
+    },
+    "Jogos e desafios:0": {
+      "title": "Torre de Copos em Dupla",
+      "kit": "Modelos de torre",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Três copos na base, dois e um no topo",
+        "Duas torres iguais de três",
+        "Base de quatro e topo de dois",
+        "Desmontagem em ordem inversa"
+      ]
+    },
+    "Jogos e desafios:1": {
+      "title": "Corrida do Pano",
+      "kit": "Variação de mesa com pano e fichas",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Leve duas fichas até a marca.",
+        "Faça uma pausa no meio.",
+        "Volte sem perder as fichas.",
+        "Troque quem orienta o percurso."
+      ]
+    },
+    "Jogos e desafios:2": {
+      "title": "Nó Humano",
+      "kit": "Estratégias para o nó com fitas soltas",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Identifiquem as pontas da mesma cor.",
+        "Escolham uma pessoa para orientar.",
+        "Movam uma fita de cada vez.",
+        "Contem quantos cruzamentos restam."
+      ]
+    },
+    "Jogos e desafios:4": {
+      "title": "Circuito dos Cegos",
+      "kit": "Percurso alternativo de olhos abertos",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Contorne um cone de papel.",
+        "Pare na marca azul.",
+        "Aponte para a saída.",
+        "Troque de lugar com o guia."
+      ]
+    },
+    "Jogos e desafios:5": {
+      "title": "Desafio da Ponte de Papel",
+      "kit": "Critérios da ponte",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Vencer o vão entre os apoios",
+        "Usar só o papel combinado",
+        "Sustentar uma borracha por dez segundos",
+        "Explicar a dobra mais eficiente"
+      ]
+    },
+    "Jogos e desafios:7": {
+      "title": "A Teia de Barbante",
+      "kit": "Desafio com teia de mesa",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Passe uma ficha pela abertura maior.",
+        "Escolha outra entrada.",
+        "Leve uma bola de papel sem tocar nos fios.",
+        "Desenhe o caminho utilizado."
+      ]
+    },
+    "Jogos e desafios:8": {
+      "title": "Passa a Esfera",
+      "kit": "Missões da esfera",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Chegar ao primeiro recipiente",
+        "Trocar a ordem das calhas",
+        "Fazer uma curva suave",
+        "Completar duas passagens consecutivas"
+      ]
+    },
+    "Jogos e desafios:11": {
+      "title": "O Resgate do Ovo",
+      "kit": "Testes com ovo de papel",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Proteger a base",
+        "Amortecer as laterais",
+        "Testar sobre uma mesa forrada",
+        "Comparar o formato antes e depois"
+      ]
+    },
+    "Jogos e desafios:14": {
+      "title": "Corrida dos Bastões",
+      "kit": "Ensaio com tubos de papel",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Passar para a direita",
+        "Mudar de sentido ao sinal",
+        "Pausar por duas palmas",
+        "Finalizar com todos segurando um tubo"
+      ]
+    },
+    "Jogos e desafios:15": {
+      "title": "Jogo do Silêncio Coletivo",
+      "kit": "Tarefas sem fala",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Ordenar cartões do menor ao maior",
+        "Imitar um gesto em cadeia",
+        "Formar um quadrado",
+        "Escolher um porta-voz por gestos"
+      ]
+    },
+    "Jogos e desafios:17": {
+      "title": "Quem Sou Eu? (Gourmet)",
+      "kit": "Pistas gastronômicas sem degustação",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Tenho casca amarela e venho em pencas. → Banana",
+        "Estouro na panela. → Pipoca",
+        "Sou feito de cacau. → Chocolate",
+        "Tenho coroa e casca áspera. → Abacaxi"
+      ]
+    },
+    "Jogos e desafios:21": {
+      "title": "Corrida do Copo",
+      "kit": "Rodadas com copos",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Levar até a primeira marca",
+        "Voltar com o copo vazio",
+        "Transferir água entre dois copos sobre a mesa",
+        "Comparar os níveis sem correr"
+      ]
+    },
+    "Jogos e desafios:22": {
+      "title": "Torre Impossível",
+      "kit": "Restrições para construir",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Apenas seis copos",
+        "Uma folha entre os andares",
+        "Uma pessoa orienta e outra empilha",
+        "Dez segundos de estabilidade"
+      ]
+    },
+    "Jogos e desafios:25": {
+      "title": "Desafio do Barbante",
+      "kit": "Formas com barbante na mesa",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Triângulo",
+        "Estrela de cinco pontas",
+        "Inicial da equipe",
+        "Contorno de uma casa"
+      ]
+    },
+    "Jogos e desafios:29": {
+      "title": "Transporte Impossível",
+      "kit": "Cargas leves para transportar",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Uma bola de papel",
+        "Dois copos vazios",
+        "Uma esponja sobre papelão",
+        "Três tampas numa bandeja"
+      ]
+    },
+    "Jogos e desafios:32": {
+      "title": "Equilíbrio em Equipe",
+      "kit": "Missões de equilíbrio",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Bola apoiada num copo parado",
+        "Deslocamento de vinte centímetros",
+        "Pausa de cinco segundos",
+        "Troca de função em dupla"
+      ]
+    },
+    "Jogos e desafios:33": {
+      "title": "Desafio do Nó",
+      "kit": "Desatar sem pressa",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Localizar a ponta livre",
+        "Afrouxar o primeiro laço",
+        "Separar as voltas",
+        "Estender a corda sobre a mesa"
+      ]
+    },
+    "Jogos e desafios:35": {
+      "title": "Batalha de Construção",
+      "kit": "Projetos para montar",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Portal com duas colunas",
+        "Muralha com uma entrada",
+        "Prédio com dois andares",
+        "Praça com bancos de papel"
+      ]
+    },
+    "Jogos e desafios:36": {
+      "title": "Corrida de Papel",
+      "kit": "Pista de mesa para papel",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Reta curta",
+        "Curva em U",
+        "Zigue-zague entre lápis",
+        "Chegada dentro de um círculo"
+      ]
+    },
+    "Jogos e desafios:39": {
+      "title": "Ponte de Papel",
+      "kit": "Formatos para comparar",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Folha plana",
+        "Papel dobrado em sanfona",
+        "Duas vigas em tubo",
+        "Laterais dobradas para cima"
+      ]
+    },
+    "Jogos e desafios:41": {
+      "title": "Desafio do Labirinto",
+      "kit": "Rotas no chão com fita",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Encontre a saída mais próxima.",
+        "Passe pela marca verde.",
+        "Evite o corredor vermelho.",
+        "Volte pela rota inversa."
+      ]
+    },
+    "Jogos e desafios:43": {
+      "title": "Revezamento Criativo",
+      "kit": "Estações do revezamento",
+      "prep": "Demonstre a primeira proposta antes de marcar o tempo. Separe espaço e permita participar sentado.",
+      "items": [
+        "Desenhar um animal",
+        "Inventar um gesto para ele",
+        "Criar uma frase curta",
+        "Apresentar as três partes juntas"
+      ]
+    },
+    "Momentos de avivamento:0": {
+      "title": "O Clamor pelo Fogo",
+      "kit": "Temas de clamor",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Renovação da fé",
+        "Disposição para servir",
+        "Perseverança na oração",
+        "Amor ao próximo"
+      ]
+    },
+    "Momentos de avivamento:1": {
+      "title": "A Cadeira da Intercessão",
+      "kit": "Pedidos voluntários",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Sabedoria para uma escolha",
+        "Ânimo nos estudos",
+        "Paz nas amizades",
+        "Esperança no recomeço"
+      ]
+    },
+    "Momentos de avivamento:2": {
+      "title": "Corações Quebrantados (Quebrando o Vaso)",
+      "kit": "Vaso desenhado em papel",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Desenhe uma rachadura.",
+        "Escreva uma palavra de recomeço.",
+        "Una as partes com fita colorida.",
+        "Reflita sobre Salmos 51:17."
+      ]
+    },
+    "Momentos de avivamento:3": {
+      "title": "A Cadeia de Oração em Cadeia",
+      "kit": "Elos de oração",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Por quem nos ensinou",
+        "Por quem trabalha em silêncio",
+        "Por quem está longe",
+        "Por quem vai chegar"
+      ]
+    },
+    "Momentos de avivamento:4": {
+      "title": "Painel das Grandes Obras",
+      "kit": "Títulos para o painel",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Uma oração respondida",
+        "Um cuidado inesperado",
+        "Uma mudança de atitude",
+        "Uma oportunidade recebida"
+      ]
+    },
+    "Momentos de avivamento:5": {
+      "title": "Marcando as Nações",
+      "kit": "Cartões para o mapa",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Brasil · comunidades locais",
+        "Moçambique · estudantes",
+        "Japão · famílias",
+        "Portugal · visitantes",
+        "Peru · crianças",
+        "Angola · educadores"
+      ]
+    },
+    "Momentos de avivamento:6": {
+      "title": "O Cântico Novo (Spontaneous Worship)",
+      "kit": "Temas de adoração espontânea",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Gratidão pela vida",
+        "Cuidado diário",
+        "Alegria de servir",
+        "Esperança para amanhã"
+      ]
+    },
+    "Momentos de avivamento:8": {
+      "title": "Vento de Avivamento (Dinâmica do Sopro)",
+      "kit": "Vento representado com um leque de papel",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Observe uma fita parada.",
+        "Movimente o leque devagar.",
+        "Descreva o que mudou.",
+        "Leia João 3:8."
+      ]
+    },
+    "Momentos de avivamento:9": {
+      "title": "Altar de Pedras Memoráveis",
+      "kit": "Pedras de papel",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Data marcante",
+        "Ajuda recebida",
+        "Lição aprendida",
+        "Palavra que quero guardar"
+      ]
+    },
+    "Momentos de avivamento:10": {
+      "title": "Clamor em Uma Palavra",
+      "kit": "Palavras de clamor",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Renova",
+        "Ensina",
+        "Fortalece",
+        "Guia",
+        "Consola",
+        "Transforma"
+      ]
+    },
+    "Momentos de avivamento:11": {
+      "title": "Minuto de Adoração",
+      "kit": "Quatro pausas de quinze segundos",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "Respire com calma.",
+        "Lembre uma bênção.",
+        "Expresse gratidão.",
+        "Termine em silêncio."
+      ]
+    },
+    "Momentos de avivamento:12": {
+      "title": "Memórias da Fidelidade",
+      "kit": "Memórias da caminhada",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Uma espera longa",
+        "Uma resposta diferente",
+        "Uma pessoa que chegou na hora certa",
+        "Uma certeza que permaneceu"
+      ]
+    },
+    "Momentos de avivamento:13": {
+      "title": "Oração em Duplas",
+      "kit": "Oração respeitosa em dupla",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Gostaria de orar junto?",
+        "Que tema prefere?",
+        "Quer começar ou só ouvir?",
+        "Há algo para agradecer?"
+      ]
+    },
+    "Momentos de avivamento:15": {
+      "title": "Círculo de Gratidão",
+      "kit": "Gratidão concreta",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Uma conversa de hoje",
+        "Um alimento na mesa",
+        "Uma oportunidade de descanso",
+        "Uma porta aberta nesta semana"
+      ]
+    },
+    "Momentos de avivamento:16": {
+      "title": "Intercessão por Nomes",
+      "kit": "Intercessão sem expor nomes",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Uma pessoa da família",
+        "Um amigo distante",
+        "Um professor",
+        "Uma pessoa que cuida de outras"
+      ]
+    },
+    "Momentos de avivamento:17": {
+      "title": "Silêncio e Escuta",
+      "kit": "Pausas de escuta",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Solte a pressa do dia.",
+        "Leia Salmos 46:10.",
+        "Anote uma palavra que chamou atenção.",
+        "Reflita sobre um gesto possível."
+      ]
+    },
+    "Momentos de avivamento:18": {
+      "title": "Louvor com Versículos",
+      "kit": "Leituras de louvor",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Salmos 8:1",
+        "Salmos 34:1–3",
+        "Salmos 103:1–5",
+        "Salmos 145:1–3",
+        "Salmos 150:1–6"
+      ]
+    },
+    "Momentos de avivamento:19": {
+      "title": "Altar de Compromissos",
+      "kit": "Compromissos em papel",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Vou separar tempo para…",
+        "Quero pedir perdão por…",
+        "Posso servir com…",
+        "Vou rever meu compromisso em…"
+      ]
+    },
+    "Momentos de avivamento:20": {
+      "title": "Oração de Uma Frase",
+      "kit": "Orações curtas",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Senhor, ensina-me a ouvir.",
+        "Dá-nos coragem para fazer o bem.",
+        "Ajuda-nos a cuidar uns dos outros.",
+        "Obrigado por este novo começo."
+      ]
+    },
+    "Momentos de avivamento:21": {
+      "title": "Testemunho de Cinco Minutos",
+      "kit": "Roteiro de cinco minutos",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "1 minuto · apresente o contexto",
+        "1 minuto · conte o desafio",
+        "2 minutos · descreva a mudança",
+        "1 minuto · partilhe o aprendizado"
+      ]
+    },
+    "Momentos de avivamento:22": {
+      "title": "Círculo de Intercessão",
+      "kit": "Intercessão em quatro direções",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Quem está começando",
+        "Quem enfrenta uma decisão",
+        "Quem precisa de companhia",
+        "Quem se dedica a servir"
+      ]
+    },
+    "Momentos de avivamento:23": {
+      "title": "Palavras de Esperança",
+      "kit": "Esperança com referência",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Consolo · Salmos 34:18",
+        "Descanso · Mateus 11:28",
+        "Renovação · Isaías 40:31",
+        "Confiança · Romanos 15:13"
+      ]
+    },
+    "Momentos de avivamento:24": {
+      "title": "Momento de Rendição",
+      "kit": "Reflexão particular",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "O que estou tentando controlar?",
+        "Que preocupação quero entregar?",
+        "Que ajuda posso aceitar?",
+        "Qual atitude depende de mim?"
+      ]
+    },
+    "Momentos de avivamento:25": {
+      "title": "Adoração Criativa",
+      "kit": "Formas de expressar gratidão",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Desenhe um símbolo.",
+        "Escreva uma oração breve.",
+        "Monte uma colagem em papel.",
+        "Represente uma palavra com gestos."
+      ]
+    },
+    "Momentos de avivamento:26": {
+      "title": "Corrente de Oração",
+      "kit": "Corrente por temas",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Casa",
+        "Escola",
+        "Bairro",
+        "Cidade",
+        "País",
+        "Mundo"
+      ]
+    },
+    "Momentos de avivamento:27": {
+      "title": "Promessas e Prática",
+      "kit": "Texto e atitude",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Mateus 5:9 · promover paz",
+        "Tiago 1:5 · pedir sabedoria",
+        "João 14:27 · refletir sobre a paz",
+        "Mateus 11:28 · levar o cansaço a Jesus"
+      ]
+    },
+    "Momentos de avivamento:28": {
+      "title": "Noite de Gratidão",
+      "kit": "Momentos da noite",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Recepção com bilhetes",
+        "Mural de boas lembranças",
+        "Relatos voluntários de um minuto",
+        "Oração de agradecimento"
+      ]
+    },
+    "Momentos de avivamento:30": {
+      "title": "Intercessão pelo Ministério",
+      "kit": "Equipes para lembrar",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Recepção",
+        "Limpeza e organização",
+        "Ensino",
+        "Visitação",
+        "Comunicação",
+        "Coordenação"
+      ]
+    },
+    "Momentos de avivamento:31": {
+      "title": "Declarações de Fé",
+      "kit": "Declarações para refletir",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Confio em Deus diante do medo, Salmos 56:3.",
+        "Escolho servir, Josué 24:15.",
+        "Quero andar por fé, 2 Coríntios 5:7.",
+        "Busco sabedoria, Tiago 1:5."
+      ]
+    },
+    "Momentos de avivamento:33": {
+      "title": "Oração pelos Sonhos",
+      "kit": "Sonhos em oração",
+      "prep": "Escolha um tema por vez. Faça uma breve pausa entre as propostas e deixe a participação livre.",
+      "items": [
+        "Um sonho para minha família",
+        "Um projeto de aprendizado",
+        "Uma forma de ajudar a comunidade",
+        "Uma decisão que precisa de sabedoria"
+      ]
+    },
+    "Pequenos grupos e células:0": {
+      "title": "O Nó Humano",
+      "kit": "Nó com tiras de papel",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Cruzem duas tiras sobre a mesa.",
+        "Acrescentem uma terceira por baixo.",
+        "Uma pessoa explica como separar.",
+        "A dupla testa a solução sem rasgar."
+      ]
+    },
+    "Pequenos grupos e células:1": {
+      "title": "A Teia do Encorajamento",
+      "kit": "Fios de incentivo",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Você tornou o encontro mais leve quando…",
+        "Uma qualidade sua que ajuda a célula…",
+        "Um talento seu que vale desenvolver…",
+        "Uma coisa que quero aprender com você…"
+      ]
+    },
+    "Pequenos grupos e células:2": {
+      "title": "O Guarda-Chuva do Apoio",
+      "kit": "Partes do guarda-chuva",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Cabo · em quem confiar",
+        "Tecido · o cuidado que protege",
+        "Varetas · pessoas que sustentam",
+        "Gotas · dificuldades que podem ser divididas"
+      ]
+    },
+    "Pequenos grupos e células:3": {
+      "title": "A Cadeira Vazia",
+      "kit": "Quem ainda falta acolher?",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Uma pessoa que veio apenas uma vez",
+        "Alguém que mudou de horário",
+        "Um amigo novo no bairro",
+        "Quem pediu informações sobre a célula"
+      ]
+    },
+    "Pequenos grupos e células:4": {
+      "title": "Construção em Duplas de Olhos Vendados",
+      "kit": "Modelos ocultos atrás de uma pasta",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Dois copos com uma folha por cima",
+        "Três blocos em escada",
+        "Um quadrado feito com lápis",
+        "Quatro tampas em losango"
+      ]
+    },
+    "Pequenos grupos e células:5": {
+      "title": "Quebra-Cabeça Interdependente",
+      "kit": "Figuras para recortar e misturar",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Casa com porta azul",
+        "Árvore com maçãs",
+        "Barco com duas velas",
+        "Sol entre nuvens"
+      ]
+    },
+    "Pequenos grupos e células:6": {
+      "title": "Pote das Orações Respondidas",
+      "kit": "Ficha para o pote",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Data do pedido",
+        "Tema sem nomes",
+        "O que aconteceu depois",
+        "Motivo de gratidão"
+      ]
+    },
+    "Pequenos grupos e células:8": {
+      "title": "Torre de Copos da Comunhão",
+      "kit": "Funções na torre",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Separar os copos",
+        "Planejar a base",
+        "Montar os andares",
+        "Conferir a estabilidade"
+      ]
+    },
+    "Pequenos grupos e células:10": {
+      "title": "Corrente do Elo Forte",
+      "kit": "Elos para completar",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Eu colaboro quando…",
+        "Eu preciso da equipe para…",
+        "Posso fortalecer alguém com…",
+        "Um elo que ainda falta é…"
+      ]
+    },
+    "Pequenos grupos e células:11": {
+      "title": "Troca de Papéis (Espelho)",
+      "kit": "Trocas para imitar",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Receber uma visita",
+        "Ensinar um cumprimento",
+        "Organizar uma mesa",
+        "Apresentar uma ideia"
+      ]
+    },
+    "Pequenos grupos e células:12": {
+      "title": "Tempestade de Ideias: Impacto Social",
+      "kit": "Ideias de impacto local",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Arrecadação de livros",
+        "Mutirão de organização da sala",
+        "Grupo de apoio aos estudos",
+        "Campanha de bilhetes de incentivo"
+      ]
+    },
+    "Pequenos grupos e células:14": {
+      "title": "O Escudo da Família da Célula",
+      "kit": "Quadrantes do escudo",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Nosso lema",
+        "Um valor do grupo",
+        "Uma história que nos uniu",
+        "Um sonho em comum"
+      ]
+    },
+    "Pequenos grupos e células:15": {
+      "title": "O Teste da Carga Compartilhada",
+      "kit": "Carga representada por cartões",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Receber visitantes",
+        "Separar as leituras",
+        "Organizar as cadeiras",
+        "Recolher os materiais",
+        "Enviar o lembrete da reunião"
+      ]
+    },
+    "Pequenos grupos e células:16": {
+      "title": "O Semáforo do Encontro",
+      "kit": "Semáforo do encontro",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Verde · vamos manter…",
+        "Amarelo · precisamos rever…",
+        "Vermelho · podemos parar de…",
+        "Primeira mudança para testar…"
+      ]
+    },
+    "Pequenos grupos e células:17": {
+      "title": "O Espelho da Gentileza",
+      "kit": "Gestos que voltam",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Fazer um cumprimento pelo nome",
+        "Dar espaço para falar",
+        "Agradecer uma sugestão",
+        "Oferecer ajuda com uma tarefa"
+      ]
+    },
+    "Pequenos grupos e células:19": {
+      "title": "A Foto Sem Foco (Visão de Crescimento)",
+      "kit": "Imagem e visão do futuro",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Que detalhe ficou escondido?",
+        "O que merece mais foco?",
+        "Quem falta na imagem do grupo?",
+        "O que gostaríamos de ver no próximo mês?"
+      ]
+    },
+    "Pequenos grupos e células:22": {
+      "title": "Dupla de Acompanhamento",
+      "kit": "Perguntas de acompanhamento",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Como foi sua semana?",
+        "O que conseguiu experimentar?",
+        "O que dificultou o plano?",
+        "Que apoio seria bem-vindo?"
+      ]
+    },
+    "Pequenos grupos e células:23": {
+      "title": "Círculo de Aplicação",
+      "kit": "Aplicação da leitura",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "O que o texto ensina?",
+        "Onde vejo isso no cotidiano?",
+        "Qual ação posso testar?",
+        "Como vou lembrar de praticar?"
+      ]
+    },
+    "Pequenos grupos e células:24": {
+      "title": "Rodada de Gratidão",
+      "kit": "Gratidão na célula",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Uma pergunta que ajudou",
+        "Uma visita especial",
+        "Uma ajuda prática",
+        "Uma nova amizade"
+      ]
+    },
+    "Pequenos grupos e células:28": {
+      "title": "Parceiro de Oração",
+      "kit": "Acordo de oração",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Pedido autorizado",
+        "Frequência combinada",
+        "Forma de acompanhar",
+        "Momento de agradecer"
+      ]
+    },
+    "Pequenos grupos e células:30": {
+      "title": "Mapa de Necessidades",
+      "kit": "Mapa sem dados pessoais",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Necessidade percebida",
+        "Recursos já disponíveis",
+        "Apoio que falta",
+        "Primeira ação em grupo"
+      ]
+    },
+    "Pequenos grupos e células:31": {
+      "title": "Lição em Uma Frase",
+      "kit": "Lições para completar",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Hoje entendi que…",
+        "Uma dúvida que ficou…",
+        "O exemplo que mais ajudou…",
+        "Amanhã quero praticar…"
+      ]
+    },
+    "Pequenos grupos e células:32": {
+      "title": "Aplicação em Três Passos",
+      "kit": "Do texto à prática",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Identifique o ensinamento.",
+        "Escolha onde aplicá-lo.",
+        "Marque quando fará isso.",
+        "No próximo encontro, reveja o resultado."
+      ]
+    },
+    "Pequenos grupos e células:34": {
+      "title": "Escuta e Oração",
+      "kit": "Escuta antes da oração",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Como posso te ouvir melhor?",
+        "Quer falar sem dar detalhes?",
+        "Posso orar por esse tema?",
+        "Prefere que seja em silêncio?"
+      ]
+    },
+    "Pequenos grupos e células:35": {
+      "title": "Plano de Apoio",
+      "kit": "Plano de ajuda",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Pedido confirmado pela pessoa",
+        "Ação combinada",
+        "Voluntário responsável",
+        "Data de retorno",
+        "Limite do que podemos oferecer"
+      ]
+    },
+    "Pequenos grupos e células:36": {
+      "title": "Versículo da Semana",
+      "kit": "Leituras semanais",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "Semana 1 · Provérbios 15:1",
+        "Semana 2 · Mateus 5:16",
+        "Semana 3 · Romanos 12:10",
+        "Semana 4 · Tiago 1:22"
+      ]
+    },
+    "Pequenos grupos e células:39": {
+      "title": "Compromisso Compartilhado",
+      "kit": "Combinado coletivo",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Nossa escolha em uma frase",
+        "Quem começa",
+        "Quem dá apoio",
+        "Dia para conferir o resultado"
+      ]
+    },
+    "Pequenos grupos e células:40": {
+      "title": "Celebração de Progresso",
+      "kit": "Pequenos avanços",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Uma tentativa que deu certo",
+        "Um hábito que ganhou força",
+        "Uma dificuldade menor que antes",
+        "Uma ajuda que merece reconhecimento"
+      ]
+    },
+    "Pequenos grupos e células:41": {
+      "title": "Pergunta Anônima",
+      "kit": "Perguntas se a caixa ficar vazia",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Como começar a participar?",
+        "O que fazer quando não entendo o texto?",
+        "Posso sugerir um tema?",
+        "Como ajudar sem falar em público?"
+      ]
+    },
+    "Pequenos grupos e células:42": {
+      "title": "Devocional em Duplas",
+      "kit": "Devocional em dupla",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Leia Marcos 2:1–5.",
+        "Quem ajudou o homem?",
+        "O que os amigos fizeram diante da barreira?",
+        "Escolham uma forma de ajudar alguém juntos."
+      ]
+    },
+    "Pequenos grupos e células:43": {
+      "title": "Serviço em Pequena Escala",
+      "kit": "Serviço ao alcance da célula",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Montar kits de papel e lápis",
+        "Preparar a mesa da recepção",
+        "Reunir livros para compartilhar",
+        "Organizar uma tarde de estudos"
+      ]
+    },
+    "Pequenos grupos e células:44": {
+      "title": "Fechamento em Uma Palavra",
+      "kit": "Uma palavra para encerrar",
+      "prep": "Divida as sugestões entre os integrantes da célula e reserve o final para reunir as contribuições.",
+      "items": [
+        "Que palavra resume o encontro?",
+        "Que atitude deseja levar?",
+        "Que valor viu no grupo?",
+        "O que espera da próxima semana?"
+      ]
+    },
+    "Quebra-gelo:0": {
+      "title": "A Teia de Conexão",
+      "kit": "Fios de conexão",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Um lugar que frequento",
+        "Uma brincadeira que conheço",
+        "Um interesse que temos em comum",
+        "Um assunto que quero descobrir"
+      ]
+    },
+    "Quebra-gelo:1": {
+      "title": "Três Coisas Sobre Mim",
+      "kit": "Trios para apresentação",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Nome, cidade e hobby",
+        "Cor, comida e animal",
+        "Talento, sonho e curiosidade",
+        "Livro, filme e passeio"
+      ]
+    },
+    "Quebra-gelo:2": {
+      "title": "O Nó Humano",
+      "kit": "Nó sem contato com cordões sobre a mesa",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Encontre o fio azul.",
+        "Mostre a ponta mais próxima.",
+        "Passe uma ponta por cima do cruzamento.",
+        "Convide outro colega para continuar."
+      ]
+    },
+    "Quebra-gelo:5": {
+      "title": "O Objeto Misterioso",
+      "kit": "Novos usos para um objeto",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Um copo vira megafone.",
+        "Uma colher vira microfone.",
+        "Um rolo de papel vira luneta.",
+        "Uma folha vira leque."
+      ]
+    },
+    "Quebra-gelo:8": {
+      "title": "O Espelho do Vizinho",
+      "kit": "Movimentos do espelho",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Levantar uma sobrancelha",
+        "Ajeitar um chapéu imaginário",
+        "Fazer um círculo com o dedo",
+        "Fingir que segura uma mochila"
+      ]
+    },
+    "Quebra-gelo:13": {
+      "title": "A Dança das Cadeiras Musical Diferenciada",
+      "kit": "Perguntas para as pausas",
+      "prep": "Ao parar a música, mantenha uma cadeira por pessoa. Sorteie uma pergunta para as duplas conversarem sem eliminar ninguém.",
+      "items": [
+        "Qual é seu apelido preferido?",
+        "Qual fruta levaria ao encontro?",
+        "Qual som te faz rir?",
+        "Que passeio faria em grupo?"
+      ]
+    },
+    "Quebra-gelo:15": {
+      "title": "O Sinal Secreto",
+      "kit": "Sinais discretos",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Tocar a própria orelha",
+        "Cruzar os dedos",
+        "Bater duas vezes no joelho",
+        "Alisar a manga",
+        "Inclinar a cabeça"
+      ]
+    },
+    "Quebra-gelo:16": {
+      "title": "Fato ou Ficção Histórica",
+      "kit": "Histórias para inspirar",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "O dia em que errei o caminho",
+        "Uma coincidência curiosa",
+        "Uma surpresa no recreio",
+        "Algo engraçado que aprendi sozinho"
+      ]
+    },
+    "Quebra-gelo:18": {
+      "title": "O Circuito dos Abraços",
+      "kit": "Alternativas de saudação sem toque",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Aceno de astronauta",
+        "Cumprimento em câmera lenta",
+        "Abraço imaginário",
+        "Saudação com pose de campeão"
+      ]
+    },
+    "Quebra-gelo:19": {
+      "title": "Quebra-Gelo do Emoji",
+      "kit": "Emojis sem abrir conversas pessoais",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "😂 · uma história engraçada",
+        "🌧️ · um dia de chuva",
+        "🎯 · uma meta",
+        "🍕 · um sabor favorito",
+        "🚲 · um passeio"
+      ]
+    },
+    "Quebra-gelo:20": {
+      "title": "Nome + Gesto",
+      "kit": "Gestos com nome",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Nome e uma palma",
+        "Nome e um aceno",
+        "Nome e um passo lateral",
+        "Nome e uma pose de herói"
+      ]
+    },
+    "Quebra-gelo:21": {
+      "title": "Três Palavras Sobre Mim",
+      "kit": "Três palavras por tema",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Três coisas que gosto de fazer",
+        "Três cores que me representam",
+        "Três lugares que quero conhecer",
+        "Três qualidades que valorizo"
+      ]
+    },
+    "Quebra-gelo:23": {
+      "title": "Objeto Misterioso",
+      "kit": "Objetos para adivinhar",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Tem dentes e não morde. → Pente",
+        "Tem folhas e não é planta. → Livro",
+        "Tem ponteiros e marca horas. → Relógio",
+        "Apaga sem usar água. → Borracha"
+      ]
+    },
+    "Quebra-gelo:24": {
+      "title": "Meu Superpoder",
+      "kit": "Poderes inventados",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Entender os animais",
+        "Congelar o tempo por um minuto",
+        "Encontrar coisas perdidas",
+        "Transformar desenhos em objetos",
+        "Aprender um idioma por dia"
+      ]
+    },
+    "Quebra-gelo:28": {
+      "title": "Adivinhe o Hobby",
+      "kit": "Hobbies para mímica",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Jardinagem",
+        "Fotografia",
+        "Pintura",
+        "Ciclismo",
+        "Cozinhar",
+        "Pescar",
+        "Fazer origami",
+        "Jogar xadrez"
+      ]
+    },
+    "Quebra-gelo:29": {
+      "title": "Linha do Tempo Relâmpago",
+      "kit": "Quatro momentos em poucas palavras",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Uma lembrança da infância",
+        "Algo que aprendi no último ano",
+        "O melhor desta semana",
+        "Um plano para amanhã"
+      ]
+    },
+    "Quebra-gelo:30": {
+      "title": "Batalha do Som",
+      "kit": "Sons para imitar",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Chuva no telhado",
+        "Porta rangendo",
+        "Gato pedindo comida",
+        "Motor ligando",
+        "Pipoca estourando",
+        "Telefone vibrando"
+      ]
+    },
+    "Quebra-gelo:32": {
+      "title": "História de 20 Segundos",
+      "kit": "Começos para vinte segundos",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Quando abri a mochila, encontrei…",
+        "O ônibus parou e todos…",
+        "Acordei falando outra língua e…",
+        "No último minuto do jogo…"
+      ]
+    },
+    "Quebra-gelo:33": {
+      "title": "Objeto que Me Representa",
+      "kit": "Objetos e significados",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Lápis · gosto de criar",
+        "Chave · gosto de resolver",
+        "Livro · gosto de descobrir",
+        "Copo · gosto de compartilhar"
+      ]
+    },
+    "Quebra-gelo:34": {
+      "title": "Dupla Espelho",
+      "kit": "Gestos em dupla",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Desenhar uma onda",
+        "Fingir que rema",
+        "Abrir uma janela imaginária",
+        "Montar um quebra-cabeça no ar"
+      ]
+    },
+    "Quebra-gelo:36": {
+      "title": "Nome em Ritmo",
+      "kit": "Ritmos para nomes",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Duas palmas e o nome",
+        "Nome e dois toques na mesa",
+        "Uma palma por sílaba",
+        "Nome em voz baixa e eco da roda"
+      ]
+    },
+    "Quebra-gelo:38": {
+      "title": "História com Uma Palavra",
+      "kit": "Primeiras palavras para histórias",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Ontem",
+        "Subitamente",
+        "Quando",
+        "Naquela",
+        "Alguém",
+        "Longe",
+        "Aqui",
+        "Finalmente"
+      ]
+    },
+    "Quebra-gelo:41": {
+      "title": "Siga o Líder",
+      "kit": "Comandos do líder",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Toque no próprio ombro.",
+        "Desenhe um oito no ar.",
+        "Conte três com os dedos.",
+        "Faça uma careta.",
+        "Bata palmas devagar."
+      ]
+    },
+    "Quebra-gelo:42": {
+      "title": "Memória dos Nomes",
+      "kit": "Desafios de memória",
+      "prep": "Demonstre um exemplo rápido e troque de proposta quando a roda voltar ao início.",
+      "items": [
+        "Nome da pessoa à esquerda",
+        "Nome e gesto de quem começou",
+        "Nomes das duas últimas pessoas",
+        "Nomes da roda em ordem inversa com ajuda"
+      ]
+    },
+    "Eventos especiais:0": {
+      "title": "A Cápsula do Tempo",
+      "kit": "Bilhete para abrir no futuro",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Data de hoje",
+        "Uma notícia do nosso grupo",
+        "Uma esperança para o próximo ano",
+        "Dia de abertura da cápsula"
+      ]
+    },
+    "Eventos especiais:1": {
+      "title": "A Galeria dos Momentos Marcantes",
+      "kit": "Legenda da galeria",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Quando aconteceu",
+        "O que estávamos fazendo",
+        "Um detalhe que a imagem não mostra",
+        "O que esse dia deixou"
+      ]
+    },
+    "Eventos especiais:2": {
+      "title": "O Tapete Vermelho das Boas-Vindas",
+      "kit": "Recepção no tapete",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Seja bem-vindo, como gostaria de ser chamado?",
+        "Quer conhecer a equipe?",
+        "Posso mostrar a programação?",
+        "Prefere entrar com alguém?"
+      ]
+    },
+    "Eventos especiais:3": {
+      "title": "A Tocha do Bastão (Passagem de Bastão)",
+      "kit": "Passagem simbólica do bastão",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Recebi a tarefa de…",
+        "Aprendi no caminho…",
+        "Agradeço a quem…",
+        "Entrego a próxima etapa com o desejo de…"
+      ]
+    },
+    "Eventos especiais:5": {
+      "title": "O Flash Mob de Integração",
+      "kit": "Sequência de oito tempos",
+      "prep": "Combine a sequência antes de começar e marque cada etapa ao concluir.",
+      "items": [
+        "1 e 2 · duas palmas",
+        "3 e 4 · acenos laterais",
+        "5 e 6 · braços em arco",
+        "7 e 8 · pose coletiva"
+      ]
+    },
+    "Eventos especiais:6": {
+      "title": "A Mosaico da Unidade",
+      "kit": "Peças do mosaico",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Azul · esperança",
+        "Verde · crescimento",
+        "Amarelo · alegria",
+        "Vermelho · cuidado",
+        "Branco · paz"
+      ]
+    },
+    "Eventos especiais:9": {
+      "title": "A Ceia da Fraternidade (ou Partilha do Pão)",
+      "kit": "Funções da mesa",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Identificar ingredientes dos pratos",
+        "Confirmar restrições alimentares em particular",
+        "Separar utensílios por prato",
+        "Organizar a limpeza coletiva"
+      ]
+    },
+    "Eventos especiais:11": {
+      "title": "A Cápsula dos Testemunhos Relâmpago",
+      "kit": "Relatos curtos",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Uma dificuldade que posso compartilhar",
+        "Uma pessoa que me ajudou",
+        "O que mudou depois",
+        "Uma frase de esperança"
+      ]
+    },
+    "Eventos especiais:12": {
+      "title": "A Dança das Cadeiras da Integração",
+      "kit": "Desafios nas pausas",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Descobrir um hobby em comum",
+        "Apresentar o colega pelo nome",
+        "Inventar uma saudação em dupla",
+        "Dizer uma coisa boa do evento"
+      ]
+    },
+    "Eventos especiais:13": {
+      "title": "A Oração das Mãos Estendidas (Bênção Coletiva)",
+      "kit": "Bênçãos sem contato físico",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Sabedoria para escolher",
+        "Coragem para recomeçar",
+        "Amizades que acolhem",
+        "Paz para a família"
+      ]
+    },
+    "Eventos especiais:15": {
+      "title": "O Amigo Secreto Relâmpago",
+      "kit": "Pistas gentis para o sorteado",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Uma qualidade que percebi",
+        "Uma atitude que agradeço",
+        "Um desejo para a semana",
+        "Uma palavra de incentivo"
+      ]
+    },
+    "Eventos especiais:17": {
+      "title": "O Cordão da Aliança",
+      "kit": "Nós simbólicos no cordão de mesa",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Primeiro · respeito",
+        "Segundo · cuidado",
+        "Terceiro · compromisso",
+        "Quarto · união"
+      ]
+    },
+    "Eventos especiais:18": {
+      "title": "A Ciranda das Nações / Comunidades",
+      "kit": "Cartões de apresentação cultural",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Localização no mapa",
+        "Uma celebração pesquisada",
+        "Uma comida tradicional",
+        "Uma pergunta sobre o cotidiano"
+      ]
+    },
+    "Eventos especiais:19": {
+      "title": "O Lançamento dos Balões da Esperança",
+      "kit": "Painel de esperança sem soltar balões",
+      "prep": "Variação opcional para substituir a etapa original. Demonstre primeiro, sem exigir contato físico, vendas ou deslocamentos.",
+      "items": [
+        "Desenhe um balão de papel.",
+        "Escreva um desejo para a comunidade.",
+        "Cole no painel coletivo.",
+        "Escolha uma ação que aproxime esse desejo."
+      ]
+    },
+    "Eventos especiais:21": {
+      "title": "Noite Temática de Cores",
+      "kit": "Missões por cor",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Azul · reúna objetos da mesma cor",
+        "Verde · desenhe uma folha",
+        "Amarelo · crie um sol coletivo",
+        "Vermelho · escreva uma atitude de cuidado"
+      ]
+    },
+    "Eventos especiais:22": {
+      "title": "Desafio de Aniversário",
+      "kit": "Cartaz de aniversário",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Uma memória inesquecível",
+        "Uma qualidade da turma",
+        "Um agradecimento coletivo",
+        "Um sonho para o novo ciclo"
+      ]
+    },
+    "Eventos especiais:23": {
+      "title": "Culto ao Ar Livre",
+      "kit": "Placas para o encontro ao ar livre",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Ponto de recepção",
+        "Área de descanso e água",
+        "Espaço de leitura",
+        "Local combinado em caso de chuva"
+      ]
+    },
+    "Eventos especiais:24": {
+      "title": "Gincana de Equipes",
+      "kit": "Provas para equipes",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Montar um quebra-cabeça de seis peças",
+        "Adivinhar três mímicas",
+        "Escrever dez nomes bíblicos",
+        "Criar um lema em cinco palavras"
+      ]
+    },
+    "Eventos especiais:25": {
+      "title": "Noite de Talentos",
+      "kit": "Ficha do apresentador",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Nome escolhido para o palco",
+        "Talento a apresentar",
+        "Tempo de apresentação",
+        "Material que deve estar pronto",
+        "Sinal combinado para terminar"
+      ]
+    },
+    "Eventos especiais:29": {
+      "title": "Noite do Testemunho",
+      "kit": "Perguntas para o relato",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Como era a situação no começo?",
+        "Quem caminhou ao seu lado?",
+        "Onde percebeu uma mudança?",
+        "Que mensagem gostaria de deixar?"
+      ]
+    },
+    "Eventos especiais:30": {
+      "title": "Festival de Jogos",
+      "kit": "Mesas do festival",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Memória com seis pares",
+        "Mímica de animais",
+        "Torre de copos",
+        "Desenho em dupla",
+        "Quiz de cinco perguntas"
+      ]
+    },
+    "Eventos especiais:32": {
+      "title": "Acampamento em Miniatura",
+      "kit": "Acampamento dentro da sala",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Desenhar o mapa da base",
+        "Criar uma bandeira",
+        "Decifrar uma pista",
+        "Contar histórias em roda com lanternas"
+      ]
+    },
+    "Eventos especiais:36": {
+      "title": "Celebração de Conquistas",
+      "kit": "Mural de conquistas",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Uma meta que alcançamos",
+        "Uma pessoa que deu apoio",
+        "Um obstáculo vencido",
+        "Um próximo passo para celebrar"
+      ]
+    },
+    "Eventos especiais:37": {
+      "title": "Noite das Nações",
+      "kit": "Ficha de pesquisa da nação",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "País e capital",
+        "Idiomas falados",
+        "Um lugar de interesse",
+        "Uma expressão cultural com fonte",
+        "Um motivo de oração"
+      ]
+    },
+    "Eventos especiais:38": {
+      "title": "Circuito de Serviço",
+      "kit": "Postos de serviço",
+      "prep": "Entregue as sugestões à equipe responsável antes do evento. Escolha as que combinam com o espaço e o público.",
+      "items": [
+        "Recepção e orientação",
+        "Reabastecimento de materiais",
+        "Organização das mesas",
+        "Coleta de recicláveis",
+        "Conferência final do espaço"
+      ]
+    },
+    "express:Jogos e desafios": {
+      "title": "Palma proibida",
+      "kit": "Rodadas rápidas",
+      "prep": "Use os números como quantidade de palmas. Faça uma pausa entre os sinais.",
+      "items": [
+        "1, 2, 1, 3",
+        "2, 2, 1, 3",
+        "1, 1, 2, 2, 3",
+        "2, 1, 2, 1, 3",
+        "1, 2, 2, 1, 1, 3",
+        "2, 1, 1, 2, 2, 3"
+      ]
+    },
+    "express:Integração": {
+      "title": "Conexão em três palavras",
+      "kit": "Rodadas rápidas",
+      "prep": "Escolha um tema e peça três exemplos por participante.",
+      "items": [
+        "Três comidas",
+        "Três brincadeiras",
+        "Três lugares",
+        "Três animais",
+        "Três esportes",
+        "Três assuntos favoritos"
+      ]
+    },
+    "express:Com a Bíblia": {
+      "title": "Quem sou eu em três pistas",
+      "kit": "Rodadas rápidas",
+      "prep": "Leia uma pista de cada vez antes de revelar o personagem.",
+      "items": [
+        "Cesto, princesa, êxodo → Moisés",
+        "Arca, chuva, arco-íris → Noé",
+        "Palácio, jejum, rainha → Ester",
+        "Poço, sonhos, Egito → José",
+        "Pescador, águas, galo → Pedro",
+        "Tenda, estrada de Damasco, cartas → Paulo"
+      ]
+    },
+    "express:Descontração": {
+      "title": "Dublagem relâmpago",
+      "kit": "Rodadas rápidas",
+      "prep": "Mostre a situação a quem fará a mímica e deixe a dupla improvisar a voz.",
+      "items": [
+        "O embrulho começa a miar.",
+        "O presente pede um abraço.",
+        "A caixa flutua até o teto.",
+        "Um sapato pede o outro pé.",
+        "O laço não para de crescer.",
+        "O papel de presente conta piadas."
+      ]
+    },
+    "express:Reflexão": {
+      "title": "Um gesto para hoje",
+      "kit": "Rodadas rápidas",
+      "prep": "Escolha uma ação possível para hoje. Não é preciso revelar o nome de quem será beneficiado.",
+      "items": [
+        "Mandar uma mensagem de gratidão",
+        "Ouvir sem mexer no celular",
+        "Convidar alguém que chegou sozinho",
+        "Reconhecer o esforço de um colega",
+        "Ajudar a guardar o material",
+        "Pedir desculpas por uma interrupção"
+      ]
+    }
+  },
+  "rounds": {
+    "Descontração:3": [
+      "Beto bate botas brancas no banco baixo.",
+      "Cinco cintos cinza cercam seis caixas.",
+      "Dora dobra doze dados dourados.",
+      "Fábio frita fatias finas de fruta fria.",
+      "Guto guarda gotas grossas na garrafa grande.",
+      "Lia lê listas lilases à luz da lua.",
+      "Mila mistura milho miúdo na mesma medida.",
+      "Nove navios novos navegam na neblina.",
+      "Paulo pinta portas pretas para Pedro.",
+      "Rita rala rabanetes redondos rapidamente.",
+      "Sofia separa sete sacos secos de sementes.",
+      "Tati troca três trincos tortos da janela.",
+      "Vivi vende vinte vasos verdes na varanda.",
+      "Zeca zela pelos zíperes azuis de Zilda.",
+      "Bruna borda brasões brilhantes no braço da blusa.",
+      "Clara carrega quatro caixas claras de clips.",
+      "Priscila prende pratos prateados na prateleira preta.",
+      "Três tratores trêmulos transportam trigo triturado.",
+      "Cris cria croquis com quatro cores claras.",
+      "Grilo grisalho grita grosso na grama grande."
+    ],
+    "Descontração:0": [
+      "Olhe para cima.",
+      "Olhe para baixo.",
+      "Abra as mãos.",
+      "Feche as mãos.",
+      "Aponte à esquerda.",
+      "Aponte à direita.",
+      "Aproxime as palmas.",
+      "Afaste as palmas.",
+      "Levante as sobrancelhas.",
+      "Abaixe as sobrancelhas.",
+      "Faça um gesto bem lento.",
+      "Faça um gesto bem rápido."
+    ],
+    "Descontração:1": [
+      "Guardar um guarda-chuva molhado",
+      "Acordar e procurar o chinelo",
+      "Tirar uma foto de um gato inquieto",
+      "Desembrulhar um ovo de chocolate",
+      "Lançar uma pipa e soltar linha",
+      "Medir uma parede com passos",
+      "Tentar dobrar um mapa gigante",
+      "Plantar uma flor e regar",
+      "Tirar areia de um tênis",
+      "Pintar uma parede e sujar o nariz"
+    ],
+    "Descontração:2": [
+      "Um despertador tentando dormir",
+      "Uma nuvem pedindo guarda-chuva",
+      "Um pinguim vendendo ventiladores",
+      "Uma geladeira reclamando do frio",
+      "Uma árvore procurando sombra",
+      "Um espelho ensaiando poses sozinho",
+      "Uma mala com medo de viajar",
+      "Um calendário atrasado para ontem",
+      "Um sapato aprendendo a andar",
+      "Uma bússola pedindo informações",
+      "Um peixe dando aula de bicicleta",
+      "Uma formiga narrando uma corrida de elefantes"
+    ],
+    "Descontração:15": [
+      "Abridor de latas",
+      "Máquina de costura",
+      "Bomba de encher pneu",
+      "Escova de dentes elétrica",
+      "Câmera instantânea",
+      "Liquidificador",
+      "Binóculo",
+      "Grampeador",
+      "Controle de videogame",
+      "Ventilador de mesa",
+      "Zíper de mochila",
+      "Fone de ouvido"
+    ],
+    "Integração:15": [
+      "Montar uma barraca na chuva",
+      "Trocar a corda de um violão",
+      "Empacotar um vaso de flores",
+      "Desenrolar uma mangueira",
+      "Procurar o controle no sofá",
+      "Tentar fechar uma mala cheia",
+      "Desenhar uma estrela na areia",
+      "Treinar um goleiro imaginário",
+      "Amarrar um tênis com luvas",
+      "Equilibrar pratos numa bandeja"
+    ],
+    "Com a Bíblia:29": [
+      "👶🧺🌊👑 → Moisés no cesto",
+      "🧥🌈💭🇪🇬 → José e seus sonhos",
+      "🌊🚶‍♂️🚶‍♀️🏜️ → travessia do mar em Êxodo",
+      "🏙️🎺🧱⬇️ → queda das muralhas de Jericó",
+      "🔥🔥🔥👥👤👤 → quatro figuras na fornalha",
+      "🐓3️⃣😭 → negações de Pedro",
+      "🩹🫏🏨 → bom samaritano",
+      "🐑🔍🎉 → ovelha perdida",
+      "💧🏺🍇💒 → casamento em Caná",
+      "🏠🪨🌧️💨 → casa sobre a rocha",
+      "👣🫗🧺 → Jesus lava os pés dos discípulos",
+      "🧑‍🌾🌱🪨🌾 → parábola do semeador"
+    ],
+    "Com a Bíblia:16": [
+      "Quantas voltas deram em Jericó no sétimo dia? → 7, Josué 6:15",
+      "Quantos leprosos foram curados em Lucas 17:12–14? → 10",
+      "Quantos deles voltaram para agradecer? → 1, Lucas 17:15–18",
+      "Quantas talhas havia em Caná? → 6, João 2:6",
+      "Quantos peixes a rede continha em João 21:11? → 153",
+      "Quantas moedas a mulher possuía antes de perder uma? → 10, Lucas 15:8",
+      "Quantas ovelhas ficaram no deserto? → 99, Lucas 15:4",
+      "Quantos irmãos de Davi passaram diante de Samuel em 1 Samuel 16:10? → 7",
+      "Quantos homens Gideão manteve em Juízes 7:7? → 300",
+      "Quantos anos Jesus tinha na viagem de Lucas 2:42? → 12"
+    ],
+    "Jogos e desafios:26": [
+      "Biblioteca · livro, ler, silêncio",
+      "Bicicleta · roda, pedal, guidão",
+      "Pipoca · milho, cinema, estourar",
+      "Montanha · alto, subir, pedra",
+      "Guarda-chuva · água, abrir, molhar",
+      "Cadeira · sentar, pernas, encosto",
+      "Janela · vidro, vento, abrir",
+      "Cachorro · latir, osso, animal",
+      "Espelho · reflexo, rosto, vidro",
+      "Foguete · espaço, lua, viajar",
+      "Caderno · folha, escrever, escola",
+      "Bolo · festa, forno, aniversário"
+    ],
+    "Jogos e desafios:31": [
+      "Qual é o triplo de 12? A 24, B 36, C 48 → B",
+      "Que fruta cresce em cachos na videira? A Uva, B Manga, C Pera → A",
+      "Qual é a metade de 90? A 30, B 40, C 45 → C",
+      "Quem era irmão de Marta e Maria? A Lázaro, B Felipe, C João → A",
+      "Qual destes é um mamífero? A Tubarão, B Baleia, C Sardinha → B",
+      "Que livro vem depois de Êxodo? A Josué, B Números, C Levítico → C",
+      "Qual medida indica tempo? A Minuto, B Metro, C Litro → A",
+      "Quantas horas há em dois dias? A 24, B 48, C 72 → B",
+      "Qual destes é um continente? A Brasil, B Chile, C África → C",
+      "Qual destes é um instrumento de cordas? A Violino, B Tambor, C Flauta → A"
+    ],
+    "Jogos e desafios:28": [
+      "Formar uma letra com os braços",
+      "Fazer uma lista de oito profissões",
+      "Dobrar um avião de papel",
+      "Nomear seis cidades brasileiras",
+      "Ordenar cinco objetos por tamanho",
+      "Criar quatro rimas com coração",
+      "Encontrar três formas circulares",
+      "Fazer uma frase usando ponte, sol e caminho",
+      "Organizar uma fila pelo mês de aniversário",
+      "Criar uma cena muda com começo e fim"
+    ],
+    "Quebra-gelo:44": [
+      "Se a segunda-feira fosse uma comida, qual seria?",
+      "Que profissão teria um dragão aposentado?",
+      "Se sua sombra escolhesse um hobby, qual seria?",
+      "Que conselho uma formiga daria a um gigante?",
+      "Como seria uma escola para animais?",
+      "Que superpoder seria inútil no deserto?",
+      "Qual seria a primeira regra de uma cidade flutuante?",
+      "O que guardaria num bolso sem fundo?",
+      "Qual barulho trocaria por uma risada?",
+      "Se pudesse dar nome a uma estrela, qual escolheria?"
+    ],
+    "Conversas e conexões:34": [
+      "Como você percebe que precisa desacelerar?",
+      "Qual valor aprendeu observando alguém?",
+      "Quando mudar de ideia foi uma vitória?",
+      "Que tipo de apoio faz diferença em dias comuns?",
+      "Como reconhecer que uma meta precisa mudar?",
+      "O que dá sentido a uma tarefa pequena?",
+      "Como você percebe que cresceu no último ano?",
+      "Que pergunta gostaria de fazer a si mesmo no futuro?"
+    ]
+  }
+}
