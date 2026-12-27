@@ -55,10 +55,10 @@ function checkSound(file:File){
 }
 
 type Track={id:string; title:string; path?:string; url?:string};
-export function DynamicPlayer({user,planned}:{user:string;planned?:number}){
+export function DynamicPlayer({user,planned,song,pin}:{user:string;planned?:number;song?:{id:string;title:string};pin?:(song:{id:string;title:string})=>void}){
   const main=usePlayer();
   const [open,expand]=useState(false);
-  const songs=useQuery({...songsQuery,enabled:open});
+  const songs=useQuery({...songsQuery,enabled:open||!!(song&&!moods.some((_,i)=>String(i)===song.id))});
   const [files,add]=useState<Track[]>([]);
   const tracks:Track[]=[...moods.map((title,i)=>({title,id:String(i)})),...files];
   for(const s of songs.data??[]){
@@ -221,9 +221,11 @@ export function DynamicPlayer({user,planned}:{user:string;planned?:number}){
     adjust(auto&&suspense?target*.15:target);
   },[target,auto,suspense]);
   const saved=stars.includes(track.id);
+  const linked=song?tracks.find(t=>t.id===song.id):undefined;
   const cell="rounded-lg bg-white/15 px-2 py-2 active:bg-white/30 aria-pressed:bg-blue-600";
   return <section aria-label="Música de fundo" className="mb-3 rounded-2xl bg-gradient-to-br from-blue-950 to-blue-800 p-2 text-xs text-white">
-    {planned!==undefined && planned>=0 && planned<moods.length && <button type="button" className="mb-2 min-h-11 w-full rounded-xl bg-white/15 p-2 font-bold" onClick={()=>void play(tracks[planned],true)}>Tocar fundo do roteiro · {moods[planned]}</button>}
+    {song&&<button type="button" disabled={!linked} className="mb-2 min-h-11 w-full rounded-xl bg-white/15 p-2 font-bold disabled:opacity-60" onClick={()=>linked&&void play(linked,true)}>{linked?"Tocar música do roteiro":songs.isLoading?"Carregando música":"Música indisponível"} · {song.title}</button>}
+    {!song&&planned!==undefined && planned>=0 && planned<moods.length && <button type="button" className="mb-2 min-h-11 w-full rounded-xl bg-white/15 p-2 font-bold" onClick={()=>void play(tracks[planned],true)}>Tocar fundo do roteiro · {moods[planned]}</button>}
     <audio ref={bg} loop={repeat} onEnded={()=>next(1)}/>
     <audio ref={fx}/><audio ref={clock} loop/>
     <div className="flex items-center gap-1">
@@ -238,6 +240,7 @@ export function DynamicPlayer({user,planned}:{user:string;planned?:number}){
     </div>
     {warning&&<p role="alert">{warning}</p>}
     {open&&<div className="mt-2 space-y-2">
+      {pin&&<button type="button" className="min-h-11 w-full rounded-xl bg-blue-700 p-2" disabled={!!track.url} onClick={()=>pin({id:track.id,title:track.title})}>{track.url?"Para salvar, use uma faixa da biblioteca":"Vincular à etapa atual · "+track.title}</button>}
       <div className="flex items-center gap-2">
         <select aria-label="Escolher música" className="min-w-0 flex-1 rounded-lg bg-blue-950 p-2" value={track.id} onChange={e=>void play(tracks.find(t=>t.id===e.target.value)!,true)}>
           {[...tracks].sort((a,b)=>Number(stars.includes(b.id))-Number(stars.includes(a.id))).map(t=><option key={t.id} value={t.id}>{stars.includes(t.id)?"♥ ":""}{t.title}</option>)}

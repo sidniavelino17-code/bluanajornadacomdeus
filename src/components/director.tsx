@@ -7,7 +7,7 @@ import {families,levels,size,variation,draw,escapeText as esc,type Card} from "@
 
 type Activity={key:string;title:string;category:string;time:string;people:string;materials:string;goal:string;steps:string[];tip:string;free?:string};
 type Kit={kit:string;prep:string;items:string[]};
-type Step={label:string;game?:string;track:number;minutes:number};
+type Step={song?:{id:string;title:string};label:string;game?:string;track:number;minutes:number};
 type State={stars:string[];used:string[];log:{key:string;at:number}[];plan:Step[];cursor:number};
 const empty:State={stars:[],used:[],log:[],plan:[],cursor:0};
 const field="w-full min-w-0 min-h-11 rounded-xl border bg-background px-3 py-2 text-base";
@@ -104,6 +104,17 @@ export function Director({games,getKit,meeting,user,finish}:{games:Activity[];ge
     set(old=>old.used.includes(c.id)?old:{...old,used:[...old.used,c.id]});
     if(!full)top.current?.scrollTo?.(0,0);
   }
+  const [style,adapt]=useState(0);
+  const formats=[
+    "Leia o cartão e peça um exemplo ao grupo antes de seguir a regra original.",
+    "Em duplas, um participante lê e o outro explica como usar este cartão. Depois troquem os papéis.",
+    "Duas equipes propõem maneiras de usar o cartão. Cada uma tem um minuto para apresentar sua ideia.",
+    "O grupo recebe o cartão e cria uma versão sem objetos. Uma pessoa explica e outra demonstra."
+  ];
+  function adaptActivity(){
+    const c=draw(pool,s.used);
+    if(c)view({...c,question:c.question+" — "+formats[style]});
+  }
   function next(){const c=draw(pool,s.used);if(c)view(c)}
   function add(step:Step){
     set(old=>({...old,plan:[...old.plan,step]}));say("Adicionado ao roteiro · "+step.label);
@@ -178,7 +189,7 @@ export function Director({games,getKit,meeting,user,finish}:{games:Activity[];ge
           {tab===2&&<>
             <div className={box}><b>Meu roteiro · {s.plan.reduce((t,p)=>t+p.minutes,0)} min</b>
             {s.plan.map((p,i)=><div key={i} className="border-t pt-2">
-              <button className="w-full py-2 text-left font-medium" onClick={()=>start(i)}>{i+1}. {p.label} · {p.minutes} min {i===s.cursor?"• atual":""}<small className="block text-primary">{moods[p.track]||"Sem fundo"}</small></button>
+              <button className="w-full py-2 text-left font-medium" onClick={()=>start(i)}>{i+1}. {p.label} · {p.minutes} min {i===s.cursor?"• atual":""}<small className="block text-primary">{p.song?.title||moods[p.track]||"Sem fundo"}</small></button>
               <div className={row}>
                 <button className={btn} disabled={!i} aria-label="Subir etapa" onClick={()=>move(i,i-1)}><ChevronUp/></button>
                 <button className={btn} disabled={i===s.plan.length-1} aria-label="Descer etapa" onClick={()=>move(i,i+1)}><ChevronDown/></button>
@@ -210,13 +221,24 @@ export function Director({games,getKit,meeting,user,finish}:{games:Activity[];ge
               {quick&&chosen&&<button className={btn} onClick={()=>start(s.cursor)}>Voltar ao roteiro</button>}
             </div>
             <h2 className="text-xl font-bold">{active?.title||chosen?.label||"Escolha uma brincadeira ou monte um roteiro"}</h2>
-            <DynamicPlayer user={user} planned={quick?undefined:chosen?.track}/>
+            <DynamicPlayer user={user} planned={quick?undefined:chosen?.track} song={quick?undefined:chosen?.song}
+              pin={!quick&&chosen?song=>{
+                set(old=>({...old,plan:old.plan.map((p,i)=>i===old.cursor?{...p,song}:p)}));
+                say("Música vinculada · "+song.title);
+              }:undefined}/>
+            {!quick&&chosen&&<p className="text-xs text-muted-foreground">Abra Música de fundo para vincular uma faixa da biblioteca à etapa. Toque no título do roteiro para iniciar o som.</p>}
             <Timer key={quick||s.cursor+":"+chosen?.minutes} initial={quick?(quick.startsWith("express:")?120:300):(chosen?.minutes??1)*60}/>
             <details className={box}><summary className="cursor-pointer font-bold">Equipes, sorteio, placar e classificação</summary><Tools central/></details>
             {active&&<div className={box}>
               <p>{active.goal}</p><p>{active.people} · {active.time}</p>
               <p><b>Materiais</b> · {active.materials}</p>
               {getKit(active)&&<><p>{getKit(active)?.prep}</p>{drawBar}
+              <div className={row}>
+                <select className={field} aria-label="Formato da variação" value={style} onChange={e=>adapt(+e.target.value)}>
+                  {["Exemplo em grupo","Duplas","Equipes","Sem objetos"].map((x,i)=><option key={i} value={i}>{x}</option>)}
+                </select>
+                <button className={btn} disabled={!left} onClick={adaptActivity}>Gerar variação desta brincadeira</button>
+              </div>
               <details><summary className="cursor-pointer py-2">Todos os cartões</summary>{source.map(c=><button key={c.id} className="block w-full border-t py-3 text-left" onClick={()=>view(c)}>{c.question}</button>)}</details></>}
               {active.steps.map((x,i)=><p key={i}>{x}</p>)}<p className="text-primary">{active.tip}</p>
             </div>}
