@@ -55,7 +55,7 @@ function checkSound(file:File){
 }
 
 type Track={id:string; title:string; path?:string; url?:string};
-export function DynamicPlayer({user}:{user:string}){
+export function DynamicPlayer({user,planned}:{user:string;planned?:number}){
   const main=usePlayer();
   const [open,expand]=useState(false);
   const songs=useQuery({...songsQuery,enabled:open});
@@ -223,6 +223,7 @@ export function DynamicPlayer({user}:{user:string}){
   const saved=stars.includes(track.id);
   const cell="rounded-lg bg-white/15 px-2 py-2 active:bg-white/30 aria-pressed:bg-blue-600";
   return <section aria-label="Música de fundo" className="mb-3 rounded-2xl bg-gradient-to-br from-blue-950 to-blue-800 p-2 text-xs text-white">
+    {planned!==undefined && planned>=0 && planned<moods.length && <button type="button" className="mb-2 min-h-11 w-full rounded-xl bg-white/15 p-2 font-bold" onClick={()=>void play(tracks[planned],true)}>Tocar fundo do roteiro · {moods[planned]}</button>}
     <audio ref={bg} loop={repeat} onEnded={()=>next(1)}/>
     <audio ref={fx}/><audio ref={clock} loop/>
     <div className="flex items-center gap-1">
@@ -292,3 +293,4 @@ export function DynamicPlayer({user}:{user:string}){
     </div>}
   </section>
 }
+
