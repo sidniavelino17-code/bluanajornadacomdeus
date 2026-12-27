@@ -1,3 +1,4 @@
+import { RetroOnline } from "./retro-online";
 import { useEffect, useState } from "react";
 import { Gamepad2, Lock, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,11 +44,13 @@ export function Retro({ email, onPlay }: { email: string; onPlay: () => void }) 
 
 function Gate({ storageKey, onPlay }: { storageKey: string; onPlay: () => void }) {
   const [unlocked, unlock] = useState(false);
+  const [online, setOnline] = useState<RetroGame | null>(null);
   const [game, setGame] = useState<RetroGame | null>(null);
   if (!unlocked) return <PasswordForm storageKey={storageKey} onSuccess={() => unlock(true)} />;
+  if (online) return <RetroOnline game={online} back={()=>setOnline(null)} onPlay={onPlay}/>;
   if (game) return <RetroConsole game={game} owner={storageKey} onBack={() => setGame(null)} />;
   return <div className="grid gap-3">
-    <Library storageKey={storageKey} play={item => { onPlay(); setGame(item); }} />
+    <Library online={setOnline} storageKey={storageKey} play={item => { onPlay(); setGame(item); }} />
     <details className="rounded-xl border p-3">
       <summary className="cursor-pointer">Alterar senha</summary>
       <PasswordForm storageKey={storageKey} changing onSuccess={() => unlock(false)} />
@@ -122,7 +125,7 @@ function PasswordForm({ storageKey, changing = false, onSuccess }: {
   </form>;
 }
 
-function Library({ storageKey, play }: { storageKey: string; play: (game: RetroGame) => void }) {
+function Library({ storageKey, play, online }: { online: (game: RetroGame) => void; storageKey: string; play: (game: RetroGame) => void }) {
   const [games, setGames] = useState<RetroGame[]>([]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(true);
@@ -169,6 +172,7 @@ function Library({ storageKey, play }: { storageKey: string; play: (game: RetroG
           void change(() => removeGame(storageKey, item.id), "Jogo removido.");
         }
       }}><Trash2 /></Button>
+      <Button className="col-span-2" variant="outline" disabled={busy} onClick={()=>online(item)}>Online · 2 jogadores</Button>
     </div>)}
     <a className="text-xs text-muted-foreground underline" target="_blank" rel="noreferrer" href="https://github.com/wasm-gaming/mGBA-wasm">mGBA · Código-fonte e licença MPL 2.0</a>
   </div>;
