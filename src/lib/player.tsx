@@ -112,7 +112,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress>({ currentTime: 0, duration: 0 });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Keep the queue, index and variant intact while the same audio element plays a shortcut.
-  const prayerSessionRef = useRef<{ position: number; wasPlaying: boolean } | null>(null);
+  const prayerSessionRef = useRef<{ position: number; wasPlaying: boolean; duration: number } | null>(null);
   const originalLevel = useRef<{volume: number; muted: boolean} | null>(null);
   const manualMeeting = useRef<string | null>(null);
   const setManualMeeting = useCallback((id: string | null) => { manualMeeting.current = id; }, []);
@@ -400,6 +400,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       prayerSessionRef.current ??= {
         position: isReal(audio) ? audio.currentTime : 0,
         wasPlaying: isReal(audio) && !audio.paused,
+        duration: Number.isFinite(audio.duration) ? audio.duration : 0,
       };
       audio.pause();
       update({ prayerBackground: song, isPlaying: false, miniPlayerHidden: false });
@@ -615,7 +616,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       const wasPlaying = isReal(audio) && !audio.paused;
       const previous = s.variant;
-      const originalPosition = isReal(audio) ? audio.currentTime : 0;
+      let originalPosition = isReal(audio) ? audio.currentTime : 0;
       const switchId = ++switchRef.current;
       tokenRef.current++;
       switchingRef.current = true;
@@ -634,6 +635,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           }
           if (switchId !== switchRef.current) return;
 
+          originalPosition = isReal(audio) ? audio.currentTime : originalPosition;
           if (variant === "refrao") beforeChorusRef.current = originalPosition;
           const position = variantPosition(
             previous,
@@ -699,13 +701,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const seek = useCallback((seconds: number) => {
     const audio = audioRef.current;
     if (!audio || !isReal(audio) || !Number.isFinite(seconds)) return;
-    const duration = prayerSessionRef.current ? progress.duration : audio.duration;
+    const duration = prayerSessionRef.current ? prayerSessionRef.current.duration : audio.duration;
     const position = Math.max(0, Number.isFinite(duration) && duration > 0 ? Math.min(seconds, duration) : seconds);
     if (prayerSessionRef.current) prayerSessionRef.current.position = position;
     else if (audio.readyState > 0) audio.currentTime = position;
     else return;
     setProgress((p) => ({ ...p, currentTime: position }));
-  }, [progress.duration]);
+  }, []);
 
   const removeFromQueue = useCallback(
     (index: number) => {
