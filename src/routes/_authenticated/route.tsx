@@ -1,3 +1,7 @@
+import { DashboardProvider, useDashboard } from "@/components/dashboard";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { PartyPopper, Menu } from "lucide-react";
+import { useState } from "react";
 import {StudioProvider,useStudio} from "@/components/studio-store";
 import { Appearance, useLook } from "@/components/appearance";
 import { Link, Outlet, createFileRoute, redirect, useLocation } from "@tanstack/react-router";
@@ -38,19 +42,32 @@ const DESKTOP_NAV = [
 
 function AppLayout(){
   const {studioUserId}=Route.useRouteContext();
-  return <StudioProvider key={studioUserId} id={studioUserId}><Frame/></StudioProvider>
+  return <StudioProvider key={studioUserId} id={studioUserId}><DashboardProvider id={studioUserId}><Frame/></DashboardProvider></StudioProvider>
 }
+const mobile = [
+  { to: "/", label: "Início", icon: Home, exact: true },
+  { to: "/biblioteca", label: "Música", icon: Library, exact: false },
+  { to: "/assistente", label: "Criar", icon: Sparkles, exact: true },
+  { to: "/agenda", label: "Reunião", icon: CalendarDays, exact: true },
+] as const;
+
 function Frame() {
+  const {prefs}=useDashboard();
+  const [more, setMore]=useState(false);
   const {a:{look}}=useStudio();
   const { pathname } = useLocation();
   const {userEmail}=Route.useRouteContext();
   const visual=useLook(userEmail);
   const tabs=visual.look.order.map(i=>NAV[i]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to));
+  const standard = visual.look.order.join() === "0,1,2,3,4,5";
+  const bottom = standard ? mobile.filter(x=>x.to==="/" || !look.hidden.includes(x.to)) : tabs;
+  const menu = [...DESKTOP_NAV, {to:"/dinamicas" as const, label:"Brincadeiras", icon:PartyPopper, exact:true}]
+    .filter(x=>x.to==="/" || x.to==="/ajustes" || !look.hidden.includes(x.to));
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
     <PlayerProvider>
       <RecorderProvider>
-        <div className="blu-shell min-h-dvh bg-background">
+        <div data-mode={prefs.mode} className="blu-shell min-h-dvh bg-background">
           <header className={pulpit ? "hidden" : "sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl"}>
             <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
               <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Bluana, início">
@@ -61,9 +78,9 @@ function Frame() {
                 </span>
               </Link>
               <nav aria-label="Principal" className="hidden min-w-0 overflow-x-auto whitespace-nowrap items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
-                <a href="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                <Link to="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
-                </a>
+                </Link>
                 {(visual.look.order.join() === "0,1,2,3,4,5" ? DESKTOP_NAV : [...tabs, ...DESKTOP_NAV.slice(5,7)]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to)).map((item) => (
                   <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                     className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -98,16 +115,33 @@ function Frame() {
 
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
-          <nav style={{gridTemplateColumns:"repeat("+tabs.length+",minmax(0,1fr))"}} aria-label="Navegação inferior"
+          <nav style={{gridTemplateColumns:"repeat("+(bottom.length+Number(standard))+",minmax(0,1fr))"}} aria-label="Navegação inferior"
             className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
-            {tabs.map((item) => (
+            {bottom.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
-                className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
+                data-create={item.to==="/assistente" || undefined} className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
                 activeProps={{ className: "text-primary" }}>
                 <item.icon className="size-5 shrink-0" aria-hidden="true" />
                 <span className="max-w-full px-0.5 text-center leading-tight line-clamp-2 [overflow-wrap:anywhere]">{look.labels[item.to]||item.label}</span>
               </Link>
             ))}
+            {standard && <Dialog open={more} onOpenChange={setMore}>
+              <DialogTrigger asChild>
+                <button className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground">
+                  <Menu className="size-5" />Mais
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-h-[80dvh] overflow-y-auto">
+                <DialogTitle>Mais ferramentas</DialogTitle>
+                <DialogDescription>Escolha uma área do BluAna.</DialogDescription>
+                <div className="grid grid-cols-2 gap-2">
+                  {menu.map(item=><Link key={item.to} to={item.to} onClick={()=>setMore(false)}
+                    className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border bg-card p-2 text-center text-sm font-medium [overflow-wrap:anywhere]">
+                    <item.icon className="size-5 text-primary" />{look.labels[item.to]||item.label}
+                  </Link>)}
+                </div>
+              </DialogContent>
+            </Dialog>}
           </nav>
         </div>
       </RecorderProvider>

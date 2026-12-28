@@ -1,17 +1,21 @@
-import {HomeStudio} from "@/components/studio-ui";
-import {useStudio} from "@/components/studio-store";
+import { useEffect, useState } from "react";
+import { HomeStudio } from "@/components/studio-ui";
+import { useStudio } from "@/components/studio-store";
+import { useDashboard } from "@/components/dashboard";
+import { usePlayer } from "@/lib/player";
+import { dayName, modes, layout, move, toggle, type Mode, type Layout, type Widget } from "@/lib/dashboard";
+import { MEETINGS } from "@/lib/meetings";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
-  BookHeart, BookOpen, BookOpenText, CalendarDays, CheckCircle2, ChevronRight, Disc3,
-  Library, Mic2, Music2, NotebookPen, PartyPopper, Sparkles,
+  BookHeart, BookOpen, BookOpenText, CalendarDays, ChevronRight, Disc3,
+  ArrowUp, ArrowDown, Music2, NotebookPen, PartyPopper, Sparkles, SlidersHorizontal, Moon,
 } from "lucide-react";
-
-import { Logo } from "@/components/brand";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { pageHead } from "@/lib/head";
 import { songsQuery } from "@/lib/library";
-import { cn } from "@/lib/utils";
+
+
 
 export const Route = createFileRoute("/_authenticated/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(songsQuery),
@@ -21,118 +25,136 @@ export const Route = createFileRoute("/_authenticated/")({
   notFoundComponent: RouteNotFound,
 });
 
-const shortcuts = [
-  { to: "/agenda" as const, label: "Reuniões", detail: "Agenda e programação", icon: CalendarDays, tone: "text-sky-300", glow: "from-sky-500/25" },
-  { to: "/biblioteca" as const, label: "Biblioteca", detail: "Músicas cadastradas", icon: Music2, tone: "text-blue-300", glow: "from-blue-500/25" },
-  { to: "/tocando" as const, label: "Tocando", detail: "Reprodução musical", icon: Disc3, tone: "text-indigo-300", glow: "from-indigo-500/25" },
-  { to: "/mensagens" as const, label: "Palavra", detail: "Roteiros e anotações", icon: NotebookPen, tone: "text-violet-300", glow: "from-violet-500/25" },
-  { to: "/biblia" as const, label: "Bíblia", detail: "Leitura e referências", icon: BookOpen, tone: "text-cyan-300", glow: "from-cyan-500/25" },
-  { to: "/dicas-de-fe" as const, label: "Dicas de Fé", detail: "50 dicas para a sua fé", icon: BookOpenText, tone: "text-amber-300", glow: "from-amber-500/20" },
-  { to: "/dinamicas" as const, label: "Dinâmicas e Brincadeiras", detail: "Quebra-gelo, jogos e dinâmicas bíblicas", icon: PartyPopper, tone: "text-fuchsia-300", glow: "from-fuchsia-500/25" },
-];
+const cards = {
+  agenda: { to: "/agenda", label: "Reuniões", icon: CalendarDays, detail: "Agenda e roteiros" },
+  biblioteca: { to: "/biblioteca", label: "Biblioteca", icon: Music2, detail: "Suas músicas" },
+  player: { to: "/tocando", label: "Player", icon: Disc3, detail: "Abrir o player" },
+  mensagens: { to: "/mensagens", label: "Palavra", icon: NotebookPen, detail: "Roteiros e anotações" },
+  biblia: { to: "/biblia", label: "Bíblia", icon: BookOpen, detail: "Leitura e referências" },
+  dicas: { to: "/dicas-de-fe", label: "Dicas de fé", icon: BookOpenText, detail: "50 dicas para a sua fé" },
+  dinamicas: { to: "/dinamicas", label: "Brincadeiras", icon: PartyPopper, detail: "Dinâmicas e materiais reserva" },
+  criar: { to: "/assistente", label: "Assistente", icon: Sparkles, detail: "Criar e planejar com IA" },
+} as const;
+const icons = { Reunião: CalendarDays, Música: Music2, Dinâmicas: PartyPopper,
+  Espiritual: BookOpen, Criador: Sparkles, Noturno: Moon };
 
 function Home() {
-  const {a:{look}}=useStudio();
+  const { a: { look, items } } = useStudio();
   const { data: songs } = useSuspenseQuery(songsQuery);
-  const totalMeetingSongs = songs.length;
-
+  const { prefs, save, failed } = useDashboard();
+  const { mode, layouts } = prefs;
+  const current = layouts[mode] ?? layout(mode);
+  const [editing, edit] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+  const today = MEETINGS.filter(m => m.day === dayName(now));
+  const player = usePlayer();
+  const song = player.prayerBackground ?? player.current;
+  const available = current.order.filter(id => !look.hidden.includes(cards[id].to));
+  const visible = available.filter(id => !current.hidden.includes(id));
+  const title = (id: Widget) => look.labels[cards[id].to] || cards[id].label;
+  const detail = (id: Widget) => {
+    if (id === "agenda") return today.map(m => m.name).join(" · ") || cards.agenda.detail;
+    if (id === "biblioteca") return songs.length === 1 ? "1 música" : songs.length + " músicas";
+    if (id === "player" && song) return song.title;
+    if (id === "criar" && items.length) return "Estúdio · " + items.length + (items.length === 1 ? " item" : " itens");
+    return cards[id].detail;
+  };
+  const featured = mode === "Música" && !layouts.Música && !song && visible.includes("biblioteca") && visible[0] === "player"
+    ? "biblioteca" : visible[0];
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+  function change(next: Layout) {
+    save({ mode, layouts: { ...layouts, [mode]: next } });
+  }
+  function select(next: Mode) {
+    save({ mode: next, layouts });
+  }
+  const control = "grid size-10 shrink-0 place-items-center rounded-xl border disabled:opacity-30";
   return (
-    <div className="blu-home mx-auto max-w-6xl space-y-7 rounded-3xl" style={look.background?{backgroundImage:"linear-gradient(#041129aa,#041129aa),url("+look.background+")",backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
-      <div className="blu-home-studio"><HomeStudio first/></div>
-      <section className="blu-home-hero relative isolate overflow-hidden rounded-[1.75rem] border border-primary/35 bg-gradient-to-br from-[#071b45] via-[#07132f] to-[#030817] p-6 shadow-[0_18px_60px_-28px_rgba(0,120,255,.55)] sm:p-9">
-        <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-blue-600/25 blur-3xl" />
-        <div aria-hidden="true" className="absolute -bottom-24 left-1/3 -z-10 size-64 rounded-full bg-cyan-500/15 blur-3xl" />
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-cyan-300 sm:text-sm">
-          <Sparkles className="size-4" /> Bem-vindo ao BluAna — V17
+    <div className="blu-home mx-auto max-w-6xl space-y-5 rounded-3xl [overflow-wrap:anywhere]"
+      style={look.background ? { backgroundImage: "linear-gradient(#041129aa,#041129aa),url("+look.background+")", backgroundSize:"cover", backgroundPosition:"center" } : undefined}>
+      <section className="blu-home-hero blu-focus relative isolate overflow-hidden rounded-[1.75rem] border border-blue-400/30 p-5 text-white sm:p-8">
+        <div aria-hidden="true" className="blu-orbit" />
+        <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-cyan-100">
+          {greeting} · {now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"})}
         </div>
-        <h1 className="mt-4 max-w-2xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-          Tudo em um <span className="bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text italic text-transparent">só lugar.</span>
+        <div className="mt-4 text-xs font-bold uppercase tracking-widest text-cyan-300">
+          {featured === "agenda" ? "Reunião de hoje" : featured === "player" && song ?
+            (player.prayerBackground ? "Fundo rápido" : player.isPlaying ? "Tocando agora" : "Em pausa") : "Modo " + mode}
+        </div>
+        <h1 className="mt-1 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+          {featured === "agenda" ? today[0]?.name ?? "Agenda" : featured === "player" && song ? song.title : featured ? title(featured) : "BluAna"}
         </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-blue-100/90 sm:text-lg">
-          Organize, prepare e conduza suas reuniões com mais praticidade.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link to="/agenda" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-blue-950/40 transition-transform hover:-translate-y-0.5">
-            Abrir agenda <ChevronRight className="size-4" />
-          </Link>
-          <a href="/assistente" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-5 py-2.5 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-300/20">
-            <Sparkles className="size-4" /> Assistente IA
-          </a>
-          <span className="inline-flex items-center gap-2 text-xs text-blue-100/75">
-            <Music2 className="size-4" /> {totalMeetingSongs} {totalMeetingSongs === 1 ? "música cadastrada" : "músicas cadastradas"}
-          </span>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {featured === "agenda" && today.length ? today.map((m,i) =>
+            <Link key={m.id} to="/reuniao/$meetingId" params={{meetingId:m.id}} search={{aba:"roteiro"}} className="blu-action">
+              {i ? m.name : "Abrir roteiro"} <ChevronRight size={16}/>
+            </Link>) : featured && <Link className="blu-action" to={cards[featured].to}>
+              Abrir {title(featured)} <ChevronRight size={16}/>
+            </Link>}
+          {song && featured !== "player" && visible.includes("player") && <Link to="/tocando" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-2xl border border-white/30 bg-black/25 px-3 text-sm">
+            <Disc3 size={17} className="shrink-0"/><span className="line-clamp-2">{song.title}</span>
+          </Link>}
         </div>
       </section>
-
-      <section className="blu-home-tools" aria-labelledby="areas-title">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">Seu espaço de trabalho</p>
-            <h2 id="areas-title" className="mt-1 text-xl font-bold sm:text-2xl">Acesse suas ferramentas</h2>
-          </div>
+      <section className="blu-home-tools space-y-4">
+        <div role="group" aria-label="Modo de uso" className="grid grid-cols-3 gap-2 md:grid-cols-6">
+          {modes.map(m => {
+            const Icon = icons[m];
+            return <button key={m} aria-pressed={mode === m} onClick={()=>select(m)}
+              className="flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border bg-card px-1 py-2 text-xs font-semibold aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary">
+              <Icon size={19}/>{m}
+            </button>;
+          })}
         </div>
-        <div className="blu-tiles grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.filter(x=>!look.hidden.includes(x.to)).map((item) => (
-            <Link key={item.to} to={item.to}
-              className="group relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-[0_12px_35px_-20px_rgba(0,130,255,.7)] sm:min-h-36 sm:gap-4 sm:p-5">
-              <div aria-hidden="true" className={cn("absolute inset-0 bg-gradient-to-br to-transparent opacity-70", item.glow)} />
-              <span className={cn("relative inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-background/60 sm:size-14", item.tone)}>
-                <item.icon className="size-7 sm:size-8" aria-hidden="true" />
-              </span>
-              <span className="relative min-w-0 flex-1">
-                <span className="block [overflow-wrap:anywhere] text-sm font-bold leading-tight sm:text-lg">{look.labels[item.to]||item.label}</span>
-                <span className="mt-1 block [overflow-wrap:anywhere] text-xs leading-snug text-muted-foreground sm:text-sm">{item.detail}</span>
-              </span>
-              <ChevronRight className="relative size-5 shrink-0 text-primary/80 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-          ))}
-          <div aria-label="Diário espiritual em manutenção" className="relative flex min-h-32 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-violet-400/30 bg-card/70 p-4 opacity-75 sm:min-h-36 sm:gap-4 sm:p-5">
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-300 sm:size-14">
-              <BookHeart className="size-7 sm:size-8" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold sm:text-lg">Diário</span>
-              <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-sm">Registros pessoais</span>
-              <span className="mt-2 inline-flex rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300">Em manutenção</span>
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">Meu painel · {mode}</h2>
+          <button className="flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm" aria-expanded={editing} onClick={()=>edit(!editing)}>
+            <SlidersHorizontal size={16}/>{editing ? "Concluir" : "Personalizar"}
+          </button>
         </div>
-      </section>
-
-      <section className="blu-home-quick" aria-labelledby="quick-title">
-        <div className="mb-3 flex items-center gap-2">
-          <Mic2 className="size-5 text-cyan-300" />
-          <h2 id="quick-title" className="text-lg font-bold sm:text-xl">Acesso rápido</h2>
-        </div>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <Link to="/agenda" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card px-2 py-4 text-center transition-colors hover:border-primary/50 hover:bg-secondary">
-            <CalendarDays className="size-7 text-sky-300" /><span className="text-xs font-semibold sm:text-sm">Agenda</span>
-          </Link>
-          <Link to="/biblioteca" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card px-2 py-4 text-center transition-colors hover:border-primary/50 hover:bg-secondary">
-            <Library className="size-7 text-blue-300" /><span className="text-xs font-semibold sm:text-sm">Biblioteca</span>
-          </Link>
-          <Link to="/tocando" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card px-2 py-4 text-center transition-colors hover:border-primary/50 hover:bg-secondary">
-            <Disc3 className="size-7 text-indigo-300" /><span className="text-xs font-semibold sm:text-sm">Player</span>
-          </Link>
+        {failed && <p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
+        {editing && <div className="space-y-2 rounded-2xl border bg-card p-3 text-sm">
+          <p>Use as setas para escolher o destaque e Largo para ocupar a linha. As escolhas valem para este modo neste navegador.</p>
+          {available.map((id,i) => <div key={id} className="flex flex-wrap items-center gap-2 border-b py-2">
+            <label className="flex min-h-10 min-w-24 flex-1 items-center gap-2">
+              <input type="checkbox" className="size-5 shrink-0" checked={!current.hidden.includes(id)}
+                onChange={()=>change({...current,hidden:toggle(current.hidden,id)})}/>{title(id)}
+            </label>
+            <div className="flex items-center gap-1">
+              <button className="h-10 rounded-xl border px-2 aria-pressed:bg-primary/20" aria-label={"Largura total de "+title(id)}
+                aria-pressed={current.wide.includes(id)} onClick={()=>change({...current,wide:toggle(current.wide,id)})}>Largo</button>
+              {([-1,1] as const).map(dir => <button key={dir} className={control} disabled={!available[i+dir]}
+                aria-label={(dir<0?"Subir ":"Descer ")+title(id)}
+                onClick={()=>change({...current,order:[...move(available,id,dir),...current.order.filter(k=>!available.includes(k))]})}>
+                {dir<0?<ArrowUp size={17}/>:<ArrowDown size={17}/>}
+              </button>)}
+            </div>
+          </div>)}
+          <button className="min-h-11 font-semibold text-primary" onClick={()=>change(layout(mode))}>Restaurar este modo</button>
+        </div>}
+        {!visible.length && <p>Use Personalizar para mostrar widgets ou confira as áreas ocultas no Estúdio.</p>}
+        <div className="blu-tiles grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {visible.map(id => {
+            const item = cards[id];
+            return <Link key={id} to={item.to} style={current.wide.includes(id)?{gridColumn:"1 / -1"}:undefined}
+              className="blu-widget group relative flex min-h-28 min-w-0 flex-col items-start justify-center gap-2 rounded-2xl border bg-card p-3 transition-colors hover:border-primary sm:p-4">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"><item.icon size={20}/></span>
+              <span className="min-w-0 max-w-full"><span className="block text-sm font-bold">{title(id)}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{detail(id)}</span></span>
+            </Link>;
+          })}
         </div>
       </section>
-
-      <section className="blu-home-prepare overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-card via-card to-blue-950/50 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><CheckCircle2 className="size-7" /></span>
-          <div className="min-w-0">
-            <h2 className="font-bold">Prepare sua próxima reunião</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Consulte a programação, confira as músicas e organize cada momento com antecedência.</p>
-          </div>
-        </div>
-        <Link to="/agenda" className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:mt-0">
-          Ver agenda <ChevronRight className="size-4" />
-        </Link>
-      </section>
+      <section className="blu-home-studio space-y-3"><h2 className="text-lg font-bold">Estúdio e criação</h2><HomeStudio first/></section>
       <div className="blu-home-extra"><HomeStudio/></div>
-      <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
-        <Logo className="size-5 rounded-full" /> Bluana · Central de reuniões
-      </div>
+      <p className="flex items-center gap-2 text-sm text-muted-foreground"><BookHeart size={16}/>Diário · Em manutenção</p>
     </div>
   );
 }
