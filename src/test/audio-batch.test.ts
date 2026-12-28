@@ -1,3 +1,4 @@
+import { MEETINGS, categoriesFor } from "@/lib/meetings";
 import { expect, it, vi } from "vitest";
 import { destination, plan, runQueue, suggest, type Track } from "@/lib/audio-batch";
 
@@ -48,4 +49,45 @@ it("pausa entre músicas e não executa as próximas após uma falha",async()=>{
   const failing = vi.fn(async()=>{}).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("offline"));
   await expect(runQueue(ready,()=>false,failing)).rejects.toThrow("offline");
   expect(failing).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ["[4ª feira] Busca - Paz (PB).mp3","estudo-palavra","busca","Paz","fundo"],
+  ["FJU_AGITAÇÃO_Caminho_do_Bem_PB.mp3","fju","fju-agitacao","Caminho do Bem","fundo"],
+  ["QUA-Busca-Paz-PB.mp3","estudo-palavra","busca","Paz","fundo"],
+  ["[DOM] - Oração Milagre - A Luz (Com voz) @cancoesiurd.mp3","reuniao-familia","milagre","A Luz","voz"],
+  ["4ª_FEIRA - Minha Busca (Ao vivo) (PB).mp3","estudo-palavra","","Minha Busca (Ao vivo)","fundo"],
+  ["TDA | Oferta | Paz [Só Refrão].mp3","terapia-amor","primicias","Paz","refrao"],
+  ["Domingo - FJU - Agitação - Encontro (1).mp3","fju","fju-agitacao","Encontro","voz"],
+  ["#SEX • Corinhos • Canto (Sem voz).ogg","ponto-luz","corinhos","Canto","fundo"],
+])("separa os marcadores de %s",(name,meeting,category,title,variant)=>{
+  expect(suggest(name,empty,empty)).toMatchObject({meeting,category,title,variant,review:""});
+});
+
+it("preserva expressões e qualificadores do título",()=>{
+  expect(suggest("Minha_Busca.mp3",empty,empty).title).toBe("Minha Busca");
+  expect(suggest("Minha_Voz.mp3",empty,empty).title).toBe("Minha Voz");
+  expect(suggest("Paz (Ao vivo) [Acústico] - PB.mp3",empty,empty).title).toBe("Paz (Ao vivo) [Acústico]");
+});
+
+it("não usa o histórico para resolver dias contraditórios",()=>{
+  expect(suggest("QUA - DOM - Paz.mp3",empty,choice).meeting).toBe("");
+  expect(suggest("QUA - DOM - Paz.mp3",choice,empty).meeting).toBe(choice.meeting);
+});
+
+it("pede conferência de versão ou etapa antes do envio",()=>{
+  const conflict=track("Paz (Voz) [Refrão].mp3");
+  expect(plan([conflict],[]).ready).toHaveLength(0);
+  expect(plan([{...conflict,review:"",variant:"refrao"}],[]).ready).toHaveLength(1);
+  expect(plan([track("FJU - Oferta - Caminho.mp3")],[]).ready).toHaveLength(0);
+  expect(plan([track("QUA - Busca - Oferta - Caminho.mp3")],[]).ready).toHaveLength(0);
+});
+
+it("reconhece as etapas disponíveis para cada reunião do catálogo",()=>{
+  for (const m of MEETINGS) for (const c of categoriesFor(m)) {
+    const file = m.name+" - "+c.label+" - Caminho (Instrumental).mp3";
+    expect(suggest(file,empty,empty)).toMatchObject({
+      meeting:m.id,category:c.id,title:"Caminho",variant:"fundo",review:"",
+    });
+  }
 });

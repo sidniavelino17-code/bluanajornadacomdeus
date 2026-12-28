@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { inbox, type Entry } from "@/lib/audio-inbox";
 import { destination, options, plan, runQueue, suggest, type Destination, type Draft } from "@/lib/audio-batch";
@@ -36,9 +36,10 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
   useEffect(()=>{
     if (playing) stop.current=true;
   },[playing]);
-  const tracks = entries.map(entry=>({
-    ...suggest(entry.file.name,common,remembered), ...edits[entry.id], entry,
-  }));
+  const suggested = useMemo(()=>entries.map(entry=>({
+    ...suggest(entry.file.name,common,remembered), entry,
+  })),[entries,common,remembered]);
+  const tracks = suggested.map(t=>({...t, ...edits[t.entry.id]}));
   const {ready,blocked} = plan(tracks,titles);
   function patch(id:string, value:Partial<Draft>) {
     edit(prev=>({...prev,[id]:{...prev[id],...value}}));
@@ -49,6 +50,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
       const next={...item};
       delete next.meeting;
       delete next.category;
+      delete next.review;
       return [id,next];
     })));
   }
@@ -125,8 +127,12 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
           </select>
         </div>
         <p>Voz, fundo e refrão com o mesmo título e destino serão reunidos em uma música. Confira as sugestões.</p>
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer py-2">Como o nome do arquivo é lido?</summary>
+          <p>O arquivo [4ª feira] Busca - Paz (PB).mp3 sugere quarta-feira, Busca e Fundo. PB indica playback. Marcações como FJU, DOM, Voz e Refrão também são reconhecidas. Você pode corrigir cada campo antes do envio.</p>
+        </details>
         <ul className="max-h-[52dvh] space-y-3 overflow-y-auto">
-          {tracks.map(({entry,title,meeting,category,variant,skip})=><li key={entry.id} className="space-y-2 rounded-xl border p-3">
+          {tracks.map(({entry,title,meeting,category,variant,skip,review})=><li key={entry.id} className="space-y-2 rounded-xl border p-3">
             <label className="flex min-h-10 items-center gap-2 [overflow-wrap:anywhere]">
               <input className="size-5 shrink-0" type="checkbox" checked={!skip} onChange={()=>patch(entry.id,{skip:!skip})}/>{entry.file.name}
             </label>
@@ -144,6 +150,10 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
                 {options(meeting).map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </div>}
+            {!skip && review && <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="size-5 shrink-0" checked={false}
+                onChange={()=>patch(entry.id,{review:""})}/>Conferi a versão e o destino
+            </label>}
             {blocked.has(entry.id) && <p className="text-amber-300">{blocked.get(entry.id)}</p>}
           </li>)}
         </ul>

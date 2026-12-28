@@ -3,7 +3,7 @@ import { categoriesFor, getMeeting, MEETINGS } from "./meetings";
 import type { Variant } from "./library";
 
 export type Destination = { meeting: string; category: string };
-export type Draft = Destination & { title: string; variant: Variant; skip: boolean };
+export type Draft = Destination & { title: string; variant: Variant; skip: boolean; review?: string };
 export type Track = Draft & { entry: Entry };
 export type Group = Destination & { title: string; tracks: Track[] };
 
@@ -25,38 +25,114 @@ export function destination(raw: string | null): Destination {
   return {meeting:"", category:""};
 }
 
-const labels: Record<string,string> = {
-  abertura:"inicio", inicio:"inicio", oferta:"primicias", primicias:"primicias",
+const labels = new Map(Object.entries({
+  abertura:"inicio", inicio:"inicio", "inicio da reuniao":"inicio", oferta:"primicias",
+  ofertas:"primicias", primicias:"primicias", "primicias/oferta":"primicias",
   busca:"busca", "pos busca":"pos-busca", "pos-busca":"pos-busca",
   agitacao:"fju-agitacao", corinhos:"corinhos", clamor:"clamor", antes:"antes",
-};
-const variants: Record<string,Variant> = {
-  instrumental:"fundo", "fundo de oracao":"fundo", "fundo instrumental":"fundo", playback:"fundo", fundo:"fundo", refrao:"refrao", voz:"voz", "com voz":"voz",
-};
+  "antes da reuniao":"antes", "pre reuniao":"antes", "pre-reuniao":"antes",
+  familia:"familia", "oracao de entrega":"entrega", "oracao milagre":"milagre", "fogueira santa":"fogueira-santa",
+  "oracao pos palestra":"pos-palestra", "oracao pela familia/ casais":"familia-casais",
+  "clamor/inicio":"inicio",
+}));
+const versions = new Map<string,Variant>([
+  ...["instrumental","fundo de oracao","fundo instrumental","playback","play back","pb","sem voz","fundo"]
+    .map(tag=>[tag,"fundo"] as const),
+  ["refrao","refrao"], ["somente refrao","refrao"], ["so refrao","refrao"],
+  ["voz","voz"], ["com voz","voz"], ["cantado","voz"], ["versao cantada","voz"],
+]);
 
-// Only strip standalone tags. A title such as "Minha Busca" stays intact.
+const meetings = new Map<string,string>();
+for (const m of MEETINGS) {
+  meetings.set(key(m.name),m.id);
+  if (m.kind === "fju") continue;
+  const day = key(m.day);
+  for (const tag of [day,day.replace("-"," "),day.replace("-feira",""),day.slice(0,3)]) {
+    meetings.set(tag,m.id);
+  }
+}
+for (const [i,day] of ["seg","ter","qua","qui","sex"].entries()) {
+  const id = meetings.get(day)!;
+  for (const suffix of ["a","ª","º"]) {
+    const short = String(i+2)+suffix;
+    for (const tag of [short,short+" feira",short+"-feira"]) meetings.set(tag,id);
+  }
+}
+meetings.set("fju","fju");
+meetings.set("encontro jovem","fju");
+meetings.set("tda","terapia-amor");
+
+function tagKey(value:string) {
+  return key(value).replace(/^#/,"").replace(/\.$/,"");
+}
+
+// Only remove known metadata. Keep free text and qualifiers like "(Ao vivo)".
 export function suggest(name: string, common: Destination, remembered: Destination): Draft {
   const original = audioTitle(name);
-  const parts = original.split(/\s+[-–—|]\s+|\s*[\[\]()]\s*/).map(p=>p.trim()).filter(Boolean);
-  const title: string[] = [];
-  let meeting = "", category = "", variant: Variant = "voz";
-  for (const part of parts) {
-    const tag = key(part);
-    const match = tag === "fju" ? "fju" : MEETINGS.find(m=>m.kind!=="fju" &&
-      [key(m.name),key(m.day),key(m.day).replace("-"," "),key(m.day).replace("-feira","")].includes(tag))?.id;
-    if (match) meeting = match;
-    else if (Object.hasOwn(variants,tag)) variant = variants[tag]!;
-    else if (Object.hasOwn(labels,tag)) category = labels[tag]!;
-    else title.push(part);
+  const days = new Set<string>();
+  const stages = new Set<string>();
+  const kinds = new Set<Variant>();
+  function consume(part:string) {
+    const tag = tagKey(part);
+    const day = meetings.get(tag);
+    const stage = labels.get(tag);
+    const version = versions.get(tag);
+    if (day) days.add(day);
+    else if (stage) stages.add(stage);
+    else if (version) kinds.add(version);
+    else return false;
+    return true;
   }
-  meeting = common.meeting || meeting || remembered.meeting;
-  const available = options(meeting);
-  const detected = available.find(c=>c.id===category || c.id==="fju-"+category);
-  const fallback = !common.meeting && meeting===remembered.meeting ? remembered.category : "";
-  const withoutVersion = parts.filter(p=>!Object.hasOwn(variants,key(p))).join(" - ");
-  const clean = title.length === parts.length ? original : title.join(" - ") || withoutVersion || original;
-  return { title: clean, meeting, variant, skip:false,
-    category: common.category || detected?.id || (category ? "" : fallback) };
+  const raw = name.replace(/\.[^.]+$/, "") || original;
+  const split = raw.replace(/_feira(?=[_\s-]|$)/i," feira").split("_");
+  const first = tagKey(split[0] ?? "");
+  const prefix = meetings.has(first) && split.length>1;
+  const tagged:string[]=[];
+  if (prefix) {
+    tagged.push(split.shift()!);
+    if (split.length>1 && labels.has(tagKey(split[0]!))) tagged.push(split.shift()!);
+  }
+  const last = tagKey(split.at(-1) ?? "");
+  const suffix = split.length>1 && versions.has(last) && (prefix || ["pb","playback","instrumental","refrao"].includes(last))
+    ? split.pop() : "";
+  const source = [...tagged,split.join(" "),suffix].filter(Boolean).join(" - ")
+    .replace(/(?:^|\s+)(?:https?:\/\/)?(?:t\.me\/|@)cancoesiurd(?=\s|$)/gi," ")
+    .replace(/^\s*[🎵🎶🎧]+\s*/u,"")
+    .replace(/\s+\(\d{1,3}\)\s*$/,"")
+    .trim().replace(/^-\s+|\s+-$/g,"");
+  const marked = source.replace(/\bentrega\s*\(fogueira santa\)/gi,"Fogueira Santa").replace(/\[([^\[\]]+)\]|\(([^()]+)\)/g,(whole,square,round)=>{
+    const part = String(square ?? round).trim();
+    if (/^@?cancoesiurd$/i.test(part)) return " ";
+    return consume(part) ? " " : whole;
+  });
+  const pieces = marked.split(/\s+[-–—|•]\s*|\s*[-–—|•]\s+|[|•]/).map(x=>x.trim()).filter(Boolean);
+  const title:string[]=[];
+  for (const piece of pieces) {
+    if (consume(piece)) continue;
+    // Compact labels, e.g. "QUA-Busca-Paz-PB". Preserve internal hyphens.
+    let rest = piece;
+    while (rest.includes("-") && (days.size || meetings.has(tagKey(rest.split("-")[0]!)) || /-pb$/i.test(rest))) {
+      const left = rest.indexOf("-");
+      const right = rest.lastIndexOf("-");
+      if (consume(rest.slice(0,left))) rest=rest.slice(left+1);
+      else if (consume(rest.slice(right+1))) rest=rest.slice(0,right);
+      else break;
+      if (consume(rest)) { rest=""; break; }
+    }
+    if (rest) title.push(rest);
+  }
+  if (days.has("fju")) days.delete("reuniao-familia");
+  const day = days.size===1 ? [...days][0] : "";
+  const meeting = common.meeting || (days.size ? day || "" : remembered.meeting);
+  const stage = [...stages][0] ?? "";
+  const detected = options(meeting).find(c=>c.id===stage || c.id==="fju-"+stage);
+  const fallback = !common.meeting && !days.size && meeting===remembered.meeting ? remembered.category : "";
+  const clean = title.join(" - ") || pieces.filter(p=>!versions.has(tagKey(p))).join(" - ") || source || original;
+  const review = kinds.size>1 ? "Há mais de uma versão indicada. Confira a versão." :
+    !common.category && stages.size>1 ? "Há mais de uma categoria indicada. Confira o destino." :
+    !common.category && meeting && stage && !detected ? "A categoria indicada não existe nesta reunião." : "";
+  return { title: clean, meeting, variant: [...kinds][0] ?? "voz", skip:false, review,
+    category: common.category || detected?.id || (stage ? "" : fallback) };
 }
 
 export function plan(tracks: Track[], existing: string[]) {
@@ -73,11 +149,11 @@ export function plan(tracks: Track[], existing: string[]) {
   const ready: Group[] = [];
   for (const [id,group] of groups) {
     const versions = new Set(group.tracks.map(t=>t.variant));
-    const reason = !id ? "Informe o título." : known.has(id) ? "Título já cadastrado. Confira na biblioteca." :
+    const reason = group.tracks.find(t=>t.review)?.review || (!id ? "Informe o título." : known.has(id) ? "Título já cadastrado. Confira na biblioteca." :
       !getMeeting(group.meeting) ? "Escolha a reunião." :
       group.tracks.some(t=>t.meeting!==group.meeting || t.category!==group.category) ? "Mesmo título em destinos diferentes. Confira ou desmarque uma faixa." :
       group.category && !options(group.meeting).some(c=>c.id===group.category) ? "Confira a categoria." :
-      versions.size !== group.tracks.length ? "Versão repetida. Desmarque uma cópia ou ajuste a versão." : "";
+      versions.size !== group.tracks.length ? "Versão repetida. Desmarque uma cópia ou ajuste a versão." : "");
     if (reason) group.tracks.forEach(t=>blocked.set(t.entry.id, reason));
     else ready.push(group);
   }
