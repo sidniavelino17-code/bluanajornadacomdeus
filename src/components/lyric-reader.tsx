@@ -15,12 +15,12 @@ const Verses = memo(function Verses({ lines, index, size, upcoming, previous }: 
 }) {
   return <>{lines.map(({text}, i) =>
     <div key={i} aria-current={index === i ? "true" : undefined}
-      className={"min-h-[0.9em] rounded-xl px-2 "+(i===index?"bg-blue-900 text-cyan-200":i===upcoming?"border border-yellow-400 text-yellow-200":previous.includes(i)?"text-slate-400":"text-slate-100")}>
+      className={"min-h-[0.9em] rounded-xl px-2 "+(i===index?"bg-blue-900 text-cyan-200":i===upcoming?"border border-yellow-400 text-yellow-600 dark:text-yellow-200":previous.includes(i)?"text-muted-foreground":"")}>
       {text.trim() && <LyricsView text={text} fontSize={size}/>}
     </div>)}</>;
 });
 
-function Sheet({song, email, version, live}: Props & {live: boolean}) {
+function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean; inlineSize?:number}) {
   const p = usePlayer();
   const {currentTime} = useProgress();
   const key = lyricKey(song, version);
@@ -126,8 +126,8 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
     <div className="flex flex-wrap items-center gap-2">
       <button className={button} disabled={busy} onClick={()=>setEditing(!editing)}>{editing?"Ler letra":"Editar letra"}</button>
       {!editing && <>
-        <button className={button} aria-label="Diminuir fonte" onClick={()=>resize(Math.max(16,size-2))}>A−</button>
-        <button className={button} aria-label="Aumentar fonte" onClick={()=>resize(Math.min(60,size+2))}>A+</button>
+        {inlineSize===undefined && <><button className={button} aria-label="Diminuir fonte" onClick={()=>resize(Math.max(16,size-2))}>A−</button>
+        <button className={button} aria-label="Aumentar fonte" onClick={()=>resize(Math.min(60,size+2))}>A+</button></>}
         {timed && connected ?
           <button className={button} aria-pressed={follow} onClick={()=>setFollow(!follow)}>Seguir verso</button> :
           <><button className={button} aria-pressed={scroll} onClick={()=>setScroll(!scroll)}>{scroll?"Parar rolagem":"Rolar"}</button>
@@ -167,8 +167,8 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
       </label>
     </div> :
     <div ref={area} onTouchStart={manual} onWheel={manual} tabIndex={0}
-      className="relative min-h-24 flex-1 overflow-y-auto overscroll-contain text-center [overflow-wrap:anywhere]">
-      {text.trim() ? <Verses lines={lines} index={index} size={size} upcoming={upcoming} previous={previous}/> : <p>Use Editar letra para escrever ou importar.</p>}
+      className={"relative min-h-24 flex-1 overflow-y-auto overscroll-contain text-center [overflow-wrap:anywhere] "+(inlineSize!==undefined?"max-h-[65vh]":"")}>
+      {text.trim() ? <Verses lines={lines} index={index} size={inlineSize ?? size} upcoming={upcoming} previous={previous}/> : <p>Use Editar letra para escrever ou importar.</p>}
     </div>}
   </>;
 }
@@ -214,12 +214,12 @@ function LivePanel({song,email,version,compact=false,fontSize=20}:Props & {compa
   const [revision,refresh] = useState(0);
   const content = useMemo(()=> {
     const raw = localText(song,version,email) ?? song.lyrics;
-    return compact ? raw : timeline(raw).map(line=>line.text).join("\n");
-  },[song,version,email,revision,compact]);
+    return raw;
+  },[song,version,email,revision]);
   return <>
     <button className={button+" w-full bg-blue-700 text-white"} onClick={()=>setOpen(true)}>Letras · Modo púlpito</button>
     {compact && content && <Preview content={content}/>}
-    {!compact && <div className="mt-3 [overflow-wrap:anywhere]"><LyricsView text={content} fontSize={fontSize}/></div>}
+    {!compact && !open && <div className="mt-3 grid gap-2 [overflow-wrap:anywhere]"><Sheet key={lyricKey(song,version)+":"+revision} song={song} email={email} version={version} live inlineSize={fontSize}/></div>}
     {open && <Reader song={song} email={email} version={version} live close={()=>{setOpen(false);refresh(n=>n+1);}}/>}
   </>;
 }
