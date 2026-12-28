@@ -12,13 +12,13 @@ test("Receber áudio localmente, recuperar após recarregar e separar contas", {
 }, async t => {
   const source = readFileSync("src/lib/audio-inbox.ts","utf8");
   const js = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  const check = ts.transpileModule(readFileSync("src/lib/audio-check.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+  const checkModule = ts.transpileModule(readFileSync("src/lib/audio-check.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
   const worker = readFileSync("public/receber/audio-sw.js","utf8");
   const target = JSON.parse(readFileSync("public/manifest.webmanifest","utf8")).share_target;
   let posts = 0;
   const server = createServer((req,res)=>{
     if(req.method==="POST"){ posts++; res.end(); return; }
-    if(req.url==="/check.js"){res.setHeader("Content-Type","text/javascript");res.end(check);return;}
+    if(req.url==="/check.js"){res.setHeader("Content-Type","text/javascript");res.end(checkModule);return;}
     if(req.url==="/receber/audio-sw.js" || req.url==="/lib.js"){
       res.setHeader("Content-Type","text/javascript");
       res.end(req.url==="/lib.js"?js:worker);
