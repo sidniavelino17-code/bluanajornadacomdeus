@@ -138,6 +138,13 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/receber/audio-sw.js", { scope: "/receber/" })
+        .catch(() => console.warn("Compartilhamento indisponível. Use a seleção de arquivos na Biblioteca."));
+    }
+  }, []);
+
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
