@@ -50,9 +50,10 @@ test("Receber áudio localmente, recuperar após recarregar e separar contas", {
  const stored=await inbox('one')
  const left=await inbox('one',{remove:ids[0]})
  const added=await inbox('one',{add:[new File(['a'],'a.wav')]})
- return [other.length,stored.length,await stored[0].file.text(),left.length,added.length]
+ const remaining=await inbox('one',{remove:added.map(e=>e.id)})
+ return [other.length,stored.length,await stored[0].file.text(),left.length,added.length,remaining.length]
  },{ticket,ids})
- assert.deepEqual(check,[0,2,'fixture',1,2])
+ assert.deepEqual(check,[0,2,'fixture',1,2,0])
  assert.equal(await submit([['a.txt','text/plain']]),'invalido')
 
   assert.equal(posts,0);

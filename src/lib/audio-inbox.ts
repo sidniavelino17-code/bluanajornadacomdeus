@@ -11,7 +11,7 @@ export function allowed(file: Pick<File, "size" | "name" | "type">, mb: number) 
     (/^audio\//i.test(file.type) || /\.(mp3|wav|m4a|aac|ogg|flac|webm|opus)$/i.test(file.name));
 }
 
-export function inbox(user: string, action: { add?: File[]; ticket?: string; remove?: string } = {}) {
+export function inbox(user: string, action: { add?: File[]; ticket?: string; remove?: string | string[] } = {}) {
   const owner = "user:" + user;
   return new Promise<Entry[]>((resolve, reject) => {
     const open = indexedDB.open("bluana-audio-inbox", 1);
@@ -39,8 +39,9 @@ export function inbox(user: string, action: { add?: File[]; ticket?: string; rem
           const list = store.index("owner").getAll(owner);
           list.onsuccess = () => {
             const entries: Entry[] = list.result;
-            if (entries.some(x => x.id === action.remove)) store.delete(action.remove!);
-            result = entries.filter(x => x.id !== action.remove).sort((a,b) => b.created - a.created);
+            const removed = new Set(Array.isArray(action.remove) ? action.remove : [action.remove]);
+            for (const entry of entries) if (removed.has(entry.id)) store.delete(entry.id);
+            result = entries.filter(x => !removed.has(x.id)).sort((a,b) => b.created - a.created);
           };
         }
         if (action.ticket) {
