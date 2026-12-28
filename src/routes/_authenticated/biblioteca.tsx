@@ -1,3 +1,4 @@
+import { LyricLibrary } from "@/components/lyric-reader";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/biblioteca")({
 });
 
 function LibraryPage() {
+  const {userEmail} = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -74,6 +76,7 @@ function LibraryPage() {
         </Button>
       </div>
 
+      <LyricLibrary songs={songs} email={userEmail}/>
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_14rem]">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

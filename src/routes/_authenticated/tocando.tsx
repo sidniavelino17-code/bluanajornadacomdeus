@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { LyricsView } from "@/components/lyrics-view";
+import { LiveLyrics } from "@/components/lyric-reader";
+import { read, save } from "@/lib/lyric-sheet";
 import { PrayerShortcuts } from '@/components/prayer-shortcuts';
 import { RouteError, RouteNotFound } from '@/components/route-states';
 import { prayerBackgroundsQuery } from '@/lib/library';
@@ -48,19 +49,20 @@ const FONT_KEY = "bluana:letra";
 
 function NowPlaying() {
   const p = usePlayer();
+  const {userEmail} = Route.useRouteContext();
   const [fontSize, setFontSize] = useState(20);
   const [live, setLive] = useState(false);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem(FONT_KEY));
+    const saved = Number(read(FONT_KEY));
     if (saved >= 14 && saved <= 44) setFontSize(saved);
   }, []);
 
   const changeFont = (delta: number) => {
     const next = Math.min(44, Math.max(14, fontSize + delta));
     setFontSize(next);
-    window.localStorage.setItem(FONT_KEY, String(next));
+    save(FONT_KEY, String(next));
   };
 
   if (!p.current) {
@@ -230,7 +232,7 @@ function NowPlaying() {
       </section>
 
       {!independent && <section aria-label="Letra" className="min-w-0 rounded-3xl border border-border bg-card p-5">
-        <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Letra</h2>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => changeFont(-2)} aria-label="Diminuir letra">
@@ -240,11 +242,11 @@ function NowPlaying() {
               <AArrowUp />
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-              <Pencil /> Editar
+              <Pencil /> Cadastro
             </Button>
           </div>
         </div>
-        <LyricsView text={song.lyrics} fontSize={fontSize} />
+        <LiveLyrics song={song} version={p.variant} email={userEmail} fontSize={fontSize} />
         {song.notes && <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">{song.notes}</p>}
       </section>}
 
