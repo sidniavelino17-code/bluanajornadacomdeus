@@ -140,6 +140,9 @@ export function Appearance({look,save,labels}:ReturnType<typeof useLook>&{labels
             <label><input type="checkbox" checked={!v.motion} onChange={()=>set({...v,motion:!v.motion})}/> Reduzir movimentos</label>
           </div>
           <h3 className="font-semibold">Ordem das abas</h3>
+          <p className="text-sm text-muted-foreground">A ordem padrão usa Início, Música, Criar, Reunião e Mais no celular. Mova uma aba abaixo para usar a barra personalizada.</p>
+          <button type="button" className="rounded-xl border p-3 text-sm" disabled={v.order.join()==="0,1,2,3,4,5"}
+            onClick={()=>set({...v,order:[0,1,2,3,4,5]})}>Voltar à barra de cinco botões</button>
           {v.order.map((n,i)=><div key={n} className="flex items-center gap-2 border-b text-sm">
             <span className="flex-1">{i+1}. {labels[n]}</span>
             <button disabled={!i} aria-label={"Subir "+labels[n]} className="p-2 disabled:opacity-25" onClick={()=>move(i,i-1)}><ArrowUp size={18}/></button>
