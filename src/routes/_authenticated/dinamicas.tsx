@@ -2,6 +2,7 @@ import {Director,useMeeting} from "@/components/director";
 import expansion from "@/data/dinamicas/reserva-expansao.json";
 import extraKits from "@/data/dinamicas/reserva-bluana.json";
 import reserveData from "@/data/dinamicas/reserva.json";
+import { AiGames } from "@/components/ai-games";
 import {Studio} from "@/components/studio-ui";
 import {useStudio} from "@/components/studio-store";
 import {fresh,type Item as StudioItem} from "@/lib/studio";
@@ -461,6 +462,9 @@ function DynamicsPage() {
         <h1 className="text-2xl font-black">Dinâmicas e Brincadeiras</h1>
         <p className="text-sm text-cyan-200">{combined.length} atividades · {done.length} realizadas</p>
       </header>
+      <AiGames key={userEmail} titles={combined.map(game=>game.title)} showGames={()=>{
+        setProgress(false); onlyMine(true); setCategory(null); setQuery(""); setMessage(""); showList();
+      }}/>
       <Director key={userEmail} user={userEmail} games={activities} getKit={kitFor} meeting={meeting} finish={key=>{const entry=activities.find(a=>a.key===key);if(entry)finish(entry)}}/>
       <Improviso activities={combined} recent={meeting.state.log.slice(0,12).map(x=>x.key)} done={done} start={item=>{setActive(item);setMessage("")}}/>
       <Support user={userEmail} />
