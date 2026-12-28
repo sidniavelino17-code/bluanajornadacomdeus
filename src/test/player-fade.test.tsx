@@ -274,3 +274,26 @@ it('restores the song if the background file cannot play after its URL is loaded
   expect(audio().paused).toBe(false);
   expect(screen.getByText('Música do roteiro / fila: 2 / fundo: nenhum')).toBeInTheDocument();
 });
+
+it('cancels a pending initial track when the operator taps play again', async () => {
+  let resolveUrl!: (url: string) => void;
+  vi.mocked(getSignedUrl).mockReturnValueOnce(new Promise<string>(resolve => { resolveUrl = resolve; }));
+  await click('Música');
+  await click('Tocar');
+  await act(async () => { resolveUrl('https://example.com/owner/music.wav'); });
+  await advance(5000);
+  expect(audio().paused).toBe(true);
+  expect(audio().src).not.toContain('music.wav');
+  await play('Tocar');
+  expect(audio().src).toContain('music.wav');
+  expect(audio().paused).toBe(false);
+});
+
+it('retries the selected track after a failed URL lookup', async () => {
+  vi.mocked(getSignedUrl).mockRejectedValueOnce(new Error('offline'));
+  await click('Música');
+  expect(audio().paused).toBe(true);
+  await play('Tocar');
+  expect(audio().src).toContain('music.wav');
+  expect(audio().paused).toBe(false);
+});
