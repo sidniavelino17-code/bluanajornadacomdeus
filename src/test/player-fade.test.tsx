@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { LiveLyrics } from '../components/lyric-reader';
 import { PlayerProvider, usePlayer } from '../lib/player';
 import { prayerSong, type PrayerKind } from '../lib/prayer-backgrounds';
 import type { Song } from '../lib/library';
@@ -59,7 +60,7 @@ const music: Song = {
   backing_path: null,
 } as Song;
 
-function Controls() {
+function Controls({ withLyrics = false }: { withLyrics?: boolean }) {
   const p = usePlayer();
   return <>
     <button onClick={() => p.playQueue([music, { ...music, id: 'next', title: 'Próxima música' }], 0, 'meeting-1')}>Música</button>
@@ -77,6 +78,9 @@ function Controls() {
     <button onClick={p.toggle}>Tocar</button>
     <button onClick={p.cancelFade}>Cancelar</button>
     <button onClick={p.next}>Avançar</button>
+    {withLyrics && p.current && <LiveLyrics song={{
+      ...p.current, user_id: 'owner', lyrics: '[00:20]A\n[00:25]B'
+    }} email="test" version={p.variant}/>}
     <output data-testid="position">{p.meetingId} / {p.index} / {p.variant}</output>
     <output>{p.current?.title} / fila: {p.queue.length} / fundo: {p.prayerBackground?.id ?? 'nenhum'}</output>
   </>;
@@ -296,4 +300,44 @@ it('retries the selected track after a failed URL lookup', async () => {
   await play('Tocar');
   expect(audio().src).toContain('music.wav');
   expect(audio().paused).toBe(false);
+});
+
+it('acompanha o relógio do PlayerProvider sem alterar áudio, posição ou fila', async () => {
+  cleanup();
+  audioInstances = [];
+  render(<QueryClientProvider client={new QueryClient()}>
+    <PlayerProvider><Controls withLyrics /></PlayerProvider>
+  </QueryClientProvider>);
+  await startSetlist();
+  const element = audio();
+  const updateClock = () => act(() => { element.dispatchEvent(new Event('timeupdate')); });
+  updateClock();
+  const current = () => screen.getByRole('region', {name:'Letra completa'})
+    .querySelector('[aria-current="true"]')?.textContent;
+  expect(current()).toBe('A');
+  expect(screen.getByText('Próximo verso · 2 s')).toBeInTheDocument();
+  await click('Letras · Modo púlpito');
+  expect(element.paused).toBe(false);
+  expect(element.currentTime).toBe(23);
+  await click('Fechar letra');
+  await play('forte');
+  element.currentTime = 31;
+  updateClock();
+  expect(current()).toBe('A');
+  expect(element.src).toContain('forte.wav');
+  await click('Fade');
+  await advance(4200);
+  expect(element.currentTime).toBe(23);
+  expect(element.paused).toBe(false);
+  expect(current()).toBe('A');
+  element.currentTime = 25;
+  updateClock();
+  expect(current()).toBe('B');
+  expect(audioInstances).toHaveLength(1);
+  expect(logPlay).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId('position')).toHaveTextContent('meeting-1 / 0 / voz');
+  await click('Letras · Modo púlpito');
+  await click('Pausa imediata');
+  expect(element.paused).toBe(true);
+  expect(element.currentTime).toBe(25);
 });

@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render,screen,within} from "@testing-library/react";
 import {LiveLyrics,LyricLibrary} from "@/components/lyric-reader";
-import {timeline,stamp,localText,lyricKey,save,importText} from "@/lib/lyric-sheet";
+import {indexCues,lyricPosition,timeline,stamp,localText,lyricKey,save,importText} from "@/lib/lyric-sheet";
 import type {Song} from "@/lib/library";
 
 const song = {id:"a",user_id:"owner",title:"Teste",category:"corinhos",artist:"Grupo",lyrics:"[00:01]A\n[00:04]B"} as Song;
@@ -11,6 +11,8 @@ vi.mock("@/lib/player",()=>({usePlayer:()=>player,useProgress:()=>progress}));
 beforeEach(()=>{
   localStorage.clear();
   player.current=song;
+  player.variant="voz";
+  player.isPlaying=true;
   player.prayerBackground=null;
   progress.currentTime=2;
 });
@@ -103,4 +105,123 @@ it("isola erros de renderização e permite nova tentativa sem mexer no som",()=
   click(/Tentar novamente/);
   expect(screen.getByText(/Modo púlpito/)).toBeTruthy();
   expect(player.pause).not.toHaveBeenCalled();
+});
+
+
+function inline() {
+  return <LiveLyrics song={player.current} version="voz" email="test" fontSize={22}/>;
+}
+
+function current() {
+  return screen.getByRole("region",{name:"Letra completa"}).querySelector('[aria-current="true"]')?.textContent;
+}
+
+it("antecipa três segundos na letra inteira, inclusive antes da primeira entrada",()=>{
+  player.current={...song,lyrics:"[00:06]A\n[00:11]B"};
+  const view=render(inline());
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(current()).toBeUndefined();
+  expect(screen.queryByText(/Próximo verso/)).toBeNull();
+  progress.currentTime=3;
+  view.rerender(inline());
+  expect(screen.getByText("Próximo verso · 3 s")).toBeTruthy();
+  expect(screen.getAllByText("A")).toHaveLength(1);
+  progress.currentTime=6;
+  view.rerender(inline());
+  expect(current()).toBe("A");
+  expect(screen.queryByText(/Próximo verso/)).toBeNull();
+  progress.currentTime=10.8;
+  view.rerender(inline());
+  expect(screen.getByText("Próximo verso · 1 s")).toBeTruthy();
+  expect(current()).toBe("A");
+  progress.currentTime=11;
+  view.rerender(inline());
+  expect(current()).toBe("B");
+  expect(screen.queryByText(/Próximo verso/)).toBeNull();
+});
+
+it("guarda a antecipação desligada e a correção nas duas telas sem mover o áudio",()=>{
+  render(inline());
+  expect(screen.getByText("Próximo verso · 2 s")).toBeTruthy();
+  click("Ajustar sincronização");
+  fireEvent.change(screen.getByRole("slider",{name:/Antecipação/}),{target:{value:"0"}});
+  expect(screen.queryByText(/Próximo verso/)).toBeNull();
+  fireEvent.change(screen.getByRole("slider",{name:/Correção/}),{target:{value:"2"}});
+  expect(current()).toBe("B");
+  click(/Modo púlpito/);
+  expect(current()).toBe("B");
+  click("Ajustar sincronização");
+  expect((screen.getByRole("slider",{name:/Antecipação/}) as HTMLInputElement).value).toBe("0");
+  click("Zerar correção");
+  expect(current()).toBe("A");
+  click("Fechar letra");
+  expect(current()).toBe("A");
+  expect(screen.queryByText(/Próximo verso/)).toBeNull();
+  expect(player.seek).not.toHaveBeenCalled();
+  expect(player.pause).not.toHaveBeenCalled();
+});
+
+it("congela o verso e a contagem ao mudar de tela durante um fundo rápido",()=>{
+  const view=render(inline());
+  player.prayerBackground=song;
+  progress.currentTime=30;
+  view.rerender(inline());
+  click(/Modo púlpito/);
+  expect(current()).toBe("A");
+  expect(screen.getByText("Próximo verso · 2 s")).toBeTruthy();
+  click("Fechar letra");
+  expect(current()).toBe("A");
+  player.prayerBackground=null;
+  progress.currentTime=4.5;
+  view.rerender(inline());
+  expect(current()).toBe("B");
+});
+
+it("respeita a posição corrigida na prévia compacta e separa o refrão",()=>{
+  save(lyricKey(song,"voz")+":offset","2");
+  const view=render(live());
+  expect(screen.getByText("B")).toBeTruthy();
+  player.variant="refrao";
+  view.rerender(<LiveLyrics song={song} version="refrao" email="test" compact/>);
+  expect(screen.getByText("A")).toBeTruthy();
+  expect(screen.getByText("Próximo em 2 s · B")).toBeTruthy();
+});
+
+it("uma pausa instrumental não vira verso vazio e o reinício do refrão refaz a contagem",()=>{
+  const lines=timeline("[00:01]A\n[00:02]\n[00:04][Instrumental]\n[00:05]B\n[00:05]C");
+  const cues=indexCues(lines);
+  expect(lyricPosition(cues,1,3)).toMatchObject({index:0,upcoming:-1,seconds:4});
+  expect(lyricPosition(cues,2,3)).toMatchObject({instrumental:true,upcoming:4,seconds:3});
+  expect(lyricPosition(cues,5,3)).toMatchObject({index:4,upcoming:-1});
+  expect(lyricPosition(cues,0,3)).toMatchObject({index:-1,upcoming:0,seconds:1});
+});
+
+it("destaca palavras com tempos LRC ajustados também nas repetições",()=>{
+  player.current={...song,lyrics:"[offset:+500]\n[00:02][00:10]<00:02>Um <00:03>Dois"};
+  const view=render(inline());
+  expect(current()).toBe("Um Dois");
+  expect(screen.getByText("Um")).toHaveClass("bg-cyan-200");
+  progress.currentTime=2.5;
+  view.rerender(inline());
+  expect(screen.getByText("Dois")).toHaveClass("bg-cyan-200");
+  progress.currentTime=10;
+  view.rerender(inline());
+  expect(screen.getByText("Um")).toHaveClass("bg-cyan-200");
+});
+
+it("permite navegar pela letra e retomar sem mexer no player",()=>{
+  render(inline());
+  fireEvent.wheel(screen.getByRole("region",{name:"Letra completa"}));
+  click("Retomar acompanhamento");
+  expect(screen.getByRole("button",{name:"Seguir verso"})).toHaveAttribute("aria-pressed","true");
+  expect(player.seek).not.toHaveBeenCalled();
+});
+
+it("preserva a leitura de letras sem tempos e não inventa contagem",()=>{
+  player.current={...song,lyrics:"Linha sem tempo"};
+  render(inline());
+  expect(screen.getByText("Linha sem tempo")).toBeTruthy();
+  expect(screen.queryByText(/Próximo/)).toBeNull();
+  expect(screen.queryByText("Ajustar sincronização")).toBeNull();
+  expect(screen.getByRole("button",{name:"Rolar"})).toBeTruthy();
 });
