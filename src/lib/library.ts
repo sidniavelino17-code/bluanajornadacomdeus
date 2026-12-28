@@ -126,10 +126,15 @@ export async function getSignedUrl(path: string): Promise<string> {
 }
 
 export async function uploadAudio(file: File): Promise<string> {
+  return sendFile(file);
+}
+
+async function sendFile(file: File, expectedUser?: string): Promise<string> {
   if (file.size > MAX_AUDIO_MB * 1024 * 1024) {
     throw new Error(`"${file.name}" é grande demais (máximo de ${MAX_AUDIO_MB} MB por arquivo).`);
   }
   const uid = await currentUserId();
+  if (expectedUser && uid !== expectedUser) throw new Error("A conta mudou. Reabra a caixa de entrada.");
   const rawExt = file.name.includes(".") ? (file.name.split(".").pop() ?? "") : "";
   const ext =
     rawExt
@@ -248,6 +253,35 @@ export async function saveSong(input: SongInput): Promise<Song> {
   const { data, error } = await query;
   if (error || !data) throw new Error("Não foi possível salvar a música.");
   await removeFiles([audio.stale, backing.stale, chorus.stale]);
+  return data;
+}
+
+// A batch only inserts new songs. Reusing the entry ID prevents a second
+// insert if the browser lost the acknowledgement of a successful request.
+export async function saveBatchGroup(user: string, group: import("./audio-batch").Group): Promise<Song> {
+  const first = group.tracks[0];
+  if (!first) throw new Error("Nenhum arquivo selecionado.");
+  const paths: Partial<Record<Variant,string>> = {};
+  try {
+    for (const track of group.tracks) {
+      if (track.entry.owner !== "user:" + user || paths[track.variant]) throw new Error("Confira os arquivos da caixa.");
+      paths[track.variant] = await sendFile(track.entry.file, user);
+    }
+    if (await currentUserId() !== user) throw new Error("A conta mudou. Abra a biblioteca novamente.");
+  } catch (error) {
+    await removeFiles(Object.values(paths)).catch(() => {});
+    throw error;
+  }
+  const {data,error} = await supabase.from("songs").insert({
+    id:first.entry.id, user_id:user, title:group.title, meetings:[group.meeting], category:group.category,
+    audio_path:paths.voz ?? null, backing_path:paths.fundo ?? null, chorus_path:paths.refrao ?? null,
+    artist:"", notes:"", lyrics:"", updated_at:new Date().toISOString(),
+  }).select().single();
+  if (error || !data) {
+    // Only clean up a definitive rejection. A lost response may mean the row already exists.
+    if (error && /^[0-9A-Z]{5}$/.test(error.code)) await removeFiles(Object.values(paths)).catch(() => {});
+    throw new Error("Não foi possível confirmar a gravação. Confira a biblioteca antes de repetir.");
+  }
   return data;
 }
 

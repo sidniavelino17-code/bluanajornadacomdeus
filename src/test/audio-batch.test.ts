@@ -1,0 +1,47 @@
+import { expect, it, vi } from "vitest";
+import { destination, plan, runQueue, suggest, type Track } from "@/lib/audio-batch";
+
+const empty = {meeting:"",category:""};
+const choice = {meeting:"estudo-palavra",category:"busca"};
+function track(name:string): Track {
+  return {...suggest(name,empty,choice),entry:{id:name,owner:"user:1",created:0,file:{name} as File}};
+}
+
+it("lê dia, etapa e versão sem confundir palavras do título",()=>{
+  expect(suggest("Quarta - Abertura - Minha Busca (Instrumental).mp3",empty,empty))
+    .toMatchObject({meeting:"estudo-palavra",category:"inicio",title:"Minha Busca",variant:"fundo"});
+  expect(suggest("FJU - Agitação - Vamos [Refrão].m4a",empty,empty))
+    .toMatchObject({meeting:"fju",category:"fju-agitacao",variant:"refrao",title:"Vamos"});
+  expect(suggest("Paz.mp3",empty,empty).meeting).toBe("");
+  expect(suggest("Domingo - Paz.mp3",choice,empty)).toMatchObject(choice);
+});
+
+it("recupera apenas destinos válidos do aparelho",()=>{
+  expect(destination("incompleto")).toEqual(empty);
+  expect(destination(JSON.stringify(choice))).toEqual(choice);
+  expect(destination('{"meeting":"fju","category":"milagre"}')).toEqual({meeting:"fju",category:""});
+});
+
+it("agrupa as três versões de uma música e ignora faixas desmarcadas",()=>{
+  const tracks = [track("Fé.mp3"),track("FE - Playback.wav"),track("Fé (Refrão).mp3"),{...track("Fé.mp3"),skip:true}];
+  const {ready,blocked} = plan(tracks,[]);
+  expect(ready).toHaveLength(1);
+  expect(ready[0]?.tracks.map(t=>t.variant)).toEqual(["voz","fundo","refrao"]);
+  expect(blocked.size).toBe(0);
+});
+
+it("não grava títulos existentes, versões repetidas ou destinos incompatíveis",()=>{
+  expect(plan([track("Fe.mp3")],[" FÉ "]).ready).toHaveLength(0);
+  expect(plan([track("Fé.mp3"),track("Fe.wav")],[]).blocked.size).toBe(2);
+  expect(plan([track("Fé.mp3"),track("FJU - Fé - Instrumental.wav")],[]).ready).toHaveLength(0);
+  expect(plan([{...track("Fé.mp3"),meeting:""}],[]).ready).toHaveLength(0);
+});
+
+it("pausa entre músicas e não executa as próximas após uma falha",async()=>{
+  const {ready} = plan(["A.mp3","B.mp3","C.mp3"].map(track),[]);
+  const send = vi.fn(async()=>{});
+  expect(await runQueue(ready,()=>send.mock.calls.length>0,send)).toBe(1);
+  const failing = vi.fn(async()=>{}).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("offline"));
+  await expect(runQueue(ready,()=>false,failing)).rejects.toThrow("offline");
+  expect(failing).toHaveBeenCalledTimes(2);
+});

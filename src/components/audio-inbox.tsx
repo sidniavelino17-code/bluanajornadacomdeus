@@ -1,3 +1,4 @@
+import { AudioBatch } from "./audio-batch";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Inbox } from "lucide-react";
@@ -16,6 +17,8 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
   const [category, setCategory] = useState("");
   const [variant, setVariant] = useState<Variant>("voz");
   const [message, say] = useState("");
+  const [batch, showBatch] = useState(false);
+  const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
   const destination = getMeeting(meeting);
   const field = "block min-h-11 w-full min-w-0 rounded-xl border bg-card px-2 text-sm";
@@ -59,7 +62,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     <p className="text-muted-foreground">No Telegram, compartilhe o áudio com o BluAna instalado no Android. Se receber só um link, selecione os arquivos abaixo.</p>
     <label className="block">
       <span className="font-semibold">Adicionar áudios deste aparelho</span>
-      <input type="file" multiple disabled={busy} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.opus"
+      <input type="file" multiple disabled={busy || sending} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.opus"
         className="mt-1 block w-full min-w-0 max-w-full truncate file:mr-2 file:min-h-11 file:rounded-xl file:bg-primary file:px-3 file:text-primary-foreground"
         onChange={e=>{
           const files = Array.from(e.target.files ?? []);
@@ -73,7 +76,11 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         }}/>
     </label>
     <p role="status">{busy ? "Atualizando caixa…" : message}</p>
-    {!!entries.length && <>
+    {(!!entries.length || batch) && <Button disabled={busy || sending} variant="outline" onClick={()=>showBatch(!batch)}>
+      {batch ? "Voltar ao envio individual" : "Organizar e enviar em lote"}
+    </Button>}
+    {batch && <AudioBatch user={user} entries={entries} titles={titles} initial={{meeting,category}} setEntries={setEntries} sending={sending} setSending={setSending} busy={busy}/>}
+    {!!entries.length && !batch && <>
       <p>As cópias ficam neste navegador até você salvar ou remover. Escolha o destino uma vez e revise cada faixa.</p>
       <div className="grid min-w-0 gap-2 sm:grid-cols-3">
         <label className="min-w-0">Reunião
