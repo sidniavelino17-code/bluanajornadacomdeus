@@ -10,12 +10,12 @@ const button = "min-h-11 rounded-xl border border-blue-400/40 px-3 py-2 text-sm 
 const input = "min-w-0 w-full rounded-xl border border-blue-400/40 bg-slate-950 p-3 text-white";
 type Props = { song: Song; email: string; version: Variant };
 
-const Verses = memo(function Verses({ lines, index, size }: {
-  lines: ReturnType<typeof timeline>; index: number; size: number;
+const Verses = memo(function Verses({ lines, index, size, upcoming, previous }: {
+  lines: ReturnType<typeof timeline>; index: number; size: number; upcoming: number; previous: number[];
 }) {
   return <>{lines.map(({text}, i) =>
     <div key={i} aria-current={index === i ? "true" : undefined}
-      className="min-h-[0.9em] rounded-xl px-2 text-slate-100 aria-[current=true]:bg-blue-900 aria-[current=true]:text-cyan-200">
+      className={"min-h-[0.9em] rounded-xl px-2 "+(i===index?"bg-blue-900 text-cyan-200":i===upcoming?"border border-yellow-400 text-yellow-200":previous.includes(i)?"text-slate-400":"text-slate-100")}>
       {text.trim() && <LyricsView text={text} fontSize={size}/>}
     </div>)}</>;
 });
@@ -31,6 +31,10 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
   const [size, setSize] = useState(()=>Math.max(16,Math.min(60,Number(read("bluana:pulpit-size"))||30)));
   function resize(value:number) { setSize(value); save("bluana:pulpit-size",String(value)); }
   const [follow, setFollow] = useState(true);
+  const [lead,setLead] = useState(()=>Math.max(0,Math.min(10,Number(read("bluana:lyric-lead") ?? 3)||0)));
+  const [offset,setOffset] = useState(()=>Math.max(-10,Math.min(10,Number(read(key+":offset"))||0)));
+  const [settings,setSettings] = useState(false);
+  
   const [scroll, setScroll] = useState(false);
   const mounted = useRef(true);
   useEffect(()=>{ mounted.current=true; return ()=>{mounted.current=false;}; },[]);
@@ -53,11 +57,16 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
     let low = 0, high = cues.length;
     while (low < high) {
       const mid = Math.floor((low + high)/2);
-      if (cues[mid].time <= time) low = mid+1;
+      if (cues[mid].time <= (time+offset)) low = mid+1;
       else high = mid;
     }
     return cues[low-1]?.i ?? -1;
-  }, [connected, timed, cues, time]);
+  }, [connected, timed, cues, time, offset]);
+  const position = cues.findIndex(c=>c.i===index);
+  const next = connected ? cues[position+1] : undefined;
+  const remaining = next ? Math.max(0,next.time-(time+offset)) : 0;
+  const upcoming = next && remaining<=lead ? next.i : -1;
+  const previous = useMemo(()=>connected?cues.slice(0,Math.max(0,position)).map(c=>c.i):[],[connected,cues,position]);
   useEffect(() => {
     const box = area.current;
     if (!box || !follow || suspended || !timed || !connected) return;
@@ -126,6 +135,11 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
         <button className={button} onClick={()=>change(text)}>Salvar offline</button>
       </>}
     </div>
+    {!editing && connected && timed && <div className="shrink-0 space-y-2 rounded-xl border border-blue-400/30 p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-cyan-200">Azul: atual · Amarelo: próximo</span><button className={button} onClick={()=>setSettings(v=>!v)} aria-expanded={settings}>Ajustar sincronização</button></div>
+      {next && <div className="rounded-lg border border-yellow-400/40 p-2 text-yellow-200"><p className="text-xs">Próximo verso · {Math.ceil(remaining)} s {suspended?"· em pausa":""}</p>{upcoming>=0 && <LyricsView text={lines[upcoming].text} fontSize={Math.max(16,size-4)}/>}</div>}
+      {settings && <div className="space-y-2"><label className="block text-sm">Antecipação: {lead} s<input className="block w-full accent-sky-400" type="range" min={0} max={10} step={1} value={lead} onChange={e=>{const n=Number(e.target.value);setLead(n);save("bluana:lyric-lead",String(n));}}/></label><label className="block text-sm">Correção: {offset.toFixed(1)} s<input className="block w-full accent-sky-400" type="range" min={-10} max={10} step={0.5} value={offset} onChange={e=>{const n=Number(e.target.value);setOffset(n);save(key+":offset",String(n));}}/></label><button className={button} onClick={()=>{setOffset(0);save(key+":offset","0");}}>Zerar correção</button></div>}
+    </div>}
     {suspended && <p className="text-sm text-cyan-200">Sincronização em pausa · letra do roteiro mantida</p>}
     {status && <p className="text-sm" role="status">{status}</p>}
     {editing ? <div className="min-h-28 flex-1 space-y-2 overflow-y-auto">
@@ -154,7 +168,7 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
     </div> :
     <div ref={area} onTouchStart={manual} onWheel={manual} tabIndex={0}
       className="relative min-h-24 flex-1 overflow-y-auto overscroll-contain text-center [overflow-wrap:anywhere]">
-      {text.trim() ? <Verses lines={lines} index={index} size={size}/> : <p>Use Editar letra para escrever ou importar.</p>}
+      {text.trim() ? <Verses lines={lines} index={index} size={size} upcoming={upcoming} previous={previous}/> : <p>Use Editar letra para escrever ou importar.</p>}
     </div>}
   </>;
 }
