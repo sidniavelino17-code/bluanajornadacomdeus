@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { LyricsView } from "@/components/lyrics-view";
 import { usePlayer, useProgress } from "@/lib/player";
@@ -28,7 +28,8 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState("");
   const [speed, setSpeed] = useState(16);
-  const [size, setSize] = useState(30);
+  const [size, setSize] = useState(()=>Math.max(16,Math.min(60,Number(read("bluana:pulpit-size"))||30)));
+  function resize(value:number) { setSize(value); save("bluana:pulpit-size",String(value)); }
   const [follow, setFollow] = useState(true);
   const [scroll, setScroll] = useState(false);
   const mounted = useRef(true);
@@ -37,7 +38,9 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
   const area = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const lines = useMemo(() => timeline(text), [text]);
-  const timed = useMemo(() => lines.some(l => l.time !== null), [lines]);
+  const cues = useMemo(() => lines.flatMap((l,i) => l.time === null ? [] : [{time:l.time,i}])
+    .sort((a,b)=>a.time-b.time),[lines]);
+  const timed = cues.length > 0;
   const connected = live && p.current?.id === song.id && version === p.variant;
   const suspended = connected && (!!p.prayerBackground || p.loading);
   const frozen = useRef(0);
@@ -47,15 +50,14 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
   const time = suspended ? frozen.current : currentTime;
   const index = useMemo(() => {
     if (!connected || !timed) return -1;
-    let best = -1, latest = -1;
-    lines.forEach((line,i) => {
-      if (line.time !== null && line.time <= time && line.time >= latest) {
-        best = i;
-        latest = line.time;
-      }
-    });
-    return best;
-  }, [connected, timed, lines, time]);
+    let low = 0, high = cues.length;
+    while (low < high) {
+      const mid = Math.floor((low + high)/2);
+      if (cues[mid].time <= time) low = mid+1;
+      else high = mid;
+    }
+    return cues[low-1]?.i ?? -1;
+  }, [connected, timed, cues, time]);
   useEffect(() => {
     const box = area.current;
     if (!box || !follow || suspended || !timed || !connected) return;
@@ -86,7 +88,7 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
   function insert(marker?: string) {
     const field = editor.current;
     if (!field) return;
-    const start = text.lastIndexOf("\n", field.selectionStart - 1)+1;
+    const start = field.selectionStart===0 ? 0 : text.lastIndexOf("\n", field.selectionStart - 1)+1;
     const rest = text.slice(start);
     const prefix = marker ? "["+marker+"]\n" : stamp(time);
     const updated = text.slice(0,start) + prefix + (marker ? rest : rest.replace(/^[ \t]*\[\d+:[0-5]\d(?:\.\d+)?\]/,""));
@@ -115,8 +117,8 @@ function Sheet({song, email, version, live}: Props & {live: boolean}) {
     <div className="flex flex-wrap items-center gap-2">
       <button className={button} disabled={busy} onClick={()=>setEditing(!editing)}>{editing?"Ler letra":"Editar letra"}</button>
       {!editing && <>
-        <button className={button} aria-label="Diminuir fonte" onClick={()=>setSize(Math.max(16,size-2))}>A−</button>
-        <button className={button} aria-label="Aumentar fonte" onClick={()=>setSize(Math.min(60,size+2))}>A+</button>
+        <button className={button} aria-label="Diminuir fonte" onClick={()=>resize(Math.max(16,size-2))}>A−</button>
+        <button className={button} aria-label="Aumentar fonte" onClick={()=>resize(Math.min(60,size+2))}>A+</button>
         {timed && connected ?
           <button className={button} aria-pressed={follow} onClick={()=>setFollow(!follow)}>Seguir verso</button> :
           <><button className={button} aria-pressed={scroll} onClick={()=>setScroll(!scroll)}>{scroll?"Parar rolagem":"Rolar"}</button>
@@ -183,13 +185,17 @@ function Preview({content}:{content:string}) {
   const {currentTime} = useProgress();
   const {prayerBackground} = usePlayer();
   const lines = useMemo(()=>timeline(content),[content]);
-  const line = lines.filter(l=>l.time!==null && l.time<=currentTime).at(-1);
+  let line;
+  for (let i=lines.length-1;i>=0;i--) {
+    const item = lines[i];
+    if (item.time !== null && item.time <= currentTime) { line = item; break; }
+  }
   return <p className="max-h-24 overflow-auto whitespace-pre-wrap text-center [overflow-wrap:anywhere]">
     {prayerBackground ? "Letra do roteiro disponível" : line?.text ?? (lines.some(l=>l.time!==null) ? "Aguardando primeiro verso" : content)}
   </p>;
 }
 
-export function LiveLyrics({song,email,version,compact=false,fontSize=20}:Props & {compact?:boolean;fontSize?:number}) {
+function LivePanel({song,email,version,compact=false,fontSize=20}:Props & {compact?:boolean;fontSize?:number}) {
   const [open,setOpen] = useState(false);
   const [revision,refresh] = useState(0);
   const content = useMemo(()=> {
@@ -208,7 +214,7 @@ function normalize(s:string) {
   return s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 }
 
-export function LyricLibrary({songs,email}:{songs:Song[];email:string}) {
+function LibraryPanel({songs,email}:{songs:Song[];email:string}) {
   const [open,setOpen] = useState(false);
   const [selected,select] = useState<Song|null>(null);
   const [favorites,setFavorites] = useState(false);
@@ -248,4 +254,22 @@ export function LyricLibrary({songs,email}:{songs:Song[];email:string}) {
       {selected && <Reader song={selected} email={email} version="voz" live={false} close={()=>{select(null);refresh(n=>n+1);}}/>}
     </div>}
   </div>;
+}
+
+class LyricsBoundary extends Component<{children: ReactNode}, {failed:boolean}> {
+  state = {failed:false};
+  static getDerivedStateFromError() { return {failed:true}; }
+  render() {
+    return this.state.failed
+      ? <button className={button} onClick={()=>this.setState({failed:false})}>Letras indisponíveis · Tentar novamente</button>
+      : this.props.children;
+  }
+}
+
+export function LiveLyrics(props: Props & {compact?:boolean;fontSize?:number}) {
+  return <LyricsBoundary><LivePanel {...props}/></LyricsBoundary>;
+}
+
+export function LyricLibrary(props: {songs:Song[];email:string}) {
+  return <LyricsBoundary><LibraryPanel {...props}/></LyricsBoundary>;
 }
