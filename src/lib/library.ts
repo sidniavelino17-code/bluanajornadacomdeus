@@ -1,3 +1,4 @@
+import { transfer } from "./audio-resume";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -129,7 +130,7 @@ export async function uploadAudio(file: File): Promise<string> {
   return sendFile(file);
 }
 
-async function sendFile(file: File, expectedUser?: string): Promise<string> {
+async function sendFile(file: File, expectedUser?: string, signature?: string): Promise<string> {
   if (file.size > MAX_AUDIO_MB * 1024 * 1024) {
     throw new Error(`"${file.name}" é grande demais (máximo de ${MAX_AUDIO_MB} MB por arquivo).`);
   }
@@ -141,7 +142,7 @@ async function sendFile(file: File, expectedUser?: string): Promise<string> {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "")
       .slice(0, 6) || "mp3";
-  const path = `${uid}/${crypto.randomUUID()}.${ext}`;
+  const path = `${uid}/${crypto.randomUUID()}${signature ? "-"+signature : ""}.${ext}`;
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(path, file, { contentType: file.type || "audio/mpeg" });
@@ -258,14 +259,29 @@ export async function saveSong(input: SongInput): Promise<Song> {
 
 // A batch only inserts new songs. Reusing the entry ID prevents a second
 // insert if the browser lost the acknowledgement of a successful request.
-export async function saveBatchGroup(user: string, group: import("./audio-batch").Group): Promise<Song> {
+export async function saveBatchGroup(user: string, group: import("./audio-batch").Group, checks?: {
+  hashes:Map<string,string>; simple:boolean; paused:()=>boolean; progress:(file:File,bytes:number)=>void;
+}): Promise<Song> {
   const first = group.tracks[0];
   if (!first) throw new Error("Nenhum arquivo selecionado.");
   const paths: Partial<Record<Variant,string>> = {};
   try {
     for (const track of group.tracks) {
       if (track.entry.owner !== "user:" + user || paths[track.variant]) throw new Error("Confira os arquivos da caixa.");
-      paths[track.variant] = await sendFile(track.entry.file, user);
+      const {file,id}=track.entry;
+      const hash=checks?.hashes.get(id);
+      if (checks && !hash) throw new Error("Verifique os arquivos antes do envio.");
+      paths[track.variant] = checks && hash ? await transfer({
+        user, file, id, bucket:BUCKET, signature:hash,
+        base:checks.simple ? "" : (import.meta.env["VITE_SUPABASE_URL"] ?? ""),
+        headers:async()=>{
+          const {data}=await supabase.auth.getSession();
+          if (data.session?.user.id!==user || !data.session.access_token) throw new Error("Entre novamente para continuar.");
+          return {Authorization:"Bearer "+data.session.access_token, apikey:import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]};
+        },
+        paused:checks.paused, progress:bytes=>checks.progress(file,bytes),
+        fallback:()=>sendFile(file,user,hash),
+      }) : await sendFile(file,user);
     }
     if (await currentUserId() !== user) throw new Error("A conta mudou. Abra a biblioteca novamente.");
   } catch (error) {
