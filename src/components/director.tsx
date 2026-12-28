@@ -1,3 +1,4 @@
+import { gameCards } from "@/lib/jogos-pdf";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {Star, X, ChevronUp,ChevronDown, Trash2, Maximize2, Shuffle, ListMusic, Presentation, Heart, Download} from "lucide-react";
 import {DynamicPlayer} from "@/components/dynamic-player";
@@ -6,7 +7,7 @@ import {moods} from "@/lib/dynamic-audio";
 import {families,levels,size,variation,draw,escapeText as esc,type Card} from "@/lib/rounds";
 
 type Activity={key:string;title:string;category:string;time:string;people:string;materials:string;goal:string;steps:string[];tip:string;free?:string};
-type Kit={kit:string;prep:string;items:string[]};
+type Kit={kit:string;prep:string;items:string[];extra?:Kit};
 type Step={song?:{id:string;title:string};label:string;game?:string;track:number;minutes:number};
 type State={stars:string[];used:string[];log:{key:string;at:number}[];plan:Step[];cursor:number};
 const empty:State={stars:[],used:[],log:[],plan:[],cursor:0};
@@ -33,7 +34,7 @@ function offline(games:Activity[],getKit:(item:Activity)=>Kit|undefined){
     for(const x of games.filter(y=>y.category===g)){
       const k=getKit(x);
       html.push('<details><summary>'+esc(x.title)+'</summary><p>'+[x.time,x.people,x.goal,x.materials,x.free??"",...x.steps,x.tip].filter(Boolean).map(esc).join('</p><p>')+'</p>');
-      if(k)html.push('<b>'+esc(k.kit)+'</b><p>'+esc(k.prep)+'</p><ul>'+k.items.map(line=>{
+      for (const kit of [k, k?.extra]) if(kit)html.push('<b>'+(kit===k?'':'Variação BluAna · ')+esc(kit.kit)+'</b><p>'+esc(kit.prep)+'</p><ul>'+kit.items.map(line=>{
         const [q,a]=line.split(" → ");
         return '<li>'+esc(q)+(a?'<details><summary>Resposta</summary>'+esc(a)+'</details>':'')+'</li>';
       }).join("")+'</ul>');
@@ -75,15 +76,12 @@ export function Director({games,getKit,meeting,user,finish}:{games:Activity[];ge
   const [family,genre]=useState(0),[level,rank]=useState(0),[limit,more]=useState(15);
   const [label,name]=useState(""),[minutes,duration]=useState(5),[track,music]=useState(-1);
   const [quick,rescue]=useState(""),[notice,say]=useState("");
-  const cards=useMemo(()=>games.flatMap(g=>(getKit(g)?.items??[]).map((text,i)=>{
-    const [question,answer]=text.split(" → ");
-    return {question,answer,id:g.key+"#"+i,title:g.title,group:g.category};
-  })),[games,getKit]);
+  const cards=useMemo(()=>games.flatMap(g=>gameCards(g,getKit(g))),[games,getKit]);
   const variants=useMemo(()=>Array.from({length:size},(_,i)=>variation(family,level,i)),[family,level]);
   const chosen=s.plan[s.cursor];
   const active=games.find(g=>g.key===(quick||chosen?.game));
   const needle=simple(term);
-  const source=tab===1?variants:tab===3?cards.filter(c=>active&&c.id.startsWith(active.key+"#")):cards.filter(c=>
+  const source=tab===1?variants:tab===3?cards.filter(c=>active&&c.id.startsWith(active.key+(getKit(active)?.extra?"#pdf:":"#"))):cards.filter(c=>
     (!cat||cat===c.group)&&(!needle||simple(c.title+" "+c.question).includes(needle)));
   const favorites=useMemo(()=>s.stars.flatMap(id=>{
     if(id.startsWith("v:")){

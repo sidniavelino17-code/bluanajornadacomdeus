@@ -19,7 +19,8 @@ import group2 from "@/data/dinamicas/conversas.json";
 import group3 from "@/data/dinamicas/descontracao.json";
 import group4 from "@/data/dinamicas/fe.json";
 import group5 from "@/data/dinamicas/integracao.json";
-import group6 from "@/data/dinamicas/jogos.json";
+import previousGames from "@/data/dinamicas/jogos.json";
+import { gameSheets as group6, attachGameKits, selectKit, copyKit, type ReserveKit } from "@/lib/jogos-pdf";
 import group7 from "@/data/dinamicas/avivamento.json";
 import group8 from "@/data/dinamicas/grupos.json";
 import group9 from "@/data/dinamicas/quebra-gelo.json";
@@ -50,7 +51,7 @@ const categories = [
   { id: "Integração", description: "Aproxime pessoas e fortaleça o grupo.", emoji: "🤝" },
   { id: "Descontração", description: "Momentos leves e divertidos.", emoji: "😄" },
   { id: "Reflexão", description: "Atividades que levam a pensar.", emoji: "💭" },
-  { id: "Jogos e desafios", description: "Raciocínio, cooperação e estratégia.", emoji: "🏆" },
+  { id: "Jogos e desafios", description: "45 dinâmicas com material reserva e variações.", emoji: "🏆" },
   { id: "Comunhão", description: "Fortaleça amizade e cuidado mútuo.", emoji: "❤️" },
   { id: "Fé e propósito", description: "Atividades ligadas à caminhada cristã.", emoji: "🙏" },
   { id: "Com a Bíblia", description: "Aprendizado e conhecimento bíblico.", emoji: "📖" },
@@ -218,38 +219,67 @@ function clock(ms: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
 
-type ReserveKit = { title:string; kit:string; prep:string; items:string[] };
 const kits: Record<string, ReserveKit> = {...expansion.kits, ...extraKits, ...reserveData};
 for (const [key, rounds] of Object.entries(expansion.rounds)) {
   const base = kits[key];
   if (base) kits[key] = {...base, items:[...base.items, ...rounds]};
 }
+attachGameKits(kits);
 function kitFor(item:{key:string; title:string}) {
-  const kit = kits[item.key];
-  return kit?.title === item.title ? kit : undefined;
+  return selectKit(kits, item);
 }
 type Preparation = { checked:number[]; change:(next:number[])=>void };
 function ReservePanel({item, preparation}:{item:Activity; preparation:Preparation}) {
   const kit=kitFor(item);
+  if(!kit) return null;
+  if (!kit.extra) return <KitPanel kit={kit} preparation={preparation}/>;
+  const index = Number(item.key.split(":")[1]);
+  const alternate = previousGames[index];
+  const split = kit.items.length;
+  const primary = preparation.checked.filter(i=>i<split);
+  const secondary = preparation.checked.filter(i=>i>=split).map(i=>i-split);
+  return <>
+    <KitPanel kit={kit} label="Material reserva · PDF" preparation={{
+      checked:primary, change:next=>preparation.change([...next,...secondary.map(i=>i+split)])
+    }}/>
+    <KitPanel kit={kit.extra} label="Variação BluAna" preparation={{
+      checked:secondary, change:next=>preparation.change([...primary,...next.map(i=>i+split)])
+    }}>
+      {alternate && ![5,8,12,15,17,42].includes(index+1) &&
+        <details className="rounded-xl bg-card p-3">
+          <summary className="cursor-pointer font-semibold">Instruções da variação</summary>
+          <p>{alternate.goal}</p>
+          <p>{alternate.people} · {alternate.time}</p>
+          <p>{alternate.materials}</p>
+          {alternate.steps.map((step,i)=><p key={i}>{step}</p>)}
+          <p>{alternate.tip}</p>
+          {alternate.free && <p>{alternate.free}</p>}
+        </details>}
+    </KitPanel>
+  </>;
+}
+function KitPanel({kit,preparation,label="Material reserva",children}:{
+  kit:ReserveKit; preparation:Preparation; label?:string; children?:React.ReactNode;
+}) {
   const [feedback,notify]=useState("");
   const [open,expand]=useState(false);
-  if(!kit) return null;
   const {checked,change}=preparation;
-  const {title,prep,items,kit:heading}=kit;
+  const {prep,items}=kit;
   const hasAnswers=items.some(line=>line.includes(" → "));
   async function copy(questionsOnly=false) {
     try {
-      await navigator.clipboard.writeText([title,heading,"Preparo: "+prep,...items.map(line=>"• "+(questionsOnly?line.split(" → ")[0]:line))].join("\n"));
+      await navigator.clipboard.writeText(copyKit(kit, questionsOnly));
       notify(questionsOnly?"Pistas copiadas sem respostas.":"Material copiado.");
     } catch { notify("Selecione o texto abaixo para copiar manualmente."); }
   }
   return <details className="min-w-0 rounded-2xl border border-primary/40 bg-primary/5 p-3 [overflow-wrap:anywhere]"
     onToggle={event=>expand(event.currentTarget.open)}>
     <summary className="cursor-pointer font-bold text-primary">
-      Material reserva · {checked.length}/{items.length}
+      {label} · {checked.length}/{items.length}
       <span className="mt-1 block text-sm font-normal text-foreground">{kit.kit}</span>
     </summary>
     {open && <div className="mt-3 space-y-3">
+      {children}
       <p><strong>Preparo</strong><br/>{prep}</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" onClick={()=>copy()}>{hasAnswers?"Copiar com respostas":"Copiar material"}</Button>
