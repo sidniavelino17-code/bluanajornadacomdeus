@@ -31,7 +31,7 @@ const labels: Record<string,string> = {
   agitacao:"fju-agitacao", corinhos:"corinhos", clamor:"clamor", antes:"antes",
 };
 const variants: Record<string,Variant> = {
-  instrumental:"fundo", playback:"fundo", fundo:"fundo", refrao:"refrao", voz:"voz", "com voz":"voz",
+  instrumental:"fundo", "fundo de oracao":"fundo", "fundo instrumental":"fundo", playback:"fundo", fundo:"fundo", refrao:"refrao", voz:"voz", "com voz":"voz",
 };
 
 // Only strip standalone tags. A title such as "Minha Busca" stays intact.
@@ -43,7 +43,7 @@ export function suggest(name: string, common: Destination, remembered: Destinati
   for (const part of parts) {
     const tag = key(part);
     const match = tag === "fju" ? "fju" : MEETINGS.find(m=>m.kind!=="fju" &&
-      [key(m.name),key(m.day),key(m.day).replace("-feira","")].includes(tag))?.id;
+      [key(m.name),key(m.day),key(m.day).replace("-"," "),key(m.day).replace("-feira","")].includes(tag))?.id;
     if (match) meeting = match;
     else if (Object.hasOwn(variants,tag)) variant = variants[tag]!;
     else if (Object.hasOwn(labels,tag)) category = labels[tag]!;
@@ -53,7 +53,9 @@ export function suggest(name: string, common: Destination, remembered: Destinati
   const available = options(meeting);
   const detected = available.find(c=>c.id===category || c.id==="fju-"+category);
   const fallback = !common.meeting && meeting===remembered.meeting ? remembered.category : "";
-  return { title: title.join(" - ") || original, meeting, variant, skip:false,
+  const withoutVersion = parts.filter(p=>!Object.hasOwn(variants,key(p))).join(" - ");
+  const clean = title.length === parts.length ? original : title.join(" - ") || withoutVersion || original;
+  return { title: clean, meeting, variant, skip:false,
     category: common.category || detected?.id || (category ? "" : fallback) };
 }
 

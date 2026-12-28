@@ -12,6 +12,10 @@ it("lê dia, etapa e versão sem confundir palavras do título",()=>{
     .toMatchObject({meeting:"estudo-palavra",category:"inicio",title:"Minha Busca",variant:"fundo"});
   expect(suggest("FJU - Agitação - Vamos [Refrão].m4a",empty,empty))
     .toMatchObject({meeting:"fju",category:"fju-agitacao",variant:"refrao",title:"Vamos"});
+  expect(suggest("Quarta Feira - Abertura (Instrumental).mp3",empty,empty))
+    .toMatchObject({meeting:"estudo-palavra",category:"inicio",title:"Quarta Feira - Abertura",variant:"fundo"});
+  expect(suggest("Fundo de oração.mp3",empty,empty).variant).toBe("fundo");
+  expect(suggest("Canção (Ao vivo).mp3",empty,empty).title).toBe("Canção (Ao vivo)");
   expect(suggest("Paz.mp3",empty,empty).meeting).toBe("");
   expect(suggest("Domingo - Paz.mp3",choice,empty)).toMatchObject(choice);
 });
