@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test:retro-link": "node --test tests/retro-link.test.mjs",
-    "test": "npm run test:retro-link && node --test tests/retro-browser.test.mjs && vitest run",
+    "test": "npm run test:retro-link && node --test tests/audio-inbox.test.mjs tests/retro-browser.test.mjs && vitest run",
     "test:watch": "vitest"
   },
   "overrides": {
