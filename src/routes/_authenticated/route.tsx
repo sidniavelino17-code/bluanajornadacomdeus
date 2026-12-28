@@ -1,4 +1,4 @@
-import { DashboardProvider, useDashboard } from "@/components/dashboard";
+import { DashboardContext, useDashboardState } from "@/components/dashboard";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { PartyPopper, Menu } from "lucide-react";
 import { useState } from "react";
@@ -42,7 +42,7 @@ const DESKTOP_NAV = [
 
 function AppLayout(){
   const {studioUserId}=Route.useRouteContext();
-  return <StudioProvider key={studioUserId} id={studioUserId}><DashboardProvider id={studioUserId}><Frame/></DashboardProvider></StudioProvider>
+  return <StudioProvider key={studioUserId} id={studioUserId}><Frame id={studioUserId}/></StudioProvider>
 }
 const mobile = [
   { to: "/", label: "Início", icon: Home, exact: true },
@@ -51,8 +51,9 @@ const mobile = [
   { to: "/agenda", label: "Reunião", icon: CalendarDays, exact: true },
 ] as const;
 
-function Frame() {
-  const {prefs}=useDashboard();
+function Frame({id}:{id:string}) {
+  const dashboard=useDashboardState(id);
+  const {prefs}=dashboard;
   const [more, setMore]=useState(false);
   const {a:{look}}=useStudio();
   const { pathname } = useLocation();
@@ -65,6 +66,7 @@ function Frame() {
     .filter(x=>x.to==="/" || x.to==="/ajustes" || !look.hidden.includes(x.to));
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
+    <DashboardContext.Provider value={dashboard}>
     <PlayerProvider>
       <RecorderProvider>
         <div data-mode={prefs.mode} className="blu-shell min-h-dvh bg-background">
@@ -146,5 +148,6 @@ function Frame() {
         </div>
       </RecorderProvider>
     </PlayerProvider>
+    </DashboardContext.Provider>
   );
 }

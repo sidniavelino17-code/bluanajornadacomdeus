@@ -1,13 +1,13 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState } from "react";
 import { readDashboard, type Dashboard } from "@/lib/dashboard";
 
-const Context = createContext<{
+export const DashboardContext = createContext<{
   prefs: Dashboard;
   save: (next: Dashboard) => void;
   failed: boolean;
 } | null>(null);
 
-export function DashboardProvider({ id, children }: { id: string; children: ReactNode }) {
+export function useDashboardState(id: string) {
   const key = "bluana:painel:1:" + id;
   const [prefs, set] = useState(() => {
     try { return readDashboard(localStorage.getItem(key)); }
@@ -19,9 +19,9 @@ export function DashboardProvider({ id, children }: { id: string; children: Reac
     try { localStorage.setItem(key, JSON.stringify(next)); error(false); }
     catch { error(true); }
   }
-  return <Context.Provider value={{ prefs, save, failed }}>{children}</Context.Provider>;
+  return { prefs, save, failed };
 }
 
 export function useDashboard() {
-  return useContext(Context)!;
+  return useContext(DashboardContext)!;
 }
