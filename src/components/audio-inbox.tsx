@@ -59,7 +59,14 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
 
   return <section className="my-4 space-y-3 rounded-2xl border border-primary/30 bg-card/60 p-4 text-sm">
     <h2 className="flex items-center gap-2 text-base font-bold"><Inbox className="size-5 text-primary"/>Caixa de entrada · {entries.length}</h2>
-    <p className="text-muted-foreground">No Telegram, compartilhe o áudio com o BluAna instalado no Android. Se receber só um link, selecione os arquivos abaixo.</p>
+    <div className="space-y-2 rounded-xl border border-primary/20 p-3">
+      <h3 className="font-semibold">Canções IURD</h3>
+      <p className="text-muted-foreground">Abra o canal oficial e compartilhe os arquivos de áudio autorizados com o BluAna instalado no Android. Se receber só um link, selecione os arquivos abaixo. A importação do histórico não é automática.</p>
+      <Button asChild variant="outline" className="min-h-11">
+        <a href="https://t.me/cancoesIURD" target="_blank" rel="noopener noreferrer">Abrir Canções IURD</a>
+      </Button>
+      <Button variant="outline" className="min-h-11" disabled={busy || sending} onClick={()=>showBatch(true)}>Preparar importação em lote</Button>
+    </div>
     <label className="block">
       <span className="font-semibold">Adicionar áudios deste aparelho</span>
       <input type="file" multiple disabled={busy || sending} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.opus"
