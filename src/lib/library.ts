@@ -260,7 +260,7 @@ export async function saveSong(input: SongInput): Promise<Song> {
 // A batch only inserts new songs. Reusing the entry ID prevents a second
 // insert if the browser lost the acknowledgement of a successful request.
 export async function saveBatchGroup(user: string, group: import("./audio-batch").Group, checks?: {
-  hashes:Map<string,string>; paused:()=>boolean; progress:(file:File,bytes:number)=>void;
+  hashes:Map<string,string>; simple:boolean; paused:()=>boolean; progress:(file:File,bytes:number)=>void;
 }): Promise<Song> {
   const first = group.tracks[0];
   if (!first) throw new Error("Nenhum arquivo selecionado.");
@@ -273,7 +273,7 @@ export async function saveBatchGroup(user: string, group: import("./audio-batch"
       if (checks && !hash) throw new Error("Verifique os arquivos antes do envio.");
       paths[track.variant] = checks && hash ? await transfer({
         user, file, id, bucket:BUCKET, signature:hash,
-        base:import.meta.env["VITE_SUPABASE_URL"] ?? "",
+        base:checks.simple ? "" : (import.meta.env["VITE_SUPABASE_URL"] ?? ""),
         headers:async()=>{
           const {data}=await supabase.auth.getSession();
           if (data.session?.user.id!==user || !data.session.access_token) throw new Error("Entre novamente para continuar.");

@@ -25,6 +25,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
   const [history,setHistory]=useState(()=>{
     try {return recall(localStorage.getItem(storage+":historico"));} catch {return {};}
   });
+  const [simple,setSimple]=useState(false);
   const [issues,setIssues]=useState<Record<string,string>>({});
   function forget() {
     setHistory({});
@@ -110,7 +111,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
       let memory=history;
       await runQueue(ready,paused,async group=>{
         report("Enviando "+(done+1)+" de "+ready.length+" · "+group.title);
-        const song=await saveBatchGroup(user,group,{hashes,paused,progress:(file,bytes)=>{
+        const song=await saveBatchGroup(user,group,{hashes,simple,paused,progress:(file,bytes)=>{
           if(mounted.current) report("Enviando "+file.name+" · "+Math.floor(100*bytes/file.size)+"%");
         }});
         done++;
@@ -172,6 +173,14 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
         <details className="text-sm text-muted-foreground">
           <summary className="cursor-pointer py-2">Como o nome do arquivo é lido?</summary>
           <p>O arquivo [4ª feira] Busca - Paz (PB).mp3 sugere quarta-feira, Busca e Fundo. PB indica playback. Marcações como FJU, DOM, Voz e Refrão também são reconhecidas. Você pode corrigir cada campo antes do envio.</p>
+        </details>
+        <details>
+          <summary className="cursor-pointer py-2">Opções de envio</summary>
+          <label className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" checked={simple} onChange={e=>setSimple(e.target.checked)} />
+            Usar envio convencional, sem retomada por partes
+          </label>
+          <p className="text-muted-foreground">Se a retomada não funcionar, use esta opção. O arquivo pendente recomeçará do início.</p>
         </details>
         <ul className="max-h-[52dvh] space-y-3 overflow-y-auto">
           {tracks.map(({entry,title,meeting,category,variant,skip,review,learned})=><li key={entry.id} className="space-y-2 rounded-xl border p-3">

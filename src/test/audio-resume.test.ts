@@ -82,3 +82,15 @@ it("lembra o destino por versão, respeita o nome e a escolha manual",()=>{
   expect(smartDraft("Paz - PB.mp3",last,empty,twice).meeting).toBe("fju");
   expect(smartDraft("Paz.mp3",empty,last,twice).meeting).toBe("fju");
 });
+
+it("envio convencional respeita a pausa e não usa a sessão anterior",async()=>{
+  const t=input();
+  t.base="";
+  t.paused=()=>true;
+  await expect(transfer(t)).rejects.toThrow("pausado");
+  expect(fallback).not.toHaveBeenCalled();
+  t.paused=()=>false;
+  await transfer(t);
+  expect(send).not.toHaveBeenCalled();
+  expect(t.progress).toHaveBeenCalledWith(t.file.size);
+});

@@ -21,13 +21,19 @@ export function checkpointKey(user:string, id:string) {
 
 export async function transfer(t:Transfer):Promise<string> {
   pause();
-  if (!t.base) return t.fallback();
+  async function ordinary() {
+    const path=await t.fallback();
+    try { localStorage.removeItem(checkpointKey(t.user,t.id)); } catch { /* optional */ }
+    t.progress(t.file.size);
+    return path;
+  }
+  if (!t.base) return ordinary();
   const endpoint = new URL(t.base.replace(/\/+$/,"")+"/storage/v1/upload/resumable");
   const key = checkpointKey(t.user,t.id);
   const {file}=t;
-  const pause = () => {
+  function pause() {
     if(t.paused()) throw new Error("Envio pausado. Toque em Verificar e enviar para continuar.");
-  };
+  }
   function safeUrl(value:string) {
     const url = new URL(value,endpoint);
     if (url.origin!==endpoint.origin || !url.pathname.startsWith(endpoint.pathname+"/") || url.username || url.password)
@@ -67,7 +73,7 @@ export async function transfer(t:Transfer):Promise<string> {
       "Upload-Length":String(file.size),
       "Upload-Metadata":Object.entries(meta).map(([k,v])=>k+" "+btoa(v)).join(","),
     });
-    if ([404,405,501].includes(response.status)) return t.fallback();
+    if ([404,405,501].includes(response.status)) return ordinary();
     const location=response.headers.get("Location");
     if (!response.ok || !location) throw new Error("Não foi possível iniciar o envio em partes. Confira o acesso e o tamanho do áudio.");
     state={path,signature:t.signature,url:safeUrl(location),created:Date.now()};
