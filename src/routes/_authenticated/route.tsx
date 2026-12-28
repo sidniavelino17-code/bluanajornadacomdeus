@@ -1,3 +1,4 @@
+import { pendingKey, ticketPattern } from "@/lib/audio-inbox";
 import { DashboardContext, useDashboardState } from "@/components/dashboard";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { PartyPopper, Menu } from "lucide-react";
@@ -16,9 +17,20 @@ import { PlayerProvider } from "@/lib/player";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({location}) => {
+    let pending = false;
+    try {
+      const ticket = location.pathname === "/biblioteca" && ticketPattern.exec(location.hash)?.[1];
+      if (ticket) sessionStorage.setItem(pendingKey, ticket);
+      pending = !!sessionStorage.getItem(pendingKey);
+    } catch { /* The library can still use the incoming URL. */ }
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
+    if (pending && location.pathname === "/") {
+      const ticket = sessionStorage.getItem(pendingKey);
+      sessionStorage.removeItem(pendingKey);
+      throw redirect({ to: "/biblioteca", hash: "entrada-" + ticket });
+    }
     return { studioUserId:data.user.id,userEmail: data.user.email ?? "" };
   },
   component: AppLayout,

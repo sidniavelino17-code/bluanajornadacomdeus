@@ -16,6 +16,7 @@ import { ALL_CATEGORIES, MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 
 interface Props {
+  received?: { file: File; title: string; variant: "voz" | "fundo" | "refrao" };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   song: Song | null;
@@ -97,19 +98,19 @@ function FileField({
   );
 }
 
-function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
+function SongForm({ received, song, defaults, onSaved, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const player = usePlayer();
   const lyricsRef = useRef<HTMLTextAreaElement>(null);
-  const [title, setTitle] = useState(song?.title ?? "");
+  const [title, setTitle] = useState(song?.title ?? received?.title ?? "");
   const [artist, setArtist] = useState(song?.artist ?? "");
   const [lyrics, setLyrics] = useState(song?.lyrics ?? "");
   const [notes, setNotes] = useState(song?.notes ?? "");
   const [category, setCategory] = useState(song?.category ?? defaults?.category ?? "");
   const [meetings, setMeetings] = useState<string[]>(song?.meetings ?? defaults?.meetings ?? []);
-  const [audio, setAudio] = useState<FileChoice>("keep");
-  const [backing, setBacking] = useState<FileChoice>("keep");
-  const [chorus, setChorus] = useState<FileChoice>("keep");
+  const [audio, setAudio] = useState<FileChoice>(received?.variant === "voz" ? received.file : "keep");
+  const [backing, setBacking] = useState<FileChoice>(received?.variant === "fundo" ? received.file : "keep");
+  const [chorus, setChorus] = useState<FileChoice>(received?.variant === "refrao" ? received.file : "keep");
 
   const mutation = useMutation({
     mutationFn: saveSong,
@@ -153,6 +154,10 @@ function SongForm({ song, defaults, onSaved, onOpenChange }: Props) {
         }
         if (meetings.length === 0) {
           toast.error("Escolha ao menos uma reunião em que a música pode ser usada.");
+          return;
+        }
+        if (received && ![audio, backing, chorus].includes(received.file)) {
+          toast.error("O áudio recebido foi removido. Feche e abra a ficha novamente.");
           return;
         }
         mutation.mutate({ existing: song, title, artist, lyrics, meetings, category, notes, audio, backing, chorus });

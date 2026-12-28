@@ -1,3 +1,4 @@
+import { AudioInbox } from "@/components/audio-inbox";
 import { LyricLibrary } from "@/components/lyric-reader";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/biblioteca")({
 });
 
 function LibraryPage() {
-  const {userEmail} = Route.useRouteContext();
+  const {userEmail,studioUserId} = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -76,6 +77,7 @@ function LibraryPage() {
         </Button>
       </div>
 
+      <AudioInbox key={studioUserId} user={studioUserId} titles={songs.map(s=>s.title)} initialMeeting={search.reuniao ?? ""} />
       <LyricLibrary songs={songs} email={userEmail}/>
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_14rem]">
         <div className="relative">
