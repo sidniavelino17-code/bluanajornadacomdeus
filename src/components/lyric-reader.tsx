@@ -4,25 +4,87 @@ import { LyricsView } from "@/components/lyrics-view";
 import { usePlayer, useProgress } from "@/lib/player";
 import type { Song, Variant } from "@/lib/library";
 import { categoryLabel } from "@/lib/meetings";
-import { importText, limit, localText, lyricKey, read, save, stamp, timeline, variants, versions } from "@/lib/lyric-sheet";
+import { indexCues, lyricPosition, lrcOffset, type LyricLine, importText, limit, localText, lyricKey, read, save, stamp, timeline, variants, versions } from "@/lib/lyric-sheet";
 
 const button = "min-h-11 rounded-xl border border-blue-400/40 px-3 py-2 text-sm font-semibold hover:bg-blue-500/20 aria-pressed:bg-blue-700 aria-pressed:text-white disabled:opacity-50";
 const input = "min-w-0 w-full rounded-xl border border-blue-400/40 bg-slate-950 p-3 text-white";
 type Props = { song: Song; email: string; version: Variant };
 
-const Verses = memo(function Verses({ lines, index, size, upcoming, previous }: {
-  lines: ReturnType<typeof timeline>; index: number; size: number; upcoming: number; previous: number[];
+const leadKey = "bluana:lyric-lead";
+
+function preference(key: string, min: number, fallback: number) {
+  const raw = read(key);
+  const n = Number(raw);
+  return raw?.trim() && Number.isFinite(n) ? Math.max(min, Math.min(10, n)) : fallback;
+}
+
+const LineText = memo(function LineText({ line, size, word }: {
+  line: LyricLine;
+  size: number;
+  word: number;
 }) {
-  return <>{lines.map(({text}, i) =>
-    <div key={i} aria-current={index === i ? "true" : undefined}
-      className={"min-h-[0.9em] rounded-xl px-2 "+(i===index?"bg-blue-900 text-cyan-200":i===upcoming?"border border-yellow-400 text-yellow-600 dark:text-yellow-200":previous.includes(i)?"text-muted-foreground":"")}>
-      {text.trim() && <LyricsView text={text} fontSize={size}/>}
-    </div>)}</>;
+  if (!line.text.trim()) return null;
+  if (!line.words || word < 0) return <LyricsView text={line.text} fontSize={size}/>;
+  return (
+    <p className="whitespace-pre-wrap font-medium leading-relaxed" style={{ fontSize: size }}>
+      {line.words.map((part, i) => (
+        <span key={i} className={i === word ? "rounded bg-cyan-200 text-blue-950" : undefined}>
+          {part.text}
+        </span>
+      ))}
+    </p>
+  );
 });
 
-function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean; inlineSize?:number}) {
-  const p = usePlayer();
+const Verses = memo(function Verses({ lines, index, size, upcoming, seconds, word, instrumental }: {
+  lines: LyricLine[];
+  index: number;
+  size: number;
+  upcoming: number;
+  seconds: number;
+  word: number;
+  instrumental: boolean;
+}) {
+  const activeTime = lines[index]?.time;
+  return <>{lines.map((line, i) => {
+    const current = i === index;
+    const next = i === upcoming;
+    const past = line.time !== null && activeTime != null && line.time < activeTime;
+    const tone = current ? "bg-blue-900 text-white" :
+      next ? "bg-slate-900 text-yellow-200 ring-1 ring-inset ring-yellow-400" :
+      past ? "text-muted-foreground" : "";
+    return (
+      <div key={i} className={"min-h-[0.9em] rounded-xl px-3 " + tone}>
+        {(current || next) && (
+          <p className={"pt-2 text-xs font-bold uppercase tracking-wider " +
+            (current ? "text-cyan-200" : "text-yellow-300")}>
+            {next ? "Próximo verso · " + seconds + " s" : instrumental ? "Instrumental" : "Verso atual"}
+          </p>
+        )}
+        <div aria-current={current ? "true" : undefined} className={current || next ? "pb-2" : undefined}>
+          {!(current && instrumental) && <LineText line={line} size={size} word={current ? word : -1}/>}
+        </div>
+      </div>
+    );
+  })}</>;
+});
+
+// Keep the last song timestamp across opening/closing the dialog during a shortcut.
+function useSongTime(key: string) {
   const {currentTime} = useProgress();
+  const {prayerBackground, loading} = usePlayer();
+  const frozen = useRef({key, time: currentTime});
+  const suspended = !!prayerBackground || loading;
+  useEffect(() => {
+    if (!suspended) frozen.current = {key, time: currentTime};
+  }, [key, currentTime, suspended]);
+  return suspended && frozen.current.key === key ? frozen.current.time : currentTime;
+}
+
+function Sheet({song, email, version, live, inlineSize, time = 0}: Props & {
+  live: boolean; inlineSize?: number; time?: number;
+}) {
+  const p = usePlayer();
   const key = lyricKey(song, version);
   const [text, setText] = useState(() => localText(song,version,email) ?? song.lyrics);
   const [editing, setEditing] = useState(false);
@@ -31,10 +93,14 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
   const [size, setSize] = useState(()=>Math.max(16,Math.min(60,Number(read("bluana:pulpit-size"))||30)));
   function resize(value:number) { setSize(value); save("bluana:pulpit-size",String(value)); }
   const [follow, setFollow] = useState(true);
-  const [lead,setLead] = useState(()=>Math.max(0,Math.min(10,Number(read("bluana:lyric-lead") ?? 3)||0)));
-  const [offset,setOffset] = useState(()=>Math.max(-10,Math.min(10,Number(read(key+":offset"))||0)));
-  const [settings,setSettings] = useState(false);
-  
+  const [lead, setLead] = useState(() => preference(leadKey, 0, 3));
+  const [offset, setOffset] = useState(() => preference(key + ":offset", -10, 0));
+  const [settings, setSettings] = useState(false);
+  function correct(n: number) {
+    setOffset(n);
+    if (!save(key + ":offset", String(n))) setStatus("Correção válida só nesta tela.");
+  }
+
   const [scroll, setScroll] = useState(false);
   const mounted = useRef(true);
   useEffect(()=>{ mounted.current=true; return ()=>{mounted.current=false;}; },[]);
@@ -42,40 +108,43 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
   const area = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const lines = useMemo(() => timeline(text), [text]);
-  const cues = useMemo(() => lines.flatMap((l,i) => l.time === null ? [] : [{time:l.time,i}])
-    .sort((a,b)=>a.time-b.time),[lines]);
-  const timed = cues.length > 0;
+  const cues = useMemo(() => indexCues(lines), [lines]);
+  const timed = cues.verses.length > 0;
   const connected = live && p.current?.id === song.id && version === p.variant;
   const suspended = connected && (!!p.prayerBackground || p.loading);
-  const frozen = useRef(0);
-  useEffect(() => {
-    if (connected && !suspended) frozen.current = currentTime;
-  }, [connected, suspended, currentTime]);
-  const time = suspended ? frozen.current : currentTime;
-  const index = useMemo(() => {
-    if (!connected || !timed) return -1;
-    let low = 0, high = cues.length;
-    while (low < high) {
-      const mid = Math.floor((low + high)/2);
-      if (cues[mid].time <= (time+offset)) low = mid+1;
-      else high = mid;
+  const tracking = connected && timed;
+  const corrected = time + offset;
+  const { index, upcoming, seconds, instrumental } = lyricPosition(
+    cues, tracking ? corrected : -1, tracking ? lead : 0,
+  );
+  const words = lines[index]?.words;
+  let word = -1;
+  if (words) {
+    for (let i = 0; i < words.length; i++) {
+      if (words[i].time <= corrected) word = i;
     }
-    return cues[low-1]?.i ?? -1;
-  }, [connected, timed, cues, time, offset]);
-  const position = cues.findIndex(c=>c.i===index);
-  const next = connected ? cues[position+1] : undefined;
-  const remaining = next ? Math.max(0,next.time-(time+offset)) : 0;
-  const upcoming = next && remaining<=lead ? next.i : -1;
-  const previous = useMemo(()=>connected?cues.slice(0,Math.max(0,position)).map(c=>c.i):[],[connected,cues,position]);
+  }
+
   useEffect(() => {
     const box = area.current;
-    if (!box || !follow || suspended || !timed || !connected) return;
+    if (!box || !follow || !tracking || editing) return;
     const active = box.children[index] as HTMLElement | undefined;
-    box.scrollTop = active ? Math.max(0,active.offsetTop - box.clientHeight/3) : 0;
-  }, [index, size, follow, suspended, connected, timed, editing]);
+    const upcomingRow = box.children[upcoming] as HTMLElement | undefined;
+    const anchor = active ?? upcomingRow;
+    let top = anchor ? anchor.offsetTop - box.clientHeight / 3 : 0;
+    if (anchor && upcomingRow) {
+      const bottom = upcomingRow.offsetTop + upcomingRow.offsetHeight;
+      top = Math.min(anchor.offsetTop, Math.max(top, bottom - box.clientHeight));
+    }
+    box.scrollTop = Math.max(0, top);
+  }, [index, upcoming, size, inlineSize, follow, tracking, editing, settings, lines]);
+
+  useEffect(() => {
+    if (tracking) setScroll(false);
+  }, [tracking]);
   useEffect(() => {
     const box = area.current;
-    if (!box || !scroll || suspended || editing || (connected && !p.isPlaying)) return;
+    if (!box || !scroll || tracking || suspended || editing || (connected && !p.isPlaying)) return;
     let position = box.scrollTop;
     let previous = performance.now();
     const timer = window.setInterval(() => {
@@ -86,7 +155,7 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
       if (position >= box.scrollHeight-box.clientHeight) setScroll(false);
     }, 50);
     return () => window.clearInterval(timer);
-  }, [scroll, speed, suspended, editing, connected, p.isPlaying]);
+  }, [scroll, speed, suspended, editing, tracking, connected, p.isPlaying]);
 
   function change(value: string) {
     if (value.length > limit) return setStatus("Limite de 20 mil caracteres.");
@@ -99,7 +168,7 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
     if (!field) return;
     const start = field.selectionStart===0 ? 0 : text.lastIndexOf("\n", field.selectionStart - 1)+1;
     const rest = text.slice(start);
-    const prefix = marker ? "["+marker+"]\n" : stamp(time);
+    const prefix = marker ? "["+marker+"]\n" : stamp(Math.max(0, corrected + lrcOffset(text)));
     const updated = text.slice(0,start) + prefix + (marker ? rest : rest.replace(/^[ \t]*\[\d+:[0-5]\d(?:\.\d+)?\]/,""));
     change(updated);
     const next = updated.indexOf("\n",start);
@@ -129,18 +198,51 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
         {inlineSize===undefined && <><button className={button} aria-label="Diminuir fonte" onClick={()=>resize(Math.max(16,size-2))}>A−</button>
         <button className={button} aria-label="Aumentar fonte" onClick={()=>resize(Math.min(60,size+2))}>A+</button></>}
         {timed && connected ?
-          <button className={button} aria-pressed={follow} onClick={()=>setFollow(!follow)}>Seguir verso</button> :
+          <button className={button} aria-pressed={follow} onClick={()=>setFollow(!follow)}>{follow ? "Seguir verso" : "Retomar acompanhamento"}</button> :
           <><button className={button} aria-pressed={scroll} onClick={()=>setScroll(!scroll)}>{scroll?"Parar rolagem":"Rolar"}</button>
           <input className="h-10 w-24 accent-sky-400" aria-label="Velocidade de rolagem" type="range" min={4} max={60} value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></>}
         <button className={button} onClick={()=>change(text)}>Salvar offline</button>
       </>}
     </div>
-    {!editing && connected && timed && <div className="shrink-0 space-y-2 rounded-xl border border-blue-400/30 p-2">
-      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-cyan-200">Azul: atual · Amarelo: próximo</span><button className={button} onClick={()=>setSettings(v=>!v)} aria-expanded={settings}>Ajustar sincronização</button></div>
-      {next && <div className="rounded-lg border border-yellow-400/40 p-2 text-yellow-200"><p className="text-xs">Próximo verso · {Math.ceil(remaining)} s {suspended?"· em pausa":""}</p>{upcoming>=0 && <LyricsView text={lines[upcoming].text} fontSize={Math.max(16,size-4)}/>}</div>}
-      {settings && <div className="space-y-2"><label className="block text-sm">Antecipação: {lead} s<input className="block w-full accent-sky-400" type="range" min={0} max={10} step={1} value={lead} onChange={e=>{const n=Number(e.target.value);setLead(n);save("bluana:lyric-lead",String(n));}}/></label><label className="block text-sm">Correção: {offset.toFixed(1)} s<input className="block w-full accent-sky-400" type="range" min={-10} max={10} step={0.5} value={offset} onChange={e=>{const n=Number(e.target.value);setOffset(n);save(key+":offset",String(n));}}/></label><button className={button} onClick={()=>{setOffset(0);save(key+":offset","0");}}>Zerar correção</button></div>}
-    </div>}
-    {suspended && <p className="text-sm text-cyan-200">Sincronização em pausa · letra do roteiro mantida</p>}
+    {!editing && tracking && (
+      <div className="shrink-0 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-medium tabular-nums">
+            {suspended ? "Sincronização em pausa" :
+              !p.isPlaying ? "Reprodução pausada" :
+              seconds > 0 && lead > 0 ? "Próximo em " + seconds + " s" : "Letra sincronizada"}
+          </span>
+          <button className={button} onClick={() => setSettings(v => !v)} aria-expanded={settings}>
+            Ajustar sincronização
+          </button>
+        </div>
+        {settings && (
+          <div className="space-y-2 rounded-xl border border-blue-400/40 p-3 text-sm">
+            <label className="block">
+              Antecipação · {lead === 0 ? "desligada" : lead + " s"}
+              <input className="block h-9 w-full accent-sky-400" type="range" min={0} max={10}
+                step={1} value={lead} disabled={suspended}
+                onChange={e => {
+                  setLead(Number(e.target.value));
+                  if (!save(leadKey, e.target.value)) setStatus("Antecipação válida só nesta tela.");
+                }}/>
+            </label>
+            <label className="block">
+              Correção · {offset > 0 ? "+" : ""}{offset.toFixed(1).replace(".", ",")} s
+              <input className="block h-9 w-full accent-sky-400" type="range" min={-10} max={10}
+                step={0.5} value={offset} disabled={suspended}
+                onChange={e => correct(Number(e.target.value))}/>
+            </label>
+            <p>Arraste à esquerda para atrasar a letra ou à direita para adiantá-la nesta versão.</p>
+            <button className={button} disabled={suspended} onClick={() => correct(0)}>Zerar correção</button>
+          </div>
+        )}
+      </div>
+    )}
+    {!editing && connected && !timed && text.trim() && (
+      <p className="text-sm">Sem tempos. Use “Editar letra” para marcar os versos ou importar um LRC.</p>
+    )}
+    {suspended && <p className="text-sm">Letra do roteiro mantida durante o carregamento ou fundo rápido.</p>}
     {status && <p className="text-sm" role="status">{status}</p>}
     {editing ? <div className="min-h-28 flex-1 space-y-2 overflow-y-auto">
       <p className="text-sm">Edição automática neste aparelho para {versions[version]}. Use letras próprias ou autorizadas. Selecione a linha e marque o tempo para avançar.</p>
@@ -166,14 +268,16 @@ function Sheet({song, email, version, live, inlineSize}: Props & {live: boolean;
         }}/>
       </label>
     </div> :
-    <div ref={area} onTouchStart={manual} onWheel={manual} tabIndex={0}
-      className={"relative min-h-24 flex-1 overflow-y-auto overscroll-contain text-center [overflow-wrap:anywhere] "+(inlineSize!==undefined?"max-h-[65vh]":"")}>
-      {text.trim() ? <Verses lines={lines} index={index} size={inlineSize ?? size} upcoming={upcoming} previous={previous}/> : <p>Use Editar letra para escrever ou importar.</p>}
+    <div ref={area} onTouchMove={manual} onWheel={manual} tabIndex={0}
+      role="region" aria-label="Letra completa"
+      className={"relative min-h-24 min-w-0 space-y-1 overflow-y-auto text-center [overflow-wrap:anywhere] " +
+        (inlineSize !== undefined ? "max-h-[60dvh]" : "flex-1 overscroll-contain")}>
+      {text.trim() ? <Verses lines={lines} index={index} size={inlineSize ?? size} upcoming={upcoming} seconds={upcoming >= 0 ? seconds : 0} word={word} instrumental={instrumental}/> : <p>Use Editar letra para escrever ou importar.</p>}
     </div>}
   </>;
 }
 
-function Reader({song,email,version,live,close}:Props & {live:boolean;close:()=>void}) {
+function Reader({song,email,version,live,close,time}:Props & {live:boolean;close:()=>void;time?:number}) {
   const p = usePlayer();
   const [chosen,setChosen] = useState(version);
   const active = live ? version : chosen;
@@ -184,8 +288,8 @@ function Reader({song,email,version,live,close}:Props & {live:boolean;close:()=>
       {!live && <select aria-label="Versão da letra" className={input} value={chosen} onChange={e=>setChosen(e.target.value as Variant)}>
         {variants.map(v=><option key={v} value={v}>{versions[v]}</option>)}
       </select>}
-      <Sheet key={lyricKey(song,active)} song={song} version={active} email={email} live={live}/>
-      <div className="flex shrink-0 flex-wrap justify-center gap-2">
+      <Sheet key={lyricKey(song,active)} song={song} version={active} email={email} live={live} time={time}/>
+      <div className="sticky bottom-0 flex shrink-0 flex-wrap justify-center gap-2 bg-slate-950">
         {live && active==="refrao" && song.chorus_path && !p.prayerBackground &&
           <button className={button} aria-pressed={p.chorusEndMode==="loop"} onClick={()=>p.setChorusEndMode(p.chorusEndMode==="loop"?"stop":"loop")}>Repetir refrão</button>}
         {(p.current || p.prayerBackground) && <button className={button+" bg-blue-700"} onClick={p.pause}>Pausa imediata</button>}
@@ -195,32 +299,46 @@ function Reader({song,email,version,live,close}:Props & {live:boolean;close:()=>
   </Dialog>;
 }
 
-function Preview({content}:{content:string}) {
-  const {currentTime} = useProgress();
-  const {prayerBackground} = usePlayer();
-  const lines = useMemo(()=>timeline(content),[content]);
-  let line;
-  for (let i=lines.length-1;i>=0;i--) {
-    const item = lines[i];
-    if (item.time !== null && item.time <= currentTime) { line = item; break; }
-  }
-  return <p className="max-h-24 overflow-auto whitespace-pre-wrap text-center [overflow-wrap:anywhere]">
-    {prayerBackground ? "Letra do roteiro disponível" : line?.text ?? (lines.some(l=>l.time!==null) ? "Aguardando primeiro verso" : content)}
-  </p>;
+function Preview({content, storageKey, time}: {content:string; storageKey:string; time:number}) {
+  const {prayerBackground, loading} = usePlayer();
+  const lines = useMemo(() => timeline(content), [content]);
+  const cues = useMemo(() => indexCues(lines), [lines]);
+  const [offset] = useState(() => preference(storageKey + ":offset", -10, 0));
+  const [lead] = useState(() => preference(leadKey, 0, 3));
+  const {index, upcoming, seconds, instrumental} = lyricPosition(cues, time + offset, lead);
+  const current = instrumental ? "Instrumental" : lines[index]?.text ?? "Aguardando primeiro verso";
+  return (
+    <div className="max-h-32 overflow-auto whitespace-pre-wrap text-center [overflow-wrap:anywhere]">
+      {(prayerBackground || loading) && <p className="text-xs">Sincronização em pausa</p>}
+      {cues.verses.length ? (
+        <>
+          <p className="rounded-lg bg-blue-900 px-2 py-1 text-white">{current}</p>
+          {upcoming >= 0 && (
+            <p className="mt-1 rounded-lg bg-slate-900 px-2 py-1 text-yellow-200">
+              Próximo em {seconds} s · {lines[upcoming].text}
+            </p>
+          )}
+        </>
+      ) : content}
+    </div>
+  );
 }
 
 function LivePanel({song,email,version,compact=false,fontSize=20}:Props & {compact?:boolean;fontSize?:number}) {
   const [open,setOpen] = useState(false);
-  const [revision,refresh] = useState(0);
-  const content = useMemo(()=> {
-    const raw = localText(song,version,email) ?? song.lyrics;
-    return raw;
-  },[song,version,email,revision]);
+  const key = lyricKey(song,version);
+  const time = useSongTime(key);
+  const content = useMemo(() => compact && !open ? (localText(song,version,email) ?? song.lyrics) : "",
+    [compact, open, song, version, email]);
   return <>
     <button className={button+" w-full bg-blue-700 text-white"} onClick={()=>setOpen(true)}>Letras · Modo púlpito</button>
-    {compact && content && <Preview content={content}/>}
-    {!compact && !open && <div className="mt-3 grid gap-2 [overflow-wrap:anywhere]"><Sheet key={lyricKey(song,version)+":"+revision} song={song} email={email} version={version} live inlineSize={fontSize}/></div>}
-    {open && <Reader song={song} email={email} version={version} live close={()=>{setOpen(false);refresh(n=>n+1);}}/>}
+    {compact && content && <Preview key={key} content={content} storageKey={key} time={time}/>}
+    {!compact && !open && (
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 [overflow-wrap:anywhere]">
+        <Sheet key={key} song={song} email={email} version={version} live inlineSize={fontSize} time={time}/>
+      </div>
+    )}
+    {open && <Reader song={song} email={email} version={version} live time={time} close={()=>setOpen(false)}/>}
   </>;
 }
 
