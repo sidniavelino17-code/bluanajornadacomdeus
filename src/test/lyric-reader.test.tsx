@@ -92,3 +92,15 @@ it("avisa se o armazenamento estiver cheio",()=>{
   fireEvent.change(screen.getByRole("textbox"),{target:{value:"Nova"}});
   expect(screen.getByRole("status").textContent).toContain("Falha");
 });
+
+it("isola erros de renderização e permite nova tentativa sem mexer no som",()=>{
+  vi.spyOn(console,"error").mockImplementation(()=>{});
+  player.current={...song,lyrics:null as unknown as string};
+  const view=render(<LiveLyrics song={player.current} version="voz" email="test"/>);
+  expect(screen.getByText(/Letras indisponíveis/)).toBeTruthy();
+  player.current=song;
+  view.rerender(live());
+  click(/Tentar novamente/);
+  expect(screen.getByText(/Modo púlpito/)).toBeTruthy();
+  expect(player.pause).not.toHaveBeenCalled();
+});
