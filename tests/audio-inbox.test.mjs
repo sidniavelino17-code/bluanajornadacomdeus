@@ -12,11 +12,13 @@ test("Receber áudio localmente, recuperar após recarregar e separar contas", {
 }, async t => {
   const source = readFileSync("src/lib/audio-inbox.ts","utf8");
   const js = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+  const check = ts.transpileModule(readFileSync("src/lib/audio-check.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
   const worker = readFileSync("public/receber/audio-sw.js","utf8");
   const target = JSON.parse(readFileSync("public/manifest.webmanifest","utf8")).share_target;
   let posts = 0;
   const server = createServer((req,res)=>{
     if(req.method==="POST"){ posts++; res.end(); return; }
+    if(req.url==="/check.js"){res.setHeader("Content-Type","text/javascript");res.end(check);return;}
     if(req.url==="/receber/audio-sw.js" || req.url==="/lib.js"){
       res.setHeader("Content-Type","text/javascript");
       res.end(req.url==="/lib.js"?js:worker);
@@ -56,5 +58,24 @@ test("Receber áudio localmente, recuperar após recarregar e separar contas", {
  assert.deepEqual(check,[0,2,'fixture',1,2,0])
  assert.equal(await submit([['a.txt','text/plain']]),'invalido')
 
+  const audioCheck=await p.evaluate(async()=>{
+    const {signature,readable}=await import('/check.js');
+    // Synthetic PCM silence, no music or network.
+    const bytes=new Uint8Array(1644);
+    const view=new DataView(bytes.buffer);
+    const tag=(at,s)=>bytes.set(new TextEncoder().encode(s),at);
+    tag(0,"RIFF");view.setUint32(4,1636,true);tag(8,"WAVEfmt ");
+    view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+    view.setUint32(24,8000,true);view.setUint32(28,16000,true);view.setUint16(32,2,true);
+    view.setUint16(34,16,true);tag(36,"data");view.setUint32(40,1600,true);
+    const file=new File([bytes],"a.wav",{type:"audio/wav"});
+    const copy=new File([bytes],"b.wav");
+    const invalid=new File(["bad"],"bad.mp3",{type:"audio/mpeg"});
+    const large=new Uint8Array(2097160);
+    const before=await signature(new Blob([large]));
+    large[large.length-1]=1;
+    return [await readable(file),await readable(invalid),await signature(file)===await signature(copy),before!==await signature(new Blob([large]))];
+  });
+  assert.deepEqual(audioCheck,[true,false,true,true]);
   assert.equal(posts,0);
 });

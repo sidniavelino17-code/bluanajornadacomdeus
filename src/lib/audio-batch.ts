@@ -169,3 +169,37 @@ export async function runQueue(groups: Group[], stop:()=>boolean, send:(g:Group)
   }
   return count;
 }
+
+type History = Partial<Record<Variant, Destination & {count:number}>>;
+export function learn(history:History, group:Group):History {
+  const next = {...history};
+  for(const {variant} of group.tracks) {
+    const prev=history[variant];
+    const same=prev?.meeting===group.meeting && prev.category===group.category;
+    next[variant]={meeting:group.meeting,category:group.category,count:same ? prev.count+1 : 1};
+  }
+  return next;
+}
+
+export function recall(raw:string|null):History {
+  const history:History={};
+  try {
+    const data=JSON.parse(raw??"null");
+    for(const v of ["voz","fundo","refrao"] as const) {
+      const item=data?.[v];
+      const dest=destination(JSON.stringify(item)??null);
+      if(dest.meeting && Number.isSafeInteger(item?.count) && item.count>0)
+        history[v]={...dest,count:item.count};
+    }
+  } catch { /* only local suggestions */ }
+  return history;
+}
+
+export function smartDraft(name:string,common:Destination,last:Destination,history:History) {
+  const initial=suggest(name,common,{meeting:"",category:""});
+  if(initial.meeting || common.meeting) return {...initial,learned:false};
+  const choice=history[initial.variant];
+  const learned=!!choice && choice.count>=2;
+  const draft=suggest(name,common,learned ? choice : last);
+  return {...draft, learned:learned && !!draft.meeting};
+}

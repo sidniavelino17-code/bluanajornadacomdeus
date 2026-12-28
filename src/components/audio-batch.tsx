@@ -1,7 +1,8 @@
+import { readable, savedSignatures, signature } from "@/lib/audio-check";
 import { useMemo, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { inbox, type Entry } from "@/lib/audio-inbox";
-import { destination, options, plan, runQueue, suggest, type Destination, type Draft } from "@/lib/audio-batch";
+import { destination, options, plan, runQueue, smartDraft, learn, recall, type Destination, type Draft } from "@/lib/audio-batch";
 import { currentUserId, saveBatchGroup, songsQuery, type Variant } from "@/lib/library";
 import { MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
@@ -17,10 +18,20 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
   const client = useQueryClient();
   const player = usePlayer();
   const storage = "bluana:lote:destino:" + user;
-  const [remembered] = useState(()=>{
+  const [remembered,remember] = useState(()=>{
     try { return destination(localStorage.getItem(storage)); }
     catch { return destination(null); }
   });
+  const [history,setHistory]=useState(()=>{
+    try {return recall(localStorage.getItem(storage+":historico"));} catch {return {};}
+  });
+  const [issues,setIssues]=useState<Record<string,string>>({});
+  function forget() {
+    setHistory({});
+    remember(destination(null));
+    try {localStorage.removeItem(storage); localStorage.removeItem(storage+":historico");}
+    catch {report("Não foi possível apagar as preferências do navegador.");}
+  }
   const [common,setCommon] = useState(initial);
   const [edits,edit] = useState<Record<string,Partial<Draft>>>({});
   const [status,report] = useState("");
@@ -37,8 +48,8 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
     if (playing) stop.current=true;
   },[playing]);
   const suggested = useMemo(()=>entries.map(entry=>({
-    ...suggest(entry.file.name,common,remembered), entry,
-  })),[entries,common,remembered]);
+    ...smartDraft(entry.file.name,common,remembered,history), entry,
+  })),[entries,common,remembered,history]);
   const tracks = suggested.map(t=>({...t, ...edits[t.entry.id]}));
   const {ready,blocked} = plan(tracks,titles);
   function patch(id:string, value:Partial<Draft>) {
@@ -63,6 +74,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
     setProgress({done:0,total:ready.length});
     report("Conferindo biblioteca…");
     let done=0;
+    setIssues({});
     async function process() {
       if (await currentUserId()!==user) throw new Error("A conta mudou. Reabra a biblioteca.");
       const latest = await client.fetchQuery({...songsQuery,staleTime:0});
@@ -73,15 +85,44 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
         setEntries(fresh);
         throw new Error("A caixa ou a biblioteca mudou. Revise o lote novamente.");
       }
-      await runQueue(ready,()=>stop.current || !mounted.current || !navigator.onLine,async group=>{
+      const hashes=new Map<string,string>();
+      const seen=savedSignatures(latest);
+      const issues:Record<string,string>={};
+      const paused=()=>stop.current || !mounted.current || !navigator.onLine;
+      let i=0;
+      for(const {entry} of selected) {
+        if(paused()) throw new Error("Verificação pausada.");
+        report("Conferindo áudio "+(++i)+" de "+selected.length+" · "+entry.file.name);
+        if(!await readable(entry.file)) {
+          issues[entry.id]="O navegador não conseguiu ler o início do áudio. Confira o arquivo ou o formato.";
+          continue;
+        }
+        const hash=await signature(entry.file,paused);
+        if(seen.has(hash)) issues[entry.id]="Conteúdo idêntico a outro arquivo do lote ou da biblioteca. Desmarque a cópia.";
+        seen.add(hash);
+        hashes.set(entry.id,hash);
+      }
+      setIssues(issues);
+      if(Object.keys(issues).length) {
+        report("Revise os avisos abaixo e desmarque os arquivos indicados. Nenhuma música deste lote foi enviada.");
+        return;
+      }
+      let memory=history;
+      await runQueue(ready,paused,async group=>{
         report("Enviando "+(done+1)+" de "+ready.length+" · "+group.title);
-        const song=await saveBatchGroup(user,group);
+        const song=await saveBatchGroup(user,group,{hashes,paused,progress:(file,bytes)=>{
+          if(mounted.current) report("Enviando "+file.name+" · "+Math.floor(100*bytes/file.size)+"%");
+        }});
         done++;
         if (mounted.current) {
           client.setQueryData(songsQuery.queryKey,old=>[song,...(old??[]).filter(s=>s.id!==song.id)]);
           setProgress({done,total:ready.length});
         }
-        try { localStorage.setItem(storage,JSON.stringify({meeting:group.meeting,category:group.category})); } catch { /* optional */ }
+        memory=learn(memory,group);
+        try {
+          localStorage.setItem(storage,JSON.stringify({meeting:group.meeting,category:group.category}));
+          localStorage.setItem(storage+":historico",JSON.stringify(memory));
+        } catch { /* optional */ }
         try {
           const left=await inbox(user,{remove:group.tracks.map(t=>t.entry.id)});
           if(mounted.current) setEntries(left);
@@ -90,7 +131,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
         }
       });
       report(done===ready.length ? "Concluído. Músicas cadastradas: "+done :
-        "Pausado. Confira os itens restantes e toque em Enviar lote para continuar.");
+        "Pausado. Confira os itens restantes e toque em Verificar e enviar para continuar.");
     }
     try {
       if (navigator.locks) {
@@ -115,7 +156,8 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
     {!!entries.length && <>
       <fieldset className="min-w-0 space-y-3" disabled={sending || busy}>
         <legend className="font-bold">Destino do lote</legend>
-        <p>O modo automático usa o nome do arquivo e, se faltar a reunião, sugere o último destino salvo em lote neste navegador. Alterar o lote redefine os destinos individuais.</p>
+        <p>Sem indicação no nome, o BluAna sugere o destino usado duas vezes seguidas para essa versão ou o último destino do lote anterior. Mudar o destino do lote redefine os destinos individuais.</p>
+        <button type="button" className="min-h-11 text-primary underline" onClick={forget}>Esquecer destinos salvos</button>
         <div className="grid min-w-0 gap-2 sm:grid-cols-2">
           <select className={field} aria-label="Reunião do lote" value={common.meeting} onChange={e=>changeCommon({meeting:e.target.value,category:""})}>
             <option value="">Reunião automática</option>
@@ -132,7 +174,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
           <p>O arquivo [4ª feira] Busca - Paz (PB).mp3 sugere quarta-feira, Busca e Fundo. PB indica playback. Marcações como FJU, DOM, Voz e Refrão também são reconhecidas. Você pode corrigir cada campo antes do envio.</p>
         </details>
         <ul className="max-h-[52dvh] space-y-3 overflow-y-auto">
-          {tracks.map(({entry,title,meeting,category,variant,skip,review})=><li key={entry.id} className="space-y-2 rounded-xl border p-3">
+          {tracks.map(({entry,title,meeting,category,variant,skip,review,learned})=><li key={entry.id} className="space-y-2 rounded-xl border p-3">
             <label className="flex min-h-10 items-center gap-2 [overflow-wrap:anywhere]">
               <input className="size-5 shrink-0" type="checkbox" checked={!skip} onChange={()=>patch(entry.id,{skip:!skip})}/>{entry.file.name}
             </label>
@@ -150,6 +192,8 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
                 {options(meeting).map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </div>}
+            {!skip && learned && !edits[entry.id]?.meeting && <p className="text-xs text-muted-foreground">Destino sugerido pelo histórico desta versão</p>}
+            {!skip && issues[entry.id] && <p role="alert" className="text-amber-300">{issues[entry.id]}</p>}
             {!skip && review && <label className="flex min-h-11 items-center gap-2">
               <input type="checkbox" className="size-5 shrink-0" checked={false}
                 onChange={()=>patch(entry.id,{review:""})}/>Conferi a versão e o destino
@@ -159,9 +203,9 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
         </ul>
       </fieldset>
       <p>{ready.length} música(s) prontas · {blocked.size} arquivo(s) para revisar</p>
-      {playing && <p>Há áudio em reprodução. O lote aguarda o fim da reprodução após concluir a música em envio.</p>}
-      {sending ? <Button onClick={()=>{stop.current=true;report("Pausando após a música atual…");}}>Pausar após esta música</Button> :
-        <Button disabled={playing || busy || !ready.length} onClick={()=>void start()}>Enviar lote ({ready.length})</Button>}
+      {playing && <p>Há áudio em reprodução. Pause o player antes de continuar o lote.</p>}
+      {sending ? <Button onClick={()=>{stop.current=true;report("Pausando após a parte atual…");}}>Pausar envio</Button> :
+        <Button disabled={playing || busy || !ready.length} onClick={()=>void start()}>Verificar e enviar ({ready.length})</Button>}
     </>}
   </div>;
 }
