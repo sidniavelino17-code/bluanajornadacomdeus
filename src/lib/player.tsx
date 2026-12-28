@@ -155,7 +155,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const onPlay = () => isReal(audio) && update({ isPlaying: true });
     const onPause = () => isReal(audio) && update({ isPlaying: false });
-    const onEnded = () => isReal(audio) && audio.ended && endedRef.current();
+    const onEnded = () => isReal(audio) && endedRef.current();
     const onError = () => {
       if (!isReal(audio) || !audio.error) return;
       loadedPathRef.current = null;
@@ -589,7 +589,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const stopWithFade = useCallback(() => {
     if (stateRef.current.prayerBackground) {
-      void finishPrayerBackground(STOP_FADE_MS, false);
+      void finishPrayerBackground(STOP_FADE_MS);
       return;
     }
     cancelPendingAudio();
