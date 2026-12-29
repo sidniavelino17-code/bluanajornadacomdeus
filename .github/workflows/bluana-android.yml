@@ -1,0 +1,75 @@
+name: BluAna Android
+on:
+  pull_request:
+    paths: ['android/**', '.github/workflows/bluana-android.yml', 'public/icon-192.png']
+  workflow_dispatch:
+    inputs:
+      production:
+        type: boolean
+        default: false
+        description: Assinar versão definitiva na main
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-disabled: true
+      - name: Preparar ícone
+        run: install -D public/icon-192.png android/app/src/main/res/drawable-nodpi/bluana.png
+      - name: Compilar teste
+        if: ${{ !inputs.production }}
+        run: |
+          keytool -genkeypair -alias androiddebugkey -keystore android/test.jks -storepass android -keypass android -dname "CN=BluAna Test" -keyalg RSA -keysize 2048 -validity 365
+          gradle -p android :app:assembleDebug --no-daemon
+      - name: Compilar versão assinada
+        if: inputs.production
+        env:
+          SIGNING_KEY: ${{ secrets.BLUANA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.BLUANA_STORE_PASSWORD }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$SIGNING_KEY" && test -n "$STORE_PASSWORD" || exit 1
+          printf '%s' "$SIGNING_KEY" | base64 -d > android/release.jks
+          unset SIGNING_KEY
+          gradle -p android :app:assembleRelease --no-daemon
+      - name: Validar assinatura e gerar associação do site
+        env:
+          STORE_PASSWORD: ${{ inputs.production && secrets.BLUANA_STORE_PASSWORD || '' }}
+        run: |
+          mkdir out
+          kind=debug
+          package=br.app.bluana.teste
+          if [ "${{ inputs.production }}" = true ]; then kind=release; package=br.app.bluana; fi
+          apk="out/BluAna-$kind.apk"
+          cp "android/app/build/outputs/apk/$kind/app-$kind.apk" "$apk"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          set -o pipefail
+          "$signer" verify --verbose "$apk"
+          if [ "$kind" = debug ]; then
+            cert=$(keytool -exportcert -keystore android/test.jks -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
+          else
+            cert=$(keytool -exportcert -keystore android/release.jks -alias bluana -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          fi
+          test "${#cert}" = 64
+          fp=$(echo "$cert" | tr a-f A-F | sed 's/../&:/g;s/:$//')
+          echo "Certificado do pacote $package = $fp"
+          jq -n --arg p "$package" --arg fp "$fp" '[{relation:["delegate_permission/common.handle_all_urls"],target:{namespace:"android_app",package_name:$p,sha256_cert_fingerprints:[$fp]}}]' > out/assetlinks.json
+      - if: always()
+        run: rm -f android/release.jks android/test.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BluAna-Android
+          path: out/
+          retention-days: 14

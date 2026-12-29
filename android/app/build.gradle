@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'br.app.bluana'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'br.app.bluana'
+        minSdk 24
+        targetSdk 35
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.0'
+    }
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('test.jks')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        production {
+            storeFile rootProject.file('release.jks')
+            storePassword System.getenv('STORE_PASSWORD')
+            keyAlias 'bluana'
+            keyPassword System.getenv('STORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.teste'; versionNameSuffix '-teste' }
+        release { signingConfig signingConfigs.production }
+    }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }
