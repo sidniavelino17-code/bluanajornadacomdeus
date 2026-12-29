@@ -8,7 +8,7 @@ import { SongFormDialog } from "@/components/song-form-dialog";
 import { Button } from "@/components/ui/button";
 import { MAX_AUDIO_MB, type Variant } from "@/lib/library";
 import { categoriesFor, getMeeting, MEETINGS } from "@/lib/meetings";
-import { allowed, audioTitle, inbox, pendingKey, ticketPattern, type Entry } from "@/lib/audio-inbox";
+import { sharedSelection, allowed, audioTitle, inbox, pendingKey, ticketPattern, type Entry } from "@/lib/audio-inbox";
 
 export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:string[]; initialMeeting:string}) {
   const {hash} = useLocation();
@@ -19,6 +19,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
   const [category, setCategory] = useState("");
   const [variant, setVariant] = useState<Variant>("voz");
   const [message, say] = useState("");
+  const [selection, setSelection] = useState<Set<string>>();
   const [batch, showBatch] = useState(false);
   const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,6 +38,14 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         if (!live) return;
         setEntries(rows);
         if (ticket) {
+          if (ticket !== "falha" && ticket !== "invalido") {
+            const ids = sharedSelection(rows, ticket);
+            if (ids.size) {
+              setSelection(ids);
+              showBatch(true);
+              say("Áudios recebidos (" + ids.size + "). Só os novos estão marcados. Confira a reunião e toque em Enviar lote.");
+            } else say("Compartilhamento indisponível. Confira a caixa ou compartilhe o arquivo novamente.");
+          }
           try { sessionStorage.removeItem(pendingKey); } catch { /* optional */ }
           if (fromUrl) void navigate({to:"/biblioteca", search:true, hash:"", replace:true});
           ticket = undefined;
@@ -68,6 +77,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
       if(!valid.length) return say("Nenhum áudio válido encontrado.");
       if(!window.confirm("Adicionar "+valid.length+" áudio(s) à caixa local? Confira se são de Canções IURD. O lote incluirá também os itens pendentes.")) return;
       setEntries(await inbox(user,{add:valid}));
+      setSelection(undefined);
       showBatch(true);
       say("Confira as faixas antes de enviar.");
     } catch(err) {
@@ -79,10 +89,13 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     <h2 className="flex items-center gap-2 text-base font-bold"><Inbox className="size-5 text-primary"/>Caixa de entrada · {entries.length}</h2>
     <div className="space-y-2 rounded-xl border border-primary/20 p-3">
       <h3 className="font-semibold">Canções IURD</h3>
-      <p className="text-muted-foreground">Abra o canal oficial e compartilhe os arquivos de áudio autorizados com o BluAna instalado no Android. Se receber só um link, selecione os arquivos abaixo. A importação do histórico não é automática.</p>
-      <Button asChild variant="outline" className="min-h-11">
-        <a href="https://t.me/cancoesIURD" target="_blank" rel="noopener noreferrer">Abrir Canções IURD</a>
+      <p className="text-muted-foreground">No canal, escolha a música e toque em Compartilhar → BluAna. Envie o arquivo de áudio. Se aparecer só o link, use o catálogo abaixo.</p>
+      <Button asChild className="min-h-11 w-full">
+        <a href="https://t.me/cancoesIURD" target="_blank" rel="noopener noreferrer">Importar do Telegram</a>
       </Button>
+      <details><summary className="cursor-pointer py-2">BluAna não aparece ao compartilhar?</summary>
+        <p>Instale o BluAna pelo Chrome no Android e abra o app uma vez. Se a opção continuar indisponível, selecione o áudio salvo no aparelho abaixo.</p>
+      </details>
       <div className="grid gap-2 sm:grid-cols-2">
         {["Pasta","ZIP"].map(mode=><label key={mode} className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground focus-within:ring-2">
           Importar {mode}
@@ -117,10 +130,10 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         }}/>
     </label>
     <p role="status">{busy ? "Atualizando caixa…" : message}</p>
-    {(!!entries.length || batch) && <Button disabled={busy || sending} variant="outline" onClick={()=>showBatch(!batch)}>
+    {(!!entries.length || batch) && <Button disabled={busy || sending} variant="outline" onClick={()=>{setSelection(undefined);showBatch(!batch);}}>
       {batch ? "Voltar ao envio individual" : "Organizar e enviar em lote"}
     </Button>}
-    {batch && <AudioBatch user={user} entries={entries} titles={titles} initial={{meeting,category}} setEntries={setEntries} sending={sending} setSending={setSending} busy={busy}/>}
+    {batch && <AudioBatch key={selection?.values().next().value ?? "manual"} selection={selection} user={user} entries={entries} titles={titles} initial={{meeting,category}} setEntries={setEntries} sending={sending} setSending={setSending} busy={busy}/>}
     {!!entries.length && !batch && <>
       <p>As cópias ficam neste navegador até você salvar ou remover. Escolha o destino uma vez e revise cada faixa.</p>
       <div className="grid min-w-0 gap-2 sm:grid-cols-3">

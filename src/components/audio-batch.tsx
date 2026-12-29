@@ -8,12 +8,12 @@ import { usePlayer } from "@/lib/player";
 import { Button } from "@/components/ui/button";
 
 type Props = {
-  user:string; entries:Entry[]; titles:string[]; initial:Destination;
+  selection?: ReadonlySet<string>; user:string; entries:Entry[]; titles:string[]; initial:Destination;
   setEntries:(items:Entry[])=>void; sending:boolean; setSending:(on:boolean)=>void; busy:boolean;
 };
 const field = "block w-full min-w-0 min-h-11 rounded-xl border bg-card px-2 text-sm";
 
-export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSending,busy}:Props) {
+export function AudioBatch({selection,user,entries,titles,initial,setEntries,sending,setSending,busy}:Props) {
   const client = useQueryClient();
   const player = usePlayer();
   const storage = "bluana:lote:destino:" + user;
@@ -39,7 +39,7 @@ export function AudioBatch({user,entries,titles,initial,setEntries,sending,setSe
   const suggested = useMemo(()=>entries.map(entry=>({
     ...suggest(entry.file.name,common,remembered), entry,
   })),[entries,common,remembered]);
-  const tracks = suggested.map(t=>({...t, ...edits[t.entry.id]}));
+  const tracks = suggested.map(t=>({...t, skip:selection ? !selection.has(t.entry.id) : t.skip, ...edits[t.entry.id]}));
   const {ready,blocked} = plan(tracks,titles);
   function patch(id:string, value:Partial<Draft>) {
     edit(prev=>({...prev,[id]:{...prev[id],...value}}));

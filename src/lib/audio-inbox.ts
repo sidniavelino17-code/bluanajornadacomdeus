@@ -1,4 +1,4 @@
-export type Entry = { id: string; owner: string; file: File; created: number; expires?: number };
+export type Entry = { id: string; owner: string; file: File; created: number; shareId?: string; expires?: number };
 export const pendingKey = "bluana:audio:entrada";
 export const ticketPattern = /^entrada-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}|falha|invalido)$/;
 
@@ -49,7 +49,7 @@ export function inbox(user: string, action: { add?: File[]; ticket?: string; rem
           incoming.onsuccess = () => {
             for (const entry of incoming.result as Entry[]) {
               delete entry.expires;
-              store.put({ ...entry, owner });
+              store.put({ ...entry, owner, shareId: action.ticket });
             }
             read();
           };
@@ -58,4 +58,8 @@ export function inbox(user: string, action: { add?: File[]; ticket?: string; rem
       db.close();
     };
   });
+}
+
+export function sharedSelection(rows: Entry[], ticket: string) {
+  return new Set(rows.filter(row => row.shareId === ticket).map(row => row.id));
 }
