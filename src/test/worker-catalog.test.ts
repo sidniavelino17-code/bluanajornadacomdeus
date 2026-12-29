@@ -20,7 +20,7 @@ it("não consulta Telegram com outra conta",async()=>{
   vi.stubGlobal("fetch",mock);
   expect((await (await run()).json()).error).toContain("Conta diferente");
   expect(mock).toHaveBeenCalledTimes(1);
-  expect(mock.mock.calls[0]?.[0]).toBe("https://c--aaadcca7-efff-43ed-8e84-80bccc32ca95-prod.lovable.cloud/auth/v1/user");
+  expect(mock.mock.calls[0]?.[0]).toBe("https://bluanajornadacomdeus.lovable.app/api/catalog-session");
 });
 it("retorna só metadados do canal para o titular",async()=>{
   const mock=vi.fn().mockResolvedValueOnce(Response.json({id:"me"}))
@@ -32,4 +32,11 @@ it("retorna só metadados do canal para o titular",async()=>{
     {title:"Publicação 26",link:"https://t.me/cancoesIURD/26"}
   ]}});
   expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it("recusa páginas HTML sem consultar o bot",async()=>{
+  const mock=vi.fn().mockResolvedValue(new Response("<html/>"));
+  vi.stubGlobal("fetch",mock);
+  expect((await (await run()).json()).error).toContain("publicação");
+  expect(mock).toHaveBeenCalledTimes(1);
 });
