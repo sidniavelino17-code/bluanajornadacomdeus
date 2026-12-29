@@ -28,8 +28,13 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
       return true;
     } catch {say("Não foi possível salvar neste navegador.");return false;}
   }
+  const [confirming,ask]=useState(false);
+  const feedback=useRef<HTMLDivElement>(null);
   const [activation,report]=useState("");
   const [activating,setActivating]=useState(false);
+  useEffect(()=>{
+    if(confirming || activation) feedback.current?.scrollIntoView({block:"nearest"});
+  },[confirming,activation]);
   const [live,setLive]=useState(false);
   const [syncing,busy]=useState(false);
   const active=useRef(false);
@@ -56,7 +61,11 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
         const offset=saved?.expires>Date.now()?saved.offset:0;
         const liveKey=storage+":bot";
         const liveOffset=Number(localStorage.getItem(liveKey)||0);
-        const result=await syncCatalog({data:{offset,liveOffset,...(enable && page===0?{enable:true}:{})}});
+        let timer:number|undefined;
+        const pending=syncCatalog({data:{offset,liveOffset,...(enable && page===0?{enable:true}:{})}});
+        const result=await Promise.race([pending,new Promise<never>((_,reject)=>{
+          timer=window.setTimeout(()=>reject(new Error("catalog-timeout")),30000);
+        })]).finally(()=>window.clearTimeout(timer));
         if(!alive.current) return;
         if(!result.page){
           const seconds=Number(result.error.match(/Aguarde (\d+) segundos/)?.[1]??60);
@@ -91,7 +100,8 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
       }
       retryAt.current=0;
       notify(enable?"Menu ativado. Abra o bot e envie /start.":added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
-    } catch {
+    } catch (error) {
+      if(alive.current && error instanceof Error && error.message==="catalog-timeout") return notify("Sem resposta após 30 segundos. Confira a internet e tente novamente.");
       retryAt.current=Date.now()+60000;
       if(alive.current) notify("Falha ao sincronizar. Confira sua conexão e o armazenamento local.");
     } finally {
@@ -105,7 +115,7 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
     return ()=>{alive.current=false;};
   },[]);
   useEffect(()=>{
-    if(!automatic || !available || !user) return;
+    if(confirming || !automatic || !available || !user) return;
     let timer:number;
     function schedule(){
       window.clearTimeout(timer);
@@ -123,18 +133,26 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
       window.removeEventListener("online",schedule);
       document.removeEventListener("visibilitychange",schedule);
     };
-  },[automatic,available,user,sync]);
+  },[confirming,automatic,available,user,sync]);
   if(!items) return <p>Catálogo local indisponível.</p>;
   return <details ref={panel}>
     <summary className="cursor-pointer py-3 font-semibold">Meu catálogo · {items.length} {syncing?"· Atualizando…":automatic?"· Automático":""}</summary>
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
       <strong>Bot do Telegram</strong>
-      <p role="status" aria-live="polite" className="font-medium">{activation}</p>
-      {live && <a className="block min-h-11 py-2 underline" href="https://t.me/BluanaMusicbot" target="_blank" rel="noopener noreferrer">Abrir o bot · envie /start</a>}
-        <Button type="button" disabled={syncing} className="w-full" onClick={()=>{
-          if(confirm("Ativar o menu no bot exclusivo do BluAna? Títulos, links e letras enviadas ficarão na fila privada da Cloudflare até sincronizar, por cerca de 7 dias."))void sync(true,true);
-        }}>{activating?"Ativando…":live?"Verificar e reativar menu":"Ativar menu do bot"}</Button>
+      <div ref={feedback} className="space-y-2 scroll-my-32">
+        {confirming ? <>
+          <p>Ativar o menu do @BluanaMusicbot? Títulos, links e letras ficam na fila privada da Cloudflare até a sincronização, por cerca de 7 dias.</p>
+          <Button type="button" className="w-full" disabled={syncing} onClick={()=>{ask(false);void sync(true,true);}}>{syncing?"Aguarde a atualização…":"Confirmar ativação"}</Button>
+          <Button type="button" variant="outline" className="w-full" onClick={()=>ask(false)}>Cancelar</Button>
+        </> : <Button type="button" disabled={syncing} className="w-full" onClick={()=>{report("");ask(true);}}>
+          {activating?"Ativando…":live?"Verificar e reativar menu":"Ativar menu do bot"}
+        </Button>}
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {activation && <p className="rounded-xl border bg-muted p-3 font-medium">{activation}</p>}
+        </div>
+        {live && !activating && !confirming && <a className="block min-h-11 py-2 underline" href="https://t.me/BluanaMusicbot" target="_blank" rel="noopener noreferrer">Abrir o bot · envie /start</a>}
+      </div>
       <p>Escolha dia e etapa. P = piano, PR = refrão piano, B = bateria, BR ou RB = refrão bateria, R = refrão e F = fundo.</p>
       <p>Encaminhe ao bot uma publicação de Canções IURD com a origem visível ou envie o link da publicação. Abra a Biblioteca neste aparelho em até 24 horas. Não precisa colar o link aqui.</p>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={automatic} onChange={e=>{const on=e.target.checked;toggle(on);try{localStorage.setItem(storage+":auto",on?"on":"off");}catch{say("Preferência válida só nesta tela.");}}}/>Atualizar automaticamente</label>
