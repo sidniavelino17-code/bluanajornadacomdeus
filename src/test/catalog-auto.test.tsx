@@ -1,0 +1,28 @@
+import {act,cleanup,render,screen} from "@testing-library/react";
+import {afterEach,it,expect,vi} from "vitest";
+import {Catalog} from "@/components/catalog";
+import {syncCatalog} from "@/lib/telegram.functions";
+vi.mock("@/lib/telegram.functions",()=>({syncCatalog:vi.fn()}));
+afterEach(()=>{cleanup();vi.useRealTimers();localStorage.clear();vi.resetAllMocks();});
+const item={link:"https://t.me/cancoesIURD/9851",title:"Paz"};
+it("busca ao abrir e voltar do Telegram sem repetir links",async()=>{
+  vi.useFakeTimers();
+  const mock=vi.mocked(syncCatalog);
+  mock.mockResolvedValue({page:{items:[item],offset:8},more:false});
+  render(<Catalog user="teste" titles={[]}/>);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+  expect(screen.getByText("Paz")).toBeTruthy();
+  window.dispatchEvent(new Event("focus"));
+  document.dispatchEvent(new Event("visibilitychange"));
+  await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+  expect(mock).toHaveBeenCalledTimes(2);
+  expect(mock).toHaveBeenLastCalledWith({data:{offset:8}});
+  expect(JSON.parse(localStorage.getItem("bluana:catalogo:teste")!)).toEqual([item]);
+});
+it("respeita a opção manual",async()=>{
+  vi.useFakeTimers();
+  localStorage.setItem("bluana:catalogo:teste:auto","off");
+  render(<Catalog user="teste" titles={[]}/>);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(46000);});
+  expect(syncCatalog).not.toHaveBeenCalled();
+});

@@ -1,5 +1,5 @@
 import {syncCatalog} from "@/lib/telegram.functions";
-import {useState} from "react";
+import {useState,useRef,useEffect,useCallback} from "react";
 import {post} from "@/lib/cancoes";
 import {key} from "@/lib/audio-batch";
 import {Button} from "@/components/ui/button";
@@ -28,42 +28,102 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
     } catch {say("Não foi possível salvar neste navegador.");return false;}
   }
   const [syncing,busy]=useState(false);
-  async function sync(){
-    if(syncing || !items) return;
+  const active=useRef(false);
+  const alive=useRef(false);
+  const panel=useRef<HTMLDetailsElement>(null);
+  const retryAt=useRef(0);
+  const [automatic,toggle]=useState(()=>{
+    try {return localStorage.getItem(storage+":auto")!=="off";} catch {return false;}
+  });
+  const sync=useCallback(async (manual=false)=>{
+    if(active.current || (!manual && Date.now()<retryAt.current)) return;
+    if(!navigator.onLine) return say("Sem internet. O catálogo será atualizado ao reconectar.");
+    active.current=true;
     busy(true);
+    let added=0;
     try {
       const cursor=storage+":telegram";
-      const saved=JSON.parse(localStorage.getItem(cursor)??"null");
-      const offset=saved?.expires>Date.now()?saved.offset:0;
-      const result=await syncCatalog({data:{offset}});
-      if(!result.page) return say(result.error);
-      if(localStorage.getItem(storage)!==null && JSON.stringify(items)!==localStorage.getItem(storage)){
-        return say("O catálogo mudou em outra aba. Reabra a biblioteca.");
+      for(let page=0;page<5;page++){
+        if(!alive.current) return;
+        const saved=JSON.parse(localStorage.getItem(cursor)??"null");
+        const offset=saved?.expires>Date.now()?saved.offset:0;
+        const result=await syncCatalog({data:{offset}});
+        if(!alive.current) return;
+        if(!result.page){
+          const seconds=Number(result.error.match(/Aguarde (\d+) segundos/)?.[1]??60);
+          retryAt.current=Date.now()+seconds*1000;
+          say(result.error);
+          return;
+        }
+        const current=JSON.parse(localStorage.getItem(storage)??"[]") as Item[];
+        if(!Array.isArray(current) || !current.every(i=>typeof i?.title==="string" && typeof i.link==="string" && !!i.link && post(i.link)===i.link))
+          return say("Confira o catálogo local antes de sincronizar.");
+        const links=new Set(current.map(item=>item.link));
+        const fresh=result.page.items.filter(item=>!links.has(item.link));
+        const next=[...fresh,...current];
+        if(fresh.length){
+          localStorage.setItem(storage,JSON.stringify(next));
+          added+=fresh.length;
+          if(panel.current) panel.current.open=true;
+        }
+        set(next);
+        // Só confirmar o lote ao Telegram depois de gravar no aparelho.
+        if(result.page.offset>offset)
+          localStorage.setItem(cursor,JSON.stringify({offset:result.page.offset,expires:Date.now()+86400000}));
+        else if(!result.page.offset && !offset) localStorage.removeItem(cursor);
+        if(!result.more || result.page.offset<=offset) break;
       }
-      const links=new Set(items.map(item=>item.link));
-      const fresh=result.page.items.filter(item=>!links.has(item.link));
-      if(fresh.length && !save([...fresh,...items])) return;
-      if(result.page.offset) localStorage.setItem(cursor,JSON.stringify({offset:result.page.offset,expires:Date.now()+86400000}));
-      else localStorage.removeItem(cursor);
-      search("");
-      say("Novos links: "+fresh.length+". "+(result.more?"Sincronize novamente para ver o próximo lote.":"Catálogo conferido."));
-    } catch {say("Falha ao sincronizar. Confira sua conexão e o armazenamento local.");}
-    finally {busy(false);}
-  }
+      retryAt.current=0;
+      say(added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
+    } catch {
+      retryAt.current=Date.now()+60000;
+      if(alive.current) say("Falha ao sincronizar. Confira sua conexão e o armazenamento local.");
+    } finally {
+      active.current=false;
+      if(alive.current) busy(false);
+    }
+  },[storage]);
+  const available=items!==null;
+  useEffect(()=>{
+    alive.current=true;
+    return ()=>{alive.current=false;};
+  },[]);
+  useEffect(()=>{
+    if(!automatic || !available || !user) return;
+    let timer:number;
+    function schedule(){
+      window.clearTimeout(timer);
+      if(!document.hidden) timer=window.setTimeout(()=>void sync(),400);
+    }
+    schedule();
+    const interval=window.setInterval(schedule,45000);
+    window.addEventListener("focus",schedule);
+    window.addEventListener("online",schedule);
+    document.addEventListener("visibilitychange",schedule);
+    return ()=>{
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener("focus",schedule);
+      window.removeEventListener("online",schedule);
+      document.removeEventListener("visibilitychange",schedule);
+    };
+  },[automatic,available,user,sync]);
   if(!items) return <p>Catálogo local indisponível.</p>;
-  return <details>
-    <summary className="cursor-pointer py-3 font-semibold">Meu catálogo · {items.length}</summary>
+  return <details ref={panel}>
+    <summary className="cursor-pointer py-3 font-semibold">Meu catálogo · {items.length} {syncing?"· Atualizando…":automatic?"· Automático":""}</summary>
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
       <strong>Bot do Telegram</strong>
-      <p>Encaminhe ao bot uma publicação de Canções IURD com a origem visível ou envie o link da publicação. Sincronize em até 24 horas neste aparelho.</p>
-      <Button type="button" disabled={syncing} onClick={()=>void sync()}>{syncing?"Consultando…":"Sincronizar títulos e links"}</Button>
+      <p>Encaminhe ao bot uma publicação de Canções IURD com a origem visível ou envie o link da publicação. Abra a Biblioteca neste aparelho em até 24 horas. Não precisa colar o link aqui.</p>
+      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={automatic} onChange={e=>{const on=e.target.checked;toggle(on);try{localStorage.setItem(storage+":auto",on?"on":"off");}catch{say("Preferência válida só nesta tela.");}}}/>Atualizar automaticamente</label>
+      <Button type="button" disabled={syncing} onClick={()=>void sync(true)}>{syncing?"Consultando…":"Atualizar agora"}</Button>
       <p>Para ouvir no BluAna, adicione o arquivo de áudio à caixa de entrada.</p>
       <details><summary>Configuração privada</summary>
         <p>Use um bot exclusivo criado pelo @BotFather. No servidor, configure TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID (seu ID numérico no Telegram) e BLUANA_OWNER_ID (seu ID abaixo). Guarde o token apenas nos segredos do servidor.</p>
         <p className="break-all">ID do BluAna: {user}</p>
       </details>
     </div>
+    <details><summary className="cursor-pointer py-2">Adicionar link manualmente (opcional)</summary>
     <form className="my-3 grid gap-2" onSubmit={e=>{
       e.preventDefault();
       const form=e.currentTarget;
@@ -77,7 +137,7 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
       <input required className={field} name="title" maxLength={180} placeholder="Título da música" aria-label="Título"/>
       <input required className={field} name="link" type="url" placeholder="https://t.me/cancoesIURD/123" aria-label="Link da publicação"/>
       <Button disabled={syncing} type="submit">Guardar link</Button>
-    </form>
+    </form></details>
     <p role="status">{message}</p>
     {!!items.length && <input className={field+" w-full"} aria-label="Buscar no catálogo" placeholder="Buscar no catálogo" value={query} onChange={e=>search(e.target.value)}/>}
     <ul className="max-h-72 overflow-auto">{items.filter(i=>key(i.title).includes(key(query))).map(item=>
