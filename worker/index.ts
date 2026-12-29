@@ -1,4 +1,4 @@
-import {catalogPage,type Update} from "../supabase/functions/telegram-catalog/catalog.ts";
+import {catalogPage,type Update} from "./catalog.ts";
 
 const reply=(value:unknown)=>Response.json(value,{headers:{"Cache-Control":"no-store"}});
 const fail=(error:string)=>reply({error});
