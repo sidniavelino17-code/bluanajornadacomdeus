@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.app.bluana.teste",
+      "sha256_cert_fingerprints": [
+        "E6:27:BF:02:5C:2F:03:6F:27:A6:01:93:4C:16:06:35:9F:18:A6:96:0F:1B:F8:30:42:23:80:32:07:A3:DA:4D"
+      ]
+    }
+  }
+]
