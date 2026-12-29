@@ -1,7 +1,7 @@
-plugins { id 'com.android.application' version '8.7.3' }
+plugins { id 'com.android.application' version '8.10.1' }
 android {
     namespace 'br.app.bluana'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'br.app.bluana'
         minSdk 24
