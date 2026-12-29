@@ -1,3 +1,5 @@
+import {archiveTracks} from "@/lib/local-parts";
+import {identify} from "@/lib/song-parts";
 import {Catalog} from "./catalog";
 import {unpack} from "@/lib/cancoes";
 import { AudioBatch } from "./audio-batch";
@@ -111,7 +113,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         </label>)}
       </div>
       <p className="text-xs text-muted-foreground">ZIP sem senha até 128 MB e 100 áudios. Se o celular não abrir pastas, selecione vários arquivos abaixo.</p>
-      <Catalog user={user} titles={titles}/>
+      <Catalog user={user} titles={titles} onFilesChanged={()=>void update({})}/>
 
     </div>
     <label className="block">
@@ -130,6 +132,14 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         }}/>
     </label>
     <p role="status">{busy ? "Atualizando caixa…" : message}</p>
+    {entries.some(e=>identify(e.file.name).part) && <Button disabled={busy || sending} className="min-h-11 w-full" onClick={async()=>{
+      setBusy(true);
+      try{
+        const count=await archiveTracks(user,entries);
+        setEntries(await inbox(user));
+        say(count+" versões guardadas no catálogo offline. Repetições e arquivos sem sigla ficam na caixa.");
+      }catch{say("Confira o espaço disponível e tente novamente.");}finally{setBusy(false);}
+    }}>Organizar versões offline ({entries.filter(e=>identify(e.file.name).part).length})</Button>}
     {(!!entries.length || batch) && <Button disabled={busy || sending} variant="outline" onClick={()=>{setSelection(undefined);showBatch(!batch);}}>
       {batch ? "Voltar ao envio individual" : "Organizar e enviar em lote"}
     </Button>}

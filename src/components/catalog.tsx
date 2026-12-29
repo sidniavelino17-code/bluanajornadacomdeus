@@ -4,9 +4,10 @@ import {post} from "@/lib/cancoes";
 import {key} from "@/lib/audio-batch";
 import {Button} from "@/components/ui/button";
 
-type Item={title:string;link:string};
+import {combine,type CatalogItem as Item} from "@/lib/song-cards";
+import {SongCards} from "./song-cards";
 
-export function Catalog({user,titles}:{user:string;titles:string[]}) {
+export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[];onFilesChanged?:()=>void}) {
   const storage="bluana:catalogo:"+user;
   const [items,set]=useState<Item[]|null>(()=>{
     try {
@@ -27,6 +28,7 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
       return true;
     } catch {say("Não foi possível salvar neste navegador.");return false;}
   }
+  const [live,setLive]=useState(false);
   const [syncing,busy]=useState(false);
   const active=useRef(false);
   const alive=useRef(false);
@@ -35,7 +37,7 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
   const [automatic,toggle]=useState(()=>{
     try {return localStorage.getItem(storage+":auto")!=="off";} catch {return false;}
   });
-  const sync=useCallback(async (manual=false)=>{
+  const sync=useCallback(async (manual=false,enable=false)=>{
     if(active.current || (!manual && Date.now()<retryAt.current)) return;
     if(!navigator.onLine) return say("Sem internet. O catálogo será atualizado ao reconectar.");
     active.current=true;
@@ -47,7 +49,9 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
         if(!alive.current) return;
         const saved=JSON.parse(localStorage.getItem(cursor)??"null");
         const offset=saved?.expires>Date.now()?saved.offset:0;
-        const result=await syncCatalog({data:{offset}});
+        const liveKey=storage+":bot";
+        const liveOffset=Number(localStorage.getItem(liveKey)||0);
+        const result=await syncCatalog({data:{offset,liveOffset,...(enable?{enable:true}:{})}});
         if(!alive.current) return;
         if(!result.page){
           const seconds=Number(result.error.match(/Aguarde (\d+) segundos/)?.[1]??60);
@@ -59,22 +63,25 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
         if(!Array.isArray(current) || !current.every(i=>typeof i?.title==="string" && typeof i.link==="string" && !!i.link && post(i.link)===i.link))
           return say("Confira o catálogo local antes de sincronizar.");
         const links=new Set(current.map(item=>item.link));
-        const fresh=result.page.items.filter(item=>!links.has(item.link));
-        const next=[...fresh,...current];
-        if(fresh.length){
+        const fresh=result.page.items.filter(item=>item.link && !links.has(item.link));
+        const next=combine(current,result.page.items);
+        setLive(!!result.live);
+        if(result.page.items.length){
           localStorage.setItem(storage,JSON.stringify(next));
           added+=fresh.length;
           if(panel.current) panel.current.open=true;
         }
         set(next);
         // Só confirmar o lote ao Telegram depois de gravar no aparelho.
-        if(result.page.offset>offset)
+        if(result.live){
+          if(result.page.offset>liveOffset)localStorage.setItem(liveKey,String(result.page.offset));
+        } else if(result.page.offset>offset)
           localStorage.setItem(cursor,JSON.stringify({offset:result.page.offset,expires:Date.now()+86400000}));
         else if(!result.page.offset && !offset) localStorage.removeItem(cursor);
-        if(!result.more || result.page.offset<=offset) break;
+        if(!result.more || result.page.offset<=(result.live?liveOffset:offset)) break;
       }
       retryAt.current=0;
-      say(added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
+      say(enable?"Abra o bot e envie /menu.":added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
     } catch {
       retryAt.current=Date.now()+60000;
       if(alive.current) say("Falha ao sincronizar. Confira sua conexão e o armazenamento local.");
@@ -114,10 +121,15 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
       <strong>Bot do Telegram</strong>
+      {live?<a className="block min-h-11 py-2 underline" href="https://t.me/BluanaMusicbot" target="_blank" rel="noopener noreferrer">Abrir o bot · envie /menu</a>:
+        <Button type="button" disabled={syncing} className="w-full" onClick={()=>{
+          if(confirm("Ativar o menu no bot exclusivo do BluAna? Títulos, links e letras enviadas ficarão na fila privada da Cloudflare até sincronizar, por cerca de 7 dias."))void sync(true,true);
+        }}>Ativar menu do bot</Button>}
+      <p>Escolha dia e etapa. P = piano, PR = refrão piano, B = bateria, BR ou RB = refrão bateria, R = refrão e F = fundo.</p>
       <p>Encaminhe ao bot uma publicação de Canções IURD com a origem visível ou envie o link da publicação. Abra a Biblioteca neste aparelho em até 24 horas. Não precisa colar o link aqui.</p>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={automatic} onChange={e=>{const on=e.target.checked;toggle(on);try{localStorage.setItem(storage+":auto",on?"on":"off");}catch{say("Preferência válida só nesta tela.");}}}/>Atualizar automaticamente</label>
       <Button type="button" disabled={syncing} onClick={()=>void sync(true)}>{syncing?"Consultando…":"Atualizar agora"}</Button>
-      <p>Para ouvir no BluAna, adicione o arquivo de áudio à caixa de entrada.</p>
+      <p>Para ouvir, use Adicionar versões do aparelho. Guarde os originais. Limpar os dados do site remove as cópias locais.</p>
       <details><summary>Configuração privada</summary>
         <p>Use um bot exclusivo criado pelo @BotFather. No servidor, configure TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID (seu ID numérico no Telegram) e BLUANA_OWNER_ID (seu ID abaixo). Guarde o token apenas nos segredos do servidor.</p>
         <p className="break-all">ID do BluAna: {user}</p>
@@ -139,12 +151,8 @@ export function Catalog({user,titles}:{user:string;titles:string[]}) {
       <Button disabled={syncing} type="submit">Guardar link</Button>
     </form></details>
     <p role="status">{message}</p>
-    {!!items.length && <input className={field+" w-full"} aria-label="Buscar no catálogo" placeholder="Buscar no catálogo" value={query} onChange={e=>search(e.target.value)}/>}
-    <ul className="max-h-72 overflow-auto">{items.filter(i=>key(i.title).includes(key(query))).map(item=>
-      <li key={item.link} className="flex items-center justify-between gap-2 border-b py-2">
-        <div className="min-w-0 [overflow-wrap:anywhere]"><a className="text-primary underline" target="_blank" rel="noopener noreferrer" href={item.link}>{item.title}</a>
-        <p>{known.has(key(item.title))?"Título na biblioteca":"Somente link"}</p></div>
-        <Button disabled={syncing} variant="outline" onClick={()=>{if(confirm("Remover o link de "+item.title+"?")) save(items.filter(i=>i!==item));}}>Remover</Button>
-      </li>)}</ul>
+    {<input className={field+" w-full"} aria-label="Buscar no catálogo" placeholder="Buscar no catálogo" value={query} onChange={e=>search(e.target.value)}/>}
+    <SongCards user={user} items={items} query={query} busy={syncing} known={known}
+      changed={onFilesChanged} remove={link=>save(items.filter(i=>i.link!==link))}/>
   </details>;
 }

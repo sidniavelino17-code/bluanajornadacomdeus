@@ -86,7 +86,10 @@ export const LIBRARY_MEETINGS: readonly Meeting[] = [
   {id:"especiais",day:"Extra",name:"Reuniões especiais",kind:"standard"},
 ];
 export function libraryCategories(m:Meeting) {
-  return [...categoriesFor(m), ...PURPOSES];
+  const base=categoriesFor(m);
+  const extra=["inicio","primicias","entrega","busca"].filter(id=>!base.some(c=>c.id===id) &&
+    (m.id==="especiais" || (id==="entrega" && m.id==="prosperidade")));
+  return [...base,...ALL_CATEGORIES.filter(c=>extra.includes(c.id)),...PURPOSES];
 }
 
 export const ALL_CATEGORIES: readonly MeetingCategory[] = [

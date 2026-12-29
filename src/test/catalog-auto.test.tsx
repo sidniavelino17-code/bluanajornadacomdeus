@@ -16,7 +16,7 @@ it("busca ao abrir e voltar do Telegram sem repetir links",async()=>{
   document.dispatchEvent(new Event("visibilitychange"));
   await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
   expect(mock).toHaveBeenCalledTimes(2);
-  expect(mock).toHaveBeenLastCalledWith({data:{offset:8}});
+  expect(mock).toHaveBeenLastCalledWith({data:{offset:8,liveOffset:0}});
   expect(JSON.parse(localStorage.getItem("bluana:catalogo:teste")!)).toEqual([item]);
 });
 it("respeita a opção manual",async()=>{
