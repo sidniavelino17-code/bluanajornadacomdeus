@@ -39,11 +39,12 @@ jobs:
         run: |
           test "$GITHUB_REF" = refs/heads/main
           test -n "$SIGNING_KEY" && test -n "$STORE_PASSWORD" || exit 1
-          trap 'rm -f android/release.jks' EXIT
           printf '%s' "$SIGNING_KEY" | base64 -d > android/release.jks
           unset SIGNING_KEY
           gradle -p android :app:assembleRelease --no-daemon
       - name: Validar assinatura e gerar associação do site
+        env:
+          STORE_PASSWORD: ${{ inputs.production && secrets.BLUANA_STORE_PASSWORD || '' }}
         run: |
           mkdir out
           kind=debug
@@ -52,10 +53,19 @@ jobs:
           apk="out/BluAna-$kind.apk"
           cp "android/app/build/outputs/apk/$kind/app-$kind.apk" "$apk"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          cert=$("$signer" verify --print-certs "$apk" | awk '/Signer #1 certificate SHA-256 digest:/{print $NF}')
+          set -o pipefail
+          "$signer" verify --verbose "$apk"
+          if [ "$kind" = debug ]; then
+            cert=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
+          else
+            cert=$(keytool -exportcert -keystore android/release.jks -alias bluana -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          fi
           test "${#cert}" = 64
           fp=$(echo "$cert" | tr a-f A-F | sed 's/../&:/g;s/:$//')
+          echo "Certificado do pacote $package = $fp"
           jq -n --arg p "$package" --arg fp "$fp" '[{relation:["delegate_permission/common.handle_all_urls"],target:{namespace:"android_app",package_name:$p,sha256_cert_fingerprints:[$fp]}}]' > out/assetlinks.json
+      - if: always()
+        run: rm -f android/release.jks
       - uses: actions/upload-artifact@v4
         with:
           name: BluAna-Android
