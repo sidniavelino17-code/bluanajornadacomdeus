@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {it,expect,vi,afterEach} from "vitest";
 import {catalogSession} from "../lib/catalog-session.server";
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
