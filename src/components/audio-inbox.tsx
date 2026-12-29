@@ -1,3 +1,5 @@
+import {archiveTracks} from "@/lib/local-parts";
+import {identify} from "@/lib/song-parts";
 import {Catalog} from "./catalog";
 import {unpack} from "@/lib/cancoes";
 import { AudioBatch } from "./audio-batch";
@@ -13,6 +15,9 @@ import { sharedSelection, allowed, audioTitle, inbox, pendingKey, ticketPattern,
 export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:string[]; initialMeeting:string}) {
   const {hash} = useLocation();
   const navigate = useNavigate();
+  const autoKey="bluana:arquivar-versoes:"+user;
+  const [autoParts,configure]=useState(false);
+  useEffect(()=>{try{configure(localStorage.getItem(autoKey)==="on");}catch{/* armazenamento desativado */}},[autoKey]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, select] = useState<Entry | null>(null);
   const [meeting, choose] = useState(initialMeeting);
@@ -34,12 +39,24 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     if (ticket === "invalido") say("Lote recusado. Compartilhe apenas arquivos de áudio válidos, sem links, até " + MAX_AUDIO_MB + " MB cada.");
     if (ticket === "falha") say("Não foi possível receber. Confira o espaço livre e tente de novo.");
     function refresh() {
-      inbox(user, ticket ? {ticket} : {}).then(rows => {
+      inbox(user, ticket ? {ticket} : {}).then(async rows => {
         if (!live) return;
         setEntries(rows);
         if (ticket) {
           if (ticket !== "falha" && ticket !== "invalido") {
             const ids = sharedSelection(rows, ticket);
+            let automatic=false;
+            try {automatic=localStorage.getItem(autoKey)==="on";} catch { /* opcional */ }
+            if(automatic && ids.size){
+              const count=await archiveTracks(user,rows.filter(e=>ids.has(e.id)));
+              rows=await inbox(user);
+              if(!live)return;
+              setEntries(rows);
+              const remaining=sharedSelection(rows,ticket);
+              setSelection(remaining);
+              showBatch(remaining.size>0);
+              say(count+" versões guardadas em Meu catálogo. "+remaining.size+" para conferir na caixa.");
+            } else
             if (ids.size) {
               setSelection(ids);
               showBatch(true);
@@ -55,7 +72,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     refresh();
     window.addEventListener("focus", refresh);
     return () => { live=false; window.removeEventListener("focus", refresh); };
-  }, [user, hash, navigate]);
+  }, [user, hash, navigate,autoKey]);
 
   async function update(action: {add?: File[]; remove?: string}, saved=false) {
     setBusy(true);
@@ -111,7 +128,14 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         </label>)}
       </div>
       <p className="text-xs text-muted-foreground">ZIP sem senha até 128 MB e 100 áudios. Se o celular não abrir pastas, selecione vários arquivos abaixo.</p>
-      <Catalog user={user} titles={titles}/>
+      <label className="flex min-h-11 items-center gap-2">
+        <input type="checkbox" checked={autoParts} onChange={e=>{
+          const on=e.target.checked;
+          try{localStorage.setItem(autoKey,on?"on":"off");configure(on);}
+          catch{say("Não foi possível salvar a preferência.");}
+        }}/>Guardar versões compartilhadas com sigla automaticamente neste aparelho
+      </label>
+      <Catalog user={user} titles={titles} onFilesChanged={()=>void update({})}/>
 
     </div>
     <label className="block">
@@ -130,6 +154,14 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
         }}/>
     </label>
     <p role="status">{busy ? "Atualizando caixa…" : message}</p>
+    {entries.some(e=>identify(e.file.name).part) && <Button disabled={busy || sending} className="min-h-11 w-full" onClick={async()=>{
+      setBusy(true);
+      try{
+        const count=await archiveTracks(user,entries);
+        setEntries(await inbox(user));
+        say(count+" versões guardadas no catálogo offline. Repetições e arquivos sem sigla ficam na caixa.");
+      }catch{say("Confira o espaço disponível e tente novamente.");}finally{setBusy(false);}
+    }}>Organizar versões offline ({entries.filter(e=>identify(e.file.name).part).length})</Button>}
     {(!!entries.length || batch) && <Button disabled={busy || sending} variant="outline" onClick={()=>{setSelection(undefined);showBatch(!batch);}}>
       {batch ? "Voltar ao envio individual" : "Organizar e enviar em lote"}
     </Button>}

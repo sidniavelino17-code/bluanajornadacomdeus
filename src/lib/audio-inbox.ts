@@ -11,8 +11,8 @@ export function allowed(file: Pick<File, "size" | "name" | "type">, mb: number) 
     (/^audio\//i.test(file.type) || /\.(mp3|wav|m4a|aac|ogg|flac|webm|opus)$/i.test(file.name));
 }
 
-export function inbox(user: string, action: { add?: File[]; ticket?: string; remove?: string | string[] } = {}) {
-  const owner = "user:" + user;
+export function inbox(user: string, action: { add?: File[]; ticket?: string; remove?: string | string[]; localParts?:boolean; archive?:{id:string;title:string;part:string}[] } = {}) {
+  const owner = (action.localParts?"parts:":"user:") + user;
   return new Promise<Entry[]>((resolve, reject) => {
     const open = indexedDB.open("bluana-audio-inbox", 1);
     open.onupgradeneeded = () => {
@@ -42,6 +42,14 @@ export function inbox(user: string, action: { add?: File[]; ticket?: string; rem
             const removed = new Set(Array.isArray(action.remove) ? action.remove : [action.remove]);
             for (const entry of entries) if (removed.has(entry.id)) store.delete(entry.id);
             result = entries.filter(x => !removed.has(x.id)).sort((a,b) => b.created - a.created);
+          };
+        }
+        for(const target of action.archive??[]){
+          const request=store.get(target.id);
+          request.onsuccess=()=>{
+            const entry=request.result;
+            if(!entry || entry.owner!=="user:"+user){tx.abort();return;}
+            store.put({...entry,owner:"parts:"+user,title:target.title,part:target.part});
           };
         }
         if (action.ticket) {

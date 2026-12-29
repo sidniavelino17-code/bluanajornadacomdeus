@@ -2,9 +2,9 @@ import {createServerFn} from "@tanstack/react-start";
 import {getRequest} from "@tanstack/react-start/server";
 import {z} from "zod";
 import {requireSupabaseAuth} from "@/integrations/supabase/auth-middleware";
-import type {catalogPage} from "./telegram-catalog";
+import type {CatalogItem} from "./song-cards";
 
-type Result={page:ReturnType<typeof catalogPage>;more:boolean;error?:never}
+type Result={page:{items:CatalogItem[];offset:number};more:boolean;live?:boolean;error?:never}
   | {error:string;page?:never;more?:never};
 
 // Preencher apenas com a origem verificada do Worker do proprietário.
@@ -12,7 +12,7 @@ const workerOrigin:string="https://bluana-catalogo.sidniavelino17.workers.dev";
 
 export const syncCatalog=createServerFn({method:"POST"})
   .middleware([requireSupabaseAuth])
-  .inputValidator((value)=>z.object({offset:z.number().int().min(0).max(2147483647)}).parse(value))
+  .inputValidator((value)=>z.object({enable:z.boolean().optional(),liveOffset:z.number().int().nonnegative().optional(),offset:z.number().int().min(0).max(2147483647)}).parse(value))
   .handler(async ({context,data}):Promise<Result>=>{
     if(workerOrigin){
       if(!/^https:\/\/bluana-catalogo\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin))
@@ -29,8 +29,8 @@ export const syncCatalog=createServerFn({method:"POST"})
         if(!response.ok) throw Error();
         return z.union([
           z.object({error:z.string()}),
-          z.object({page:z.object({offset:z.number().int(),items:z.array(z.object({
-            title:z.string().max(180),link:z.string().regex(/^https:\/\/t\.me\/cancoesIURD\/[1-9]\d{0,12}$/)
+          z.object({live:z.boolean().optional(),page:z.object({offset:z.number().int(),items:z.array(z.object({
+            title:z.string().max(180),artist:z.string().max(100).optional(),lyrics:z.string().max(6000).optional(),meeting:z.string().max(60).optional(),category:z.string().max(60).optional(),part:z.enum(["P","R","PR","F","B","BR","V"]).optional(),link:z.literal("").or(z.string().regex(/^https:\/\/t\.me\/cancoesIURD\/[1-9]\d{0,12}$/))
           })).max(100)}),more:z.boolean()})
         ]).parse(await response.json());
       } catch {return {error:"Não foi possível consultar o servidor do catálogo."};}

@@ -1,3 +1,4 @@
+import {PlayerParts} from "@/components/part-buttons";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AArrowDown,
@@ -49,7 +50,7 @@ const FONT_KEY = "bluana:letra";
 
 function NowPlaying() {
   const p = usePlayer();
-  const {userEmail} = Route.useRouteContext();
+  const {userEmail,studioUserId} = Route.useRouteContext();
   const [fontSize, setFontSize] = useState(20);
   const [live, setLive] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -146,6 +147,7 @@ function NowPlaying() {
           <SeekBar />
         </div>
 
+        <PlayerParts user={studioUserId} title={song.title} lyrics={song.lyrics??""}/>
         {!p.prayerBackground && (
           <div className="mt-4">
             <VariantToggle size="lg" />
