@@ -12,7 +12,11 @@ jobs:
       - name: Validar serviço público sem credenciais
         run: |
           set -eu
-          curl -fsS --max-time 15 --retry 2 'https://bluana-catalogo.sidniavelino17.workers.dev/health' | jq -e '.service == "bluana-catalogo" and .version == 1'
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 --retry 2 'https://bluana-catalogo.sidniavelino17.workers.dev/health' | jq -e '.service == "bluana-catalogo" and .version == 1 and .authRevision == 2'; then break; fi
+            test "$attempt" -lt 6 || exit 1
+            sleep 8
+          done
           status=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X POST 'https://bluana-catalogo.sidniavelino17.workers.dev/catalog')
           echo "Sem sessão, resposta HTTP $status"
           test "$status" = 401

@@ -20,6 +20,7 @@ it("não consulta Telegram com outra conta",async()=>{
   vi.stubGlobal("fetch",mock);
   expect((await (await run()).json()).error).toContain("Conta diferente");
   expect(mock).toHaveBeenCalledTimes(1);
+  expect(mock.mock.calls[0]?.[0]).toBe("https://c--aaadcca7-efff-43ed-8e84-80bccc32ca95-prod.lovable.cloud/auth/v1/user");
 });
 it("retorna só metadados do canal para o titular",async()=>{
   const mock=vi.fn().mockResolvedValueOnce(Response.json({id:"me"}))
