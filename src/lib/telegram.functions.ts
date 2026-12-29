@@ -1,4 +1,5 @@
 import {createServerFn} from "@tanstack/react-start";
+import {getRequest} from "@tanstack/react-start/server";
 import {z} from "zod";
 import {requireSupabaseAuth} from "@/integrations/supabase/auth-middleware";
 import type {catalogPage} from "./telegram-catalog";
@@ -6,10 +7,34 @@ import type {catalogPage} from "./telegram-catalog";
 type Result={page:ReturnType<typeof catalogPage>;more:boolean;error?:never}
   | {error:string;page?:never;more?:never};
 
+// Preencher apenas com a origem verificada do Worker do proprietário.
+const workerOrigin:string="";
+
 export const syncCatalog=createServerFn({method:"POST"})
   .middleware([requireSupabaseAuth])
   .inputValidator((value)=>z.object({offset:z.number().int().min(0).max(2147483647)}).parse(value))
   .handler(async ({context,data}):Promise<Result>=>{
+    if(workerOrigin){
+      if(!/^https:\/\/bluana-catalogo\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin))
+        return {error:"Endereço do servidor do catálogo inválido."};
+      const authorization=getRequest().headers.get("authorization");
+      const apikey=process.env.SUPABASE_PUBLISHABLE_KEY;
+      if(!authorization || !apikey) return {error:"Entre novamente no BluAna."};
+      try {
+        const response=await fetch(workerOrigin+"/catalog",{
+          method:"POST",headers:{authorization,apikey,"Content-Type":"application/json"},
+          body:JSON.stringify(data),redirect:"error",signal:AbortSignal.timeout(24000),
+        });
+        if(response.status===401) return {error:"Entre novamente no BluAna."};
+        if(!response.ok) throw Error();
+        return z.union([
+          z.object({error:z.string()}),
+          z.object({page:z.object({offset:z.number().int(),items:z.array(z.object({
+            title:z.string().max(180),link:z.string().regex(/^https:\/\/t\.me\/cancoesIURD\/[1-9]\d{0,12}$/)
+          })).max(100)}),more:z.boolean()})
+        ]).parse(await response.json());
+      } catch {return {error:"Não foi possível consultar o servidor do catálogo."};}
+    }
     const result=await context.supabase.functions.invoke<Result>("telegram-catalog",{body:data});
     if(result.error || !result.data){
       const status=result.error?.context?.status;
