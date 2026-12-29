@@ -1,0 +1,6 @@
+*.jks
+*.keystore
+.gradle/
+**/build/
+local.properties
+app/src/main/res/drawable-nodpi/

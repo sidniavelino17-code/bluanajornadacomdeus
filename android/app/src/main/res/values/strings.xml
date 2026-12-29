@@ -1,0 +1,4 @@
+<resources>
+  <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://bluanajornadacomdeus.lovable.app\"}}]</string>
+  <string name="share_target" translatable="false">{\"action\":\"https://bluanajornadacomdeus.lovable.app/receber/audio\",\"method\":\"POST\",\"enctype\":\"multipart/form-data\",\"params\":{\"files\":[{\"name\":\"audios\",\"accept\":[\"audio/*\"]}]}}</string>
+</resources>
