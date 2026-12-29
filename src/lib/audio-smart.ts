@@ -1,6 +1,6 @@
 import { audioTitle } from "./audio-inbox";
 import { key, options, suggest, type Draft, type Destination } from "./audio-batch";
-import { getMeeting } from "./meetings";
+import { PURPOSES, getMeeting } from "./meetings";
 
 export function coded(title:string) {
   return /^(?:(?:aud|audio|ptt|track|file|music|telegram|msg)[ _.-]*)?[-\d _().]+(?:wa\d+)?$|^[a-f\d-]{20,}$/i.test(key(title));
@@ -71,7 +71,7 @@ export function smart(name:string,common:Destination,last:Destination,history:Pr
   const hint=matches.length===1 ? matches[0]![1] : "";
   const fallback=learned || (hint ? {meeting:hint,category:""} : last);
   const draft=suggest(name,common,{meeting:fallback.meeting,category:""});
-  const available=options(draft.meeting);
+  const available=draft.meeting?options(draft.meeting):PURPOSES;
   if(!draft.category && !draft.review){
     const preferred=learned && learned.meeting===draft.meeting ? learned.category : "";
     draft.category=[preferred,purpose,common.meeting || last.meeting!==draft.meeting?"":last.category]

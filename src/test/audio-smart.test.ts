@@ -10,6 +10,7 @@ it("recupera título ID3 e rejeita quadro truncado",()=>{
   expect(smart("173829192.mp3",empty,empty,[]).title).toBe("");
 });
 it("combina temas, finalidade e versão sem mudar roteiro",()=>{
+  expect(smart("Guerra espiritual.mp3",empty,empty,[]).category).toBe("guerra");
   expect(PURPOSES).toHaveLength(10);
   expect(LIBRARY_MEETINGS).toHaveLength(9);
   expect(smart("Cura - Fundo de oração.mp3",empty,empty,[])).toMatchObject({meeting:"corrente-70",category:"fundos",variant:"fundo"});

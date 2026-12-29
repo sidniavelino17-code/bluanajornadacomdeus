@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { pageHead } from "@/lib/head";
 import { deleteSong, songsQuery, type Song } from "@/lib/library";
-import { ALL_CATEGORIES, LIBRARY_MEETINGS as MEETINGS, categoryLabel, getMeeting } from "@/lib/meetings";
+import { ALL_CATEGORIES, LIBRARY_MEETINGS as MEETINGS, categoryLabel } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 
 export const Route = createFileRoute("/_authenticated/biblioteca")({
@@ -98,7 +98,7 @@ function LibraryPage() {
             <SelectItem value="todas">Todas as reuniões</SelectItem>
             {MEETINGS.map((m) => (
               <SelectItem key={m.id} value={m.id}>
-                {m.name}
+                {m.day} · {m.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -135,7 +135,7 @@ function LibraryPage() {
               />
               <p className="-mt-1 whitespace-normal [overflow-wrap:anywhere] pb-1 pl-16 pr-2 text-xs text-muted-foreground">
                 {[
-                  song.meetings.map((id) => getMeeting(id)?.name).filter(Boolean).join(", "),
+                  song.meetings.map((id) => MEETINGS.find(m=>m.id===id)?.name).filter(Boolean).join(", "),
                   categoryLabel(song.category),
                 ]
                   .filter(Boolean)

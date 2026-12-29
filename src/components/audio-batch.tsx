@@ -4,7 +4,7 @@ import { smart, coded, cue, readTitle, type Preference } from "@/lib/audio-smart
 import { audioTitle, inbox, type Entry } from "@/lib/audio-inbox";
 import { destination, options, plan, runQueue, type Destination, type Draft } from "@/lib/audio-batch";
 import { currentUserId, saveBatchGroup, songsQuery, type Variant } from "@/lib/library";
-import { LIBRARY_MEETINGS as MEETINGS } from "@/lib/meetings";
+import { PURPOSES, LIBRARY_MEETINGS as MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 import { Button } from "@/components/ui/button";
 
@@ -116,7 +116,7 @@ export function AudioBatch({selection,user,entries,titles,initial,setEntries,sen
         const song=await saveBatchGroup(user,group);
         for(const t of group.tracks){
           const changed=edits[t.entry.id];
-          const tag=cue(source(t.entry));
+          const tag=cue(source(t.entry)) || cue(t.title+".mp3");
           if(tag && changed && ("meeting" in changed || "category" in changed || "variant" in changed)){
             learned=[{cue:tag,meeting:t.meeting,category:t.category,variant:t.variant},...learned.filter(p=>p?.cue!==tag)].slice(0,12);
             try {localStorage.setItem(historyKey,JSON.stringify(learned));} catch { /* opcional */ }
@@ -193,17 +193,22 @@ export function AudioBatch({selection,user,entries,titles,initial,setEntries,sen
               {preview?.id===entry.id && src && !playing && <audio key={src} controls className="w-full" src={src}/>}
             </div>}
             {!skip && <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-              <input placeholder="Digite o nome da música" aria-label="Título da música" value={title} className={field} onChange={e=>patch(entry.id,{title:e.target.value})}/>
+              <input placeholder="Digite o nome da música" aria-label="Título da música" value={title} className={field} onChange={e=>patch(entry.id,{title:e.target.value})}
+                onBlur={e=>{
+                  if(!e.target.value.trim() || !coded(audioTitle(entry.file.name))) return;
+                  const hint=smart(e.target.value+".mp3",{meeting,category},remembered,history);
+                  patch(entry.id,{meeting:meeting || hint.meeting,category:category || hint.category});
+                }}/>
               <select className={field} aria-label="Versão" value={variant} onChange={e=>patch(entry.id,{variant:e.target.value as Variant})}>
                 <option value="voz">Voz</option><option value="fundo">Fundo / playback</option><option value="refrao">Refrão</option>
               </select>
-              <select className={field} aria-label="Reunião da faixa" value={meeting} onChange={e=>patch(entry.id,{meeting:e.target.value,category:e.target.value && smart(source(entry),{meeting:e.target.value,category:""},remembered,history).category})}>
+              <select className={field} aria-label="Reunião da faixa" value={meeting} onChange={e=>patch(entry.id,{meeting:e.target.value,category:PURPOSES.some(c=>c.id===category)?category:smart(source(entry),{meeting:e.target.value,category:""},remembered,history).category})}>
                 <option value="">Escolher reunião</option>
                 {MEETINGS.map(m=><option key={m.id} value={m.id}>{m.day} · {m.name}</option>)}
               </select>
               <select className={field} aria-label="Categoria da faixa" value={category} onChange={e=>patch(entry.id,{category:e.target.value})}>
                 <option value="">Sem categoria</option>
-                {options(meeting).map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
+                {(meeting?options(meeting):PURPOSES).map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </div>}
             {!skip && review && <label className="flex min-h-11 items-center gap-2">
