@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_AUDIO_MB, saveSong, type FileChoice, type Song } from "@/lib/library";
 import { LYRIC_MARKERS } from "@/lib/lyrics";
-import { ALL_CATEGORIES, MEETINGS } from "@/lib/meetings";
+import { ALL_CATEGORIES, LIBRARY_MEETINGS as MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 
 interface Props {

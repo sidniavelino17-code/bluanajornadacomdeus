@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { pageHead } from "@/lib/head";
 import { deleteSong, songsQuery, type Song } from "@/lib/library";
-import { ALL_CATEGORIES, MEETINGS, categoryLabel, getMeeting } from "@/lib/meetings";
+import { ALL_CATEGORIES, LIBRARY_MEETINGS as MEETINGS, categoryLabel, getMeeting } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 
 export const Route = createFileRoute("/_authenticated/biblioteca")({

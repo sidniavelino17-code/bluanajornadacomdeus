@@ -7,7 +7,7 @@ import { Inbox } from "lucide-react";
 import { SongFormDialog } from "@/components/song-form-dialog";
 import { Button } from "@/components/ui/button";
 import { MAX_AUDIO_MB, type Variant } from "@/lib/library";
-import { categoriesFor, getMeeting, MEETINGS } from "@/lib/meetings";
+import { libraryCategories as categoriesFor, getMeeting, LIBRARY_MEETINGS as MEETINGS } from "@/lib/meetings";
 import { sharedSelection, allowed, audioTitle, inbox, pendingKey, ticketPattern, type Entry } from "@/lib/audio-inbox";
 
 export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:string[]; initialMeeting:string}) {
@@ -43,7 +43,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
             if (ids.size) {
               setSelection(ids);
               showBatch(true);
-              say("Áudios recebidos (" + ids.size + "). Só os novos estão marcados. Confira a reunião e toque em Enviar lote.");
+              say("Recebidos agora: " + ids.size + ". Só os novos estão marcados. Você pode incluir os pendentes.");
             } else say("Compartilhamento indisponível. Confira a caixa ou compartilhe o arquivo novamente.");
           }
           try { sessionStorage.removeItem(pendingKey); } catch { /* optional */ }
