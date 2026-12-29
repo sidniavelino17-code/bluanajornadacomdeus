@@ -8,7 +8,7 @@ type Result={page:ReturnType<typeof catalogPage>;more:boolean;error?:never}
   | {error:string;page?:never;more?:never};
 
 // Preencher apenas com a origem verificada do Worker do proprietário.
-const workerOrigin:string="";
+const workerOrigin:string="https://bluana-catalogo.sidniavelino17.workers.dev";
 
 export const syncCatalog=createServerFn({method:"POST"})
   .middleware([requireSupabaseAuth])

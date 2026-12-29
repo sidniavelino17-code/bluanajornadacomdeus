@@ -1,0 +1,18 @@
+name: Verificar catálogo Cloudflare
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['src/lib/telegram.functions.ts', '.github/workflows/catalogo-health.yml']
+permissions: {}
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validar serviço público sem credenciais
+        run: |
+          set -eu
+          curl -fsS --max-time 15 --retry 2 'https://bluana-catalogo.sidniavelino17.workers.dev/health' | jq -e '.service == "bluana-catalogo" and .version == 1'
+          status=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X POST 'https://bluana-catalogo.sidniavelino17.workers.dev/catalog')
+          echo "Sem sessão, resposta HTTP $status"
+          test "$status" = 401
