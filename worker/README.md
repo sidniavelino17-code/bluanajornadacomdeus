@@ -1,9 +1,15 @@
-# Catálogo do BluAna
+# BluAna • Catálogo privado
 
-O Worker aceita só a sessão do titular do BluAna e filtra mensagens privadas do Telegram pelo ID do remetente. Ele sincroniza títulos e links de Canções IURD, sem transferir o áudio. A autenticação continua no projeto atual.
+[Configurar na Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/sidniavelino17-code/bluanajornadacomdeus/tree/main/worker)
 
-1. Na Cloudflare, abra Workers & Pages e conecte apenas este repositório. Selecione main, nome bluana-catalogo, diretório raiz do repositório, sem comando de build e comando de implantação `npx wrangler@4 deploy --config worker/wrangler.jsonc`. Desative builds de branches de prévia.
-2. No Worker, em Settings → Variables and Secrets, adicione como Secret TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID e BLUANA_OWNER_ID. Use os mesmos valores pessoais configurados antes. Não envie valores ao chat ou ao GitHub.
-3. Publique o Worker. Confira /health na URL pública. Essa rota não testa credenciais e não consome mensagens.
-4. Só depois de confirmar a origem no painel do proprietário, fixe a URL HTTPS sem barra final em workerOrigin, em src/lib/telegram.functions.ts. O servidor encaminhará o token de sessão do BluAna ao Worker para validação. Nunca use um domínio fornecido por terceiros. Até lá, a função anterior segue selecionada.
-5. Atualize o site, encaminhe uma publicação com origem visível e sincronize no catálogo dentro de 24 horas. Use um único aparelho. Mantenha apenas um consumidor do bot ativo.
+O link prepara uma cópia apenas desta pasta. Use uma conta sua, mantenha o nome bluana-catalogo e escolha um repositório privado para a cópia. Alterações futuras no projeto original não serão copiadas automaticamente.
+
+Preencha os campos privados na Cloudflare. Nunca grave os valores em arquivos do GitHub.
+
+- TELEGRAM_BOT_TOKEN é o token do BotFather.
+- TELEGRAM_OWNER_ID é o número do usuário pessoal do Telegram.
+- BLUANA_OWNER_ID está em Meu catálogo → Configuração privada.
+
+Se algum campo faltar, abra Settings → Variables and Secrets no Worker e cadastre o valor como Secret. Publique e confira a rota /health. Ela identifica o serviço sem ler mensagens ou testar as credenciais.
+
+O servidor do BluAna só deve enviar a sessão ao domínio confirmado pelo titular no painel da Cloudflare. Configure workerOrigin em src/lib/telegram.functions.ts no repositório do app com a origem HTTPS do Worker, sem barra final. Publique o site e teste a sincronização em até 24 horas. O catálogo guarda títulos e links no aparelho. O áudio permanece separado.
