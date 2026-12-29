@@ -30,7 +30,9 @@ jobs:
         run: install -D public/icon-192.png android/app/src/main/res/drawable-nodpi/bluana.png
       - name: Compilar teste
         if: ${{ !inputs.production }}
-        run: gradle -p android :app:assembleDebug --no-daemon
+        run: |
+          keytool -genkeypair -alias androiddebugkey -keystore android/test.jks -storepass android -keypass android -dname "CN=BluAna Test" -keyalg RSA -keysize 2048 -validity 365
+          gradle -p android :app:assembleDebug --no-daemon
       - name: Compilar versão assinada
         if: inputs.production
         env:
@@ -56,7 +58,7 @@ jobs:
           set -o pipefail
           "$signer" verify --verbose "$apk"
           if [ "$kind" = debug ]; then
-            cert=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
+            cert=$(keytool -exportcert -keystore android/test.jks -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
           else
             cert=$(keytool -exportcert -keystore android/release.jks -alias bluana -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
           fi
@@ -65,7 +67,7 @@ jobs:
           echo "Certificado do pacote $package = $fp"
           jq -n --arg p "$package" --arg fp "$fp" '[{relation:["delegate_permission/common.handle_all_urls"],target:{namespace:"android_app",package_name:$p,sha256_cert_fingerprints:[$fp]}}]' > out/assetlinks.json
       - if: always()
-        run: rm -f android/release.jks
+        run: rm -f android/release.jks android/test.jks
       - uses: actions/upload-artifact@v4
         with:
           name: BluAna-Android
