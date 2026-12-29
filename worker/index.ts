@@ -7,23 +7,24 @@ type Env = {BLUANA_OWNER_ID?:string; TELEGRAM_OWNER_ID?:string; TELEGRAM_BOT_TOK
 export default {
  async fetch(req:Request,env:Env){
   const path=new URL(req.url).pathname;
-  if(path==="/health" && req.method==="GET") return reply({service:"bluana-catalogo",version:1,authRevision:2});
+  if(path==="/health" && req.method==="GET") return reply({service:"bluana-catalogo",version:1,authRevision:3});
   if(path!=="/catalog") return new Response(null,{status:404});
   if(req.method!=="POST") return new Response(null,{status:405});
   const authorization=req.headers.get("Authorization");
   if(!authorization?.startsWith("Bearer ")) return new Response(null,{status:401});
-  const url="https://c--aaadcca7-efff-43ed-8e84-80bccc32ca95-prod.lovable.cloud";
-  const key=req.headers.get("apikey");
-  if(!key) return fail("O serviço de autenticação da função está indisponível.");
+  const account=env.BLUANA_OWNER_ID?.trim();
+  if(!account) return fail("BLUANA_OWNER_ID ausente nos segredos deste projeto.");
   try {
-    const auth=await fetch(url+"/auth/v1/user",{headers:{authorization,apikey:key},redirect:"error",signal:AbortSignal.timeout(8000)});
-    if(auth.status>=500) return fail("Serviço de login do BluAna temporariamente indisponível.");
-    if(!auth.ok) return fail("Sessão inválida. Entre novamente no BluAna.");
+    const auth=await fetch("https://bluanajornadacomdeus.lovable.app/api/catalog-session",{
+      method:"POST",headers:{authorization,accept:"application/json"},redirect:"manual",signal:AbortSignal.timeout(10000)
+    });
+    if(auth.status===401) return fail("Sessão inválida. Entre novamente no BluAna.");
+    if(auth.status===404 || auth.status===405 || !auth.headers.get("content-type")?.includes("application/json"))
+      return fail("A rota de sessão do catálogo ainda não está disponível. Confira a publicação do BluAna.");
+    if(!auth.ok) return fail("O BluAna não conseguiu validar a sessão. Tente novamente.");
     const user=await auth.json() as {id?:string};
-    const account=env.BLUANA_OWNER_ID?.trim();
-    if(!account) return fail("BLUANA_OWNER_ID ausente nos segredos deste projeto.");
     if(!user.id || user.id!==account) return fail("Conta diferente de BLUANA_OWNER_ID. Confira o ID em Configuração privada.");
-  } catch {return fail("A Cloudflare não conseguiu consultar o login da Lovable. Tente novamente.");}
+  } catch {return fail("A Cloudflare não alcançou o servidor do BluAna para validar a sessão.");}
   const owner=env.TELEGRAM_OWNER_ID?.trim();
   const token=env.TELEGRAM_BOT_TOKEN?.trim();
   if(!owner || !/^[1-9]\d+$/.test(owner)) return fail("Revise TELEGRAM_OWNER_ID. Use apenas os números do seu ID pessoal.");
