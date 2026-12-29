@@ -1,3 +1,5 @@
+import {Catalog} from "./catalog";
+import {unpack} from "@/lib/cancoes";
 import { AudioBatch } from "./audio-batch";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -57,6 +59,22 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     } finally { setBusy(false); }
   }
 
+  async function receive(files:File[],zip:boolean) {
+    if(!files.length || busy || sending) return;
+    setBusy(true);
+    try {
+      const list=zip ? await unpack(files[0]!) : files;
+      const valid=list.filter(f=>allowed(f,MAX_AUDIO_MB));
+      if(!valid.length) return say("Nenhum áudio válido encontrado.");
+      if(!window.confirm("Adicionar "+valid.length+" áudio(s) à caixa local? Confira se são de Canções IURD. O lote incluirá também os itens pendentes.")) return;
+      setEntries(await inbox(user,{add:valid}));
+      showBatch(true);
+      say("Confira as faixas antes de enviar.");
+    } catch(err) {
+      say(zip ? "Confira o ZIP sem senha. Limites de 100 áudios e 128 MB, inclusive após extração. "+(err instanceof Error ? err.message : "") : "Confira o espaço livre no aparelho.");
+    } finally {setBusy(false);}
+  }
+
   return <section className="my-4 space-y-3 rounded-2xl border border-primary/30 bg-card/60 p-4 text-sm">
     <h2 className="flex items-center gap-2 text-base font-bold"><Inbox className="size-5 text-primary"/>Caixa de entrada · {entries.length}</h2>
     <div className="space-y-2 rounded-xl border border-primary/20 p-3">
@@ -65,7 +83,23 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
       <Button asChild variant="outline" className="min-h-11">
         <a href="https://t.me/cancoesIURD" target="_blank" rel="noopener noreferrer">Abrir Canções IURD</a>
       </Button>
-      <Button variant="outline" className="min-h-11" disabled={busy || sending} onClick={()=>showBatch(true)}>Preparar importação em lote</Button>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {["Pasta","ZIP"].map(mode=><label key={mode} className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground focus-within:ring-2">
+          Importar {mode}
+          <input type="file" disabled={busy || sending} multiple={mode==="Pasta"}
+            ref={node=>{if(node && mode==="Pasta") node.setAttribute("webkitdirectory","");}}
+            accept={mode==="ZIP"?".zip":undefined}
+            className="absolute inset-0 h-full w-full opacity-0"
+            onChange={e=>{
+              const files=Array.from(e.currentTarget.files??[]);
+              e.currentTarget.value="";
+              void receive(files,mode==="ZIP");
+            }}/>
+        </label>)}
+      </div>
+      <p className="text-xs text-muted-foreground">ZIP sem senha até 128 MB e 100 áudios. Se o celular não abrir pastas, selecione vários arquivos abaixo.</p>
+      <Catalog user={user} titles={titles}/>
+
     </div>
     <label className="block">
       <span className="font-semibold">Adicionar áudios deste aparelho</span>
