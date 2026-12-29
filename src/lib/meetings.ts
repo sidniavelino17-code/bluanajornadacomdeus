@@ -62,14 +62,42 @@ const EXTRA_CATEGORIES: readonly MeetingCategory[] = [
  {id:"familia",label:"Família",tone:"blue",icon:"hands"},
  {id:"fogueira-santa",label:"Entrega (Fogueira Santa)",tone:"blue",icon:"flame"},
 ];
+export const PURPOSES: readonly MeetingCategory[] = [
+  {id:"oracao",label:"Oração",icon:"hands",tone:"blue"},
+  {id:"busca-espirito",label:"Busca do Espírito Santo",icon:"flame",tone:"blue"},
+  {id:"guerra",label:"Guerra espiritual",icon:"zap",tone:"blue"},
+  {id:"adoracao",label:"Adoração",icon:"sparkles",tone:"blue"},
+  {id:"louvor",label:"Louvor e celebração",icon:"party",tone:"blue"},
+  {id:"ofertas",label:"Ofertas e dízimos",icon:"gift",tone:"blue"},
+  {id:"ceia",label:"Santa Ceia",icon:"hands",tone:"blue"},
+  {id:"fundos",label:"Fundos musicais",icon:"sparkles",tone:"blue"},
+  {id:"apelo",label:"Apelo e entrega",icon:"hands",tone:"blue"},
+  {id:"encerramento",label:"Encerramento",icon:"sunrise",tone:"blue"},
+];
+
+// Os filtros da biblioteca reutilizam os vínculos dos roteiros semanais.
+const themes:Record<string,string> = {
+  "corrente-70":"Cura", "estudo-palavra":"Fortalecimento espiritual",
+  "ponto-luz":"Libertação", "jejum-coletivo":"Casos impossíveis",
+  "reuniao-familia":"Encontro com Deus",
+};
+export const LIBRARY_MEETINGS: readonly Meeting[] = [
+  ...MEETINGS.map(m=>({...m,name:themes[m.id] ?? m.name})),
+  {id:"especiais",day:"Extra",name:"Reuniões especiais",kind:"standard"},
+];
+export function libraryCategories(m:Meeting) {
+  return [...categoriesFor(m), ...PURPOSES];
+}
+
 export const ALL_CATEGORIES: readonly MeetingCategory[] = [
   ...STANDARD_CATEGORIES,
   ...FJU_CATEGORIES,
   ...EXTRA_CATEGORIES,
+  ...PURPOSES,
 ];
 
 export function getMeeting(id: string): Meeting | undefined {
-  return MEETINGS.find((m) => m.id === id);
+  return MEETINGS.find((m) => m.id === id) ?? LIBRARY_MEETINGS.find(m=>m.id===id);
 }
 
 const STAGES: Record<string, readonly (readonly [string,string])[]> = {

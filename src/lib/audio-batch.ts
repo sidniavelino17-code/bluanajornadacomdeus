@@ -1,5 +1,5 @@
 import { audioTitle, type Entry } from "./audio-inbox";
-import { categoriesFor, getMeeting, MEETINGS } from "./meetings";
+import { libraryCategories as categoriesFor, getMeeting, MEETINGS } from "./meetings";
 import type { Variant } from "./library";
 
 export type Destination = { meeting: string; category: string };
@@ -60,6 +60,8 @@ for (const [i,day] of ["seg","ter","qua","qui","sex"].entries()) {
 }
 meetings.set("fju","fju");
 meetings.set("encontro jovem","fju");
+meetings.set("especiais","especiais");
+meetings.set("reunioes especiais","especiais");
 meetings.set("tda","terapia-amor");
 
 function tagKey(value:string) {
