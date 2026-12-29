@@ -1,3 +1,4 @@
+import {readTitle} from "./audio-smart";
 import {inbox, type Entry} from "./audio-inbox";
 import {identify,parts,type Part} from "./song-parts";
 import type {LocalTrack} from "./song-cards";
@@ -10,7 +11,8 @@ export async function archiveTracks(user:string,rows:Entry[],override?:{title:st
  const seen=new Set(current.map(t=>JSON.stringify([identify(t.title).id,t.part])));
  const archive=[];
  for(const row of rows){
-   const info=override??identify(row.file.name);
+   const named=identify(row.file.name);
+   const info=override??(named.part?named:identify(await readTitle(row.file)));
    if(!info.part)continue;
    const key=JSON.stringify([identify(info.title).id,info.part]);
    if(seen.has(key))continue;

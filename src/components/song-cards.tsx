@@ -1,6 +1,6 @@
 import {useState,useEffect} from "react";
 import {cards,type LocalTrack,type CatalogItem,type Edit} from "@/lib/song-cards";
-import {parts,normalize,type Part} from "@/lib/song-parts";
+import {parts,normalize,identify,type Part} from "@/lib/song-parts";
 import {allowed,inbox} from "@/lib/audio-inbox";
 import {MAX_AUDIO_MB} from "@/lib/library";
 import {archiveTracks,localTracks} from "@/lib/local-parts";
@@ -13,8 +13,8 @@ const field="w-full min-w-0 rounded-xl border bg-card p-2 min-h-11";
 function read<T,>(name:string,fallback:T):T{
  try{return JSON.parse(localStorage.getItem(name)??"null")??fallback;}catch{return fallback;}
 }
-export function SongCards({user,items,query,remove,known,busy,changed}:{
- user:string;items:CatalogItem[];query:string;remove:(link:string)=>void;known:Set<string>;busy:boolean;changed?:()=>void;
+export function SongCards({user,items,query,remove,rename,known,busy,changed}:{
+ user:string;items:CatalogItem[];query:string;remove:(link:string)=>void;rename:(link:string,title:string,part?:Part)=>void;known:Set<string>;busy:boolean;changed?:()=>void;
 }){
  const storage="bluana:fichas:"+user;
  const [edits,setEdits]=useState<Record<string,Edit>>(()=>read(storage,{}));
@@ -84,6 +84,10 @@ export function SongCards({user,items,query,remove,known,busy,changed}:{
     {!!g.files.length && <PartButtons files={g.files} lyrics={g.lyrics}/>}
     {g.items.map(item=><div className="flex items-center justify-between gap-2" key={item.link}>
       <a className="py-2 text-primary underline" target="_blank" rel="noopener noreferrer" href={item.link}>{item.part?parts[item.part]:"Publicação"} · Telegram</a>
+      <button type="button" className="min-h-11 px-2" disabled={busy} onClick={()=>{
+        const value=prompt("Título e sigla da versão, por exemplo Paz (PR)",item.title+(item.part?" ("+item.part+")":""));
+        if(value?.trim()){const info=identify(value.slice(0,180));rename(item.link,info.title,info.part);}
+      }}>Corrigir</button>
       <button type="button" className="min-h-11 px-2" disabled={busy} onClick={()=>{if(confirm("Remover apenas este link?"))remove(item.link);}}>Remover</button>
     </div>)}
     <div className="grid grid-cols-2 gap-2">

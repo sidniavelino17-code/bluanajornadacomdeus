@@ -153,6 +153,6 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
     <p role="status">{message}</p>
     {<input className={field+" w-full"} aria-label="Buscar no catálogo" placeholder="Buscar no catálogo" value={query} onChange={e=>search(e.target.value)}/>}
     <SongCards user={user} items={items} query={query} busy={syncing} known={known}
-      changed={onFilesChanged} remove={link=>save(items.filter(i=>i.link!==link))}/>
+      changed={onFilesChanged} rename={(link,title,part)=>save(items.map(item=>item.link===link?{...item,title,part}:item))} remove={link=>save(items.filter(i=>i.link!==link))}/>
   </details>;
 }
