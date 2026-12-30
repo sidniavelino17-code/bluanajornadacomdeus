@@ -48,6 +48,7 @@ function SettingsPage() {
       await queryClient.invalidateQueries();
       toast.success(`Backup restaurado: ${count} ${count === 1 ? "música" : "músicas"}.`);
     } catch (error) {
+      await queryClient.invalidateQueries();
       toast.error(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
     } finally {
       setStatus(null);

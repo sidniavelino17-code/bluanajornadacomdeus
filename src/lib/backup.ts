@@ -36,20 +36,30 @@ async function loadZip() {
   return (await import("jszip")).default;
 }
 
+async function allRows<T>(read:(from:number,to:number)=>PromiseLike<{data:T[]|null;error:unknown}>){
+ const result:T[]=[];
+ for(;;){
+   const page=await read(result.length,result.length+499);
+   if(page.error||!page.data)throw new Error("Não foi possível conferir todos os dados da biblioteca.");
+   if(!page.data.length)return result;
+   result.push(...page.data);
+ }
+}
+
 export async function createBackup(onProgress: Progress): Promise<Blob> {
   const uid = await currentUserId();
   const JSZip = await loadZip();
   const zip = new JSZip();
 
   const [songs, slots, setlist, bibleProgress, sermons, prayerBackgrounds] = await Promise.all([
-    supabase.from("songs").select("*"),
-    supabase.from("slot_items").select("*"),
-    supabase.from("setlist_items").select("*"),
+    allRows<Song>((from,to)=>supabase.from("songs").select("*").eq("user_id",uid).order("id").range(from,to)),
+    allRows<SlotItem>((from,to)=>supabase.from("slot_items").select("*").eq("user_id",uid).order("id").range(from,to)),
+    allRows<SetlistItem>((from,to)=>supabase.from("setlist_items").select("*").eq("user_id",uid).order("id").range(from,to)),
     loadBibleProgress(),
     loadAllSermons(),
     loadPrayerBackgrounds(),
   ]);
-  if (songs.error || slots.error || setlist.error) {
+  if (await currentUserId() !== uid) {
     throw new Error("Não foi possível ler a biblioteca.");
   }
 
@@ -58,9 +68,9 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
     version: 1,
     createdAt: new Date().toISOString(),
     userId: uid,
-    songs: songs.data,
-    slotItems: slots.data,
-    setlistItems: setlist.data,
+    songs,
+    slotItems: slots,
+    setlistItems: setlist,
     bibleProgress,
     sermons,
     prayerBackgrounds,
@@ -86,11 +96,11 @@ export async function createBackup(onProgress: Progress): Promise<Blob> {
 export async function restoreBackup(file: File, onProgress: Progress): Promise<number> {
   const uid = await currentUserId();
   const JSZip = await loadZip();
-  const zip = await JSZip.loadAsync(file);
+  const zip = await JSZip.loadAsync(file, {checkCRC32:true});
   const json = await zip.file("dados.json")?.async("string");
   if (!json) throw new Error("Este arquivo não é um backup do Bluana.");
   const data = JSON.parse(json) as BackupData;
-  if (data.app !== "bluana" || !Array.isArray(data.songs)) {
+  if (data?.app !== "bluana" || !Array.isArray(data.songs) || !Array.isArray(data.slotItems) || !Array.isArray(data.setlistItems)) {
     throw new Error("Este arquivo não é um backup do Bluana.");
   }
 
@@ -102,13 +112,29 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   const sermons = data.sermons === undefined ? undefined : parseSermons(data.sermons);
   const prayerBackgrounds = data.prayerBackgrounds === undefined ? undefined : parsePrayerBackgrounds(data.prayerBackgrounds);
 
+  const ids=new Set<string>();
+  for(const song of data.songs){
+    if(!song || typeof song.id!=="string" || !song.id || ids.has(song.id) || typeof song.title!=="string" || !Array.isArray(song.meetings))
+      throw new Error("Cadastro inválido ou repetido no backup.");
+    ids.add(song.id);
+  }
+  for(const row of [...data.slotItems,...data.setlistItems]){
+    if(!row||!ids.has(row.song_id)||!row.meeting_id||!Number.isInteger(row.position))
+      throw new Error("O backup contém uma referência de reunião inválida.");
+  }
+  if(data.slotItems.some(row=>!row.category_id))throw new Error("Categoria ausente no backup.");
+  const paths=[...data.songs.flatMap(s=>[s.audio_path,s.backing_path,s.chorus_path]),...(prayerBackgrounds??[]).map(b=>b.audio_path)];
+  for(const path of paths){
+    if(path!=null&&(typeof path!=="string"||!path||!zip.file("arquivos/"+path)))
+      throw new Error("Backup incompleto. Falta um arquivo de áudio. A restauração não foi iniciada.");
+  }
   const sameAccount = data.userId === uid;
   const idMap = new Map<string, string>();
 
   const restoreFile = async (oldPath: string | null): Promise<string | null> => {
     if (!oldPath) return null;
     const entry = zip.file(`arquivos/${oldPath}`);
-    if (!entry) return null;
+    if (!entry) throw new Error("O áudio não foi encontrado no backup.");
     const name = oldPath.split("/").pop() ?? `${crypto.randomUUID()}.mp3`;
     const newPath = `${uid}/${name}`;
     const blob = await entry.async("blob");
@@ -144,10 +170,11 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   }
 
   onProgress("Restaurando a organização das reuniões…");
-  const del1 = await supabase.from("slot_items").delete().eq("user_id", uid);
-  const del2 = await supabase.from("setlist_items").delete().eq("user_id", uid);
-  if (del1.error || del2.error) throw new Error("Não foi possível restaurar a organização.");
-
+  if(await currentUserId()!==uid)throw new Error("A conta mudou. Confira a biblioteca.");
+  const [oldSlots,oldSets]=await Promise.all([
+    allRows<{id:string}>((from,to)=>supabase.from("slot_items").select("id").eq("user_id",uid).order("id").range(from,to)),
+    allRows<{id:string}>((from,to)=>supabase.from("setlist_items").select("id").eq("user_id",uid).order("id").range(from,to)),
+  ]);
   const slotRows = data.slotItems.flatMap((s) => {
     const song_id = idMap.get(s.song_id);
     return song_id
@@ -165,6 +192,13 @@ export async function restoreBackup(file: File, onProgress: Progress): Promise<n
   if (setRows.length) {
     const { error } = await supabase.from("setlist_items").insert(setRows);
     if (error) throw new Error("Não foi possível restaurar os roteiros.");
+  }
+  // Remove somente os registros anteriores e só após inserir as duas listas.
+  for(const [table,rows] of [["slot_items",oldSlots],["setlist_items",oldSets]] as const){
+    for(let offset=0;offset<rows.length;offset+=80){
+      const result=await supabase.from(table).delete().eq("user_id",uid).in("id",rows.slice(offset,offset+80).map(r=>r.id));
+      if(result.error)throw new Error("Os novos itens foram salvos. Confira se ficaram itens repetidos na agenda.");
+    }
   }
   if (bibleProgress) {
     onProgress("Restaurando o progresso bíblico…");
