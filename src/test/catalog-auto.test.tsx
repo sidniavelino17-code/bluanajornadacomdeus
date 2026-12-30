@@ -37,3 +37,13 @@ it("cadastra arquivos diretos ao abrir a biblioteca e encerra ao esvaziar a fila
  expect(registered).toHaveBeenCalledTimes(1);
  expect(importDirectAudio).toHaveBeenCalledTimes(2);
 });
+
+it("sincroniza pelo menu sem abrir o painel de ajustes",async()=>{
+ localStorage.setItem("bluana:catalogo:teste:auto","off");
+ vi.mocked(syncCatalog).mockResolvedValue({page:{items:[item],offset:8},more:false});
+ render(<Catalog user="teste" titles={[]}/>);
+ await act(async()=>{window.dispatchEvent(new Event("bluana-sync-now"));});
+ expect(syncCatalog).toHaveBeenCalledTimes(1);
+ expect(document.getElementById("library-catalog")?.hasAttribute("open")).toBe(false);
+ expect(screen.getByText("Paz")).toBeTruthy();
+});

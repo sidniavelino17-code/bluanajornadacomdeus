@@ -38,6 +38,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     const fromUrl = ticketPattern.exec(hash)?.[1];
     let ticket = fromUrl;
     try { ticket ||= sessionStorage.getItem(pendingKey) ?? undefined; } catch { /* use hash */ }
+    if(ticket)document.getElementById("library-import")?.setAttribute("open","");
     if (ticket === "invalido") say("Lote recusado. Compartilhe apenas arquivos de áudio válidos, sem links, até " + MAX_AUDIO_MB + " MB cada.");
     if (ticket === "falha") say("Não foi possível receber. Confira o espaço livre e tente de novo.");
     function refresh() {
@@ -107,15 +108,15 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
   return <section className="my-4 space-y-3 rounded-2xl border border-primary/30 bg-card/60 p-4 text-sm">
     <h2 className="flex items-center gap-2 text-base font-bold"><Inbox className="size-5 text-primary"/>Caixa de entrada · {entries.length}</h2>
     <div className="space-y-2 rounded-xl border border-primary/20 p-3">
-      <h3 className="font-semibold">Canções IURD</h3>
+      <details><summary className="min-h-11 cursor-pointer font-semibold">Ajuda e canal Canções IURD</summary>
       <p className="text-muted-foreground">No canal, escolha a música e toque em Compartilhar → BluAna. Envie o arquivo de áudio. Se aparecer só o link, use o catálogo abaixo.</p>
       <Button asChild className="min-h-11 w-full">
         <a href="https://t.me/cancoesIURD" target="_blank" rel="noopener noreferrer">Importar do Telegram</a>
       </Button>
       <details><summary className="cursor-pointer py-2">BluAna não aparece ao compartilhar?</summary>
         <p>Instale o BluAna pelo Chrome no Android e abra o app uma vez. Se a opção continuar indisponível, selecione o áudio salvo no aparelho abaixo.</p>
-      </details>
-      <div className="grid gap-2 sm:grid-cols-2">
+      </details></details>
+      <div id="library-folders" className="grid gap-2 sm:grid-cols-2 scroll-mt-28">
         {["Pasta","ZIP"].map(mode=><label key={mode} className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground focus-within:ring-2">
           Importar {mode}
           <input type="file" disabled={busy || sending} multiple={mode==="Pasta"}
@@ -142,7 +143,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
     </div>
     <label className="block">
       <span className="font-semibold">Adicionar áudios deste aparelho</span>
-      <input type="file" multiple disabled={busy || sending} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.opus"
+      <input id="library-files" type="file" multiple disabled={busy || sending} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.opus"
         className="mt-1 block w-full min-w-0 max-w-full truncate file:mr-2 file:min-h-11 file:rounded-xl file:bg-primary file:px-3 file:text-primary-foreground"
         onChange={e=>{
           const files = Array.from(e.target.files ?? []);

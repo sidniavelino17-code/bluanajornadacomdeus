@@ -5,7 +5,7 @@ import { AudioInbox } from "@/components/audio-inbox";
 import { LyricLibrary } from "@/components/lyric-reader";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { SongFormDialog } from "@/components/song-form-dialog";
 import { SongRow } from "@/components/song-row";
+import { LibraryActions } from "@/components/library-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -58,8 +59,11 @@ function LibraryPage() {
   ),[songs,term,search.reuniao,search.categoria]);
 
   const [feed,publish]=useState<Feed|null>(null);
+  const [pending,showPending]=useState(false);
   const [limit,more]=useState(20);
   const {attached,extra}=useMemo(()=>matchGroups(feed?.user===studioUserId?feed.groups:[],list,term,search.reuniao,search.categoria),[feed,studioUserId,list,term,search.reuniao,search.categoria]);
+  const waiting=extra.filter(g=>!g.files.length);
+  const groups=pending?waiting:extra.filter(g=>g.files.length);
   function register(group:CatalogGroup){
     const existing=songs.find(song=>identify(song.title).id===group.id);
     if(existing){
@@ -79,7 +83,7 @@ function LibraryPage() {
   };
 
   return (
-    <div>
+    <div className="pb-20">
       <div className="grid grid-cols-1 items-end sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold md:text-4xl">Biblioteca</h1>
@@ -87,13 +91,13 @@ function LibraryPage() {
             {songs.length === 1 ? "1 música cadastrada" : `${songs.length} músicas cadastradas`}
           </p>
         </div>
-        <Button className="min-h-11" onClick={() => setForm({ song: null })}>
-          <Plus /> Nova música
-        </Button>
+        <LibraryActions playing={!!player.current} create={()=>setForm({song:null})}/>
       </div>
 
+      <details id="library-import" className="group/import scroll-mt-28">
+        <summary className="hidden group-open/import:block cursor-pointer py-3 font-medium text-primary">Fechar importações ×</summary>
       <LibraryFeed.Provider value={publish}><AudioInbox key={studioUserId} user={studioUserId} titles={songs.map(s=>s.title)} initialMeeting={search.reuniao ?? ""} />
-      </LibraryFeed.Provider>
+      </LibraryFeed.Provider></details>
       <LyricLibrary songs={songs} email={userEmail}/>
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_14rem]">
         <div className="relative">
@@ -134,12 +138,16 @@ function LibraryPage() {
         </Select>
       </div>
 
-      {extra.length>0&&<section aria-label="Músicas do Telegram" className="mt-5 grid gap-2">
-        <h2 className="font-semibold">Do Telegram · {extra.length}</h2>
-        {extra.slice(0,limit).map(group=><TelegramRow key={group.id} group={group} register={()=>register(group)}/>)}
-        {extra.length>limit&&<Button variant="outline" onClick={()=>more(limit+20)}>Mostrar mais do Telegram</Button>}
+      <div className="mt-4 flex gap-1 rounded-2xl bg-muted p-1" role="group" aria-label="Exibir na biblioteca">
+        {["Músicas","Pendentes · "+waiting.length].map((label,i)=><button key={i} type="button" aria-pressed={pending===(i===1)} onClick={()=>{showPending(i===1);more(20);}} className="min-h-11 flex-1 rounded-xl font-medium aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm">{label}</button>)}
+      </div>
+      {pending&&!groups.length&&<p className="mt-5 text-center text-muted-foreground">Nenhum link pendente para estes filtros.</p>}
+      {groups.length>0&&<section aria-label="Músicas do Telegram" className="mt-5 grid gap-2">
+        <h2 className="font-semibold">{pending?"Links sem áudio":"Áudios locais"} · {groups.length}</h2>
+        {groups.slice(0,limit).map(group=><TelegramRow key={group.id} group={group} register={()=>register(group)}/>)}
+        {groups.length>limit&&<Button variant="outline" onClick={()=>more(limit+20)}>Mostrar mais do Telegram</Button>}
       </section>}
-      {list.length > 0 ? (
+      {pending?null:list.length > 0 ? (
         <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
           {list.map((song) => (
             <div key={song.id} className="min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_88px]">
@@ -166,7 +174,7 @@ function LibraryPage() {
             </div>
           ))}
         </ul>
-      ) : extra.length ? null : (
+      ) : groups.length ? null : (
         <div className="mt-5 rounded-2xl border border-dashed border-border px-4 py-14 text-center">
           <p className="font-semibold">
             {songs.length === 0 ? "Sua biblioteca está vazia" : "Nenhuma música encontrada"}
