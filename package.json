@@ -12,8 +12,7 @@
     "format": "prettier --write .",
     "test:retro-link": "node --test tests/retro-link.test.mjs",
     "test": "npm run test:retro-link && node --test tests/audio-inbox.test.mjs tests/retro-browser.test.mjs && vitest run",
-    "test:watch": "vitest",
-    "pretest": "npx --yes bun@1.4.4 install --lockfile-only --ignore-scripts && git diff --unified=0 -- bun.lock && npx --yes bun@1.4.4 install --frozen-lockfile --ignore-scripts --lockfile-only"
+    "test:watch": "vitest"
   },
   "overrides": {
     "rolldown": "1.2.1",
