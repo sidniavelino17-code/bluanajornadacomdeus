@@ -138,7 +138,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
           catch{say("Não foi possível salvar a preferência.");}
         }}/>Guardar versões compartilhadas com sigla automaticamente neste aparelho
       </label>
-      <Catalog onRegistered={()=>void queryClient.invalidateQueries({queryKey:["songs"]})} user={user} titles={titles} onFilesChanged={()=>void update({})}/>
+      <Catalog onPlan={()=>void queryClient.invalidateQueries({queryKey:["setlist_items"]})} onRegistered={()=>void queryClient.invalidateQueries({queryKey:["songs"]})} user={user} titles={titles} onFilesChanged={()=>void update({})}/>
 
     </div>
     <label className="block">
