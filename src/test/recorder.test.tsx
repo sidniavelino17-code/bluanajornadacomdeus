@@ -21,3 +21,18 @@ it('starting microphone recording does not pause music playback', async () => {
   expect(pauseMusic).not.toHaveBeenCalled();
   view.unmount(); vi.unstubAllGlobals();
 });
+
+it('libera o microfone se a autorização chegar depois de sair',async()=>{
+ const stop=vi.fn();
+ let grant!:(stream:unknown)=>void;
+ const permission=new Promise(resolve=>{grant=resolve;});
+ Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:()=>permission}});
+ vi.stubGlobal("MediaRecorder",class {});
+ try{
+   const view=render(<RecorderProvider><Control/></RecorderProvider>);
+   fireEvent.click(screen.getByRole('button',{name:'Começar teste'}));
+   view.unmount();
+   grant({getTracks:()=>[{stop}]});
+   await waitFor(()=>expect(stop).toHaveBeenCalledTimes(1));
+ }finally{vi.unstubAllGlobals();}
+});

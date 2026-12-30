@@ -14,23 +14,25 @@ interface Props {
   meeting: Meeting;
   title: string;
   addedIds: string[];
+  stages?: ReadonlySet<string>;
   onPick: (song: Song) => void;
   onCreateNew: () => void;
 }
 
-export function SongPickerDialog({ open, onOpenChange, meeting, title, addedIds, onPick, onCreateNew }: Props) {
+export function SongPickerDialog({ open, onOpenChange, meeting, title, addedIds, stages, onPick, onCreateNew }: Props) {
   const { data: songs } = useSuspenseQuery(songsQuery);
   const [q, setQ] = useState("");
-  const term = q.trim().toLowerCase();
+  const normalize = (value:string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const term = normalize(q.trim());
   const list = songsForMeeting(songs, meeting.id).filter(
-    (s) => !term || s.title.toLowerCase().includes(term) || s.artist.toLowerCase().includes(term),
+    (s) => (!stages || stages.has(s.category)) && (!term || normalize(s.title).includes(term) || normalize(s.artist).includes(term)),
   );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Aparecem apenas as músicas liberadas para {meeting.name}.</DialogDescription>
+          <DialogDescription>{stages ? "Aparecem músicas das etapas do roteiro. Confira a categoria na Biblioteca se uma faixa estiver faltando." : "Músicas liberadas para "+meeting.name+"."}</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

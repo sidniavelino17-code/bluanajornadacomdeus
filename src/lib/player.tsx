@@ -414,6 +414,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (songs: Song[], startIndex: number, meetingId: string | null, preferredVariant?: Variant) => {
       const song = songs[startIndex];
       if (!song) return;
+      if(!song.audio_path&&!song.backing_path&&!song.chorus_path){
+        toast.error("Esta música ainda não tem áudio. Adicione um arquivo na Biblioteca.");
+        return;
+      }
       const audio = audioRef.current;
       if (!audio || !isReal(audio) || audio.paused) {
         unlock();

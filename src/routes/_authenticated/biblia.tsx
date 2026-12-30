@@ -1,3 +1,4 @@
+import {useLocalDay} from "@/lib/use-local-day";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight } from "lucide-react";
@@ -33,7 +34,8 @@ function BiblePage() {
   const [startInput, setStartInput] = useState(progress.startDate ?? localDate());
   const read = readKeys(progress.chapters);
   const done = completedDays(read);
-  const expectedDay = progress.startDate ? planDay(progress.startDate) : 1;
+  const today=useLocalDay();
+  const expectedDay = progress.startDate ? planDay(progress.startDate,localDate(today)) : 1;
   const selectedDay = Math.max(1, Math.min(365, Math.floor(search.dia ?? expectedDay)));
   const day = ANNUAL_PLAN[selectedDay - 1] ?? [];
   const isComplete = dayComplete(day, read);

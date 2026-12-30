@@ -1,3 +1,4 @@
+import {localDate} from "@/lib/bible";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Download, Loader2, LogOut, Smartphone, Upload } from "lucide-react";
@@ -47,18 +48,26 @@ function SettingsPage() {
       await queryClient.invalidateQueries();
       toast.success(`Backup restaurado: ${count} ${count === 1 ? "música" : "músicas"}.`);
     } catch (error) {
+      await queryClient.invalidateQueries();
       toast.error(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
     } finally {
       setStatus(null);
     }
   };
 
+  const [leaving,setLeaving]=useState(false);
   const signOut = async () => {
+    if(leaving||status)return;
+    setLeaving(true);
     player.pause();
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    void navigate({ to: "/auth", replace: true });
+    try {
+      const {error}=await supabase.auth.signOut();
+      if(error)throw error;
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      void navigate({ to: "/auth", replace: true });
+    } catch {toast.error("Não foi possível sair. Confira a conexão e tente novamente.");}
+    finally {setLeaving(false);}
   };
 
   const card = "min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-border bg-card p-4 sm:p-5";
@@ -81,7 +90,7 @@ function SettingsPage() {
               variant="secondary"
               className="min-h-11"
               onClick={() =>
-                downloadBlob(ready, `bluana-backup-${new Date().toISOString().slice(0, 10)}.zip`)
+                downloadBlob(ready, `bluana-backup-${localDate()}.zip`)
               }
             >
               <Download /> Baixar arquivo
@@ -144,7 +153,7 @@ function SettingsPage() {
         <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-muted-foreground">
           {userEmail}
         </p>
-        <Button variant="outline" className="mt-4 min-h-11" onClick={() => void signOut()}>
+        <Button variant="outline" className="mt-4 min-h-11" disabled={leaving||!!status} onClick={() => void signOut()}>
           <LogOut /> Sair
         </Button>
       </section>
