@@ -1,8 +1,8 @@
 import {act,cleanup,render,screen} from "@testing-library/react";
 import {afterEach,it,expect,vi} from "vitest";
 import {Catalog} from "@/components/catalog";
-import {syncCatalog} from "@/lib/telegram.functions";
-vi.mock("@/lib/telegram.functions",()=>({syncCatalog:vi.fn()}));
+import {syncCatalog,importDirectAudio} from "@/lib/telegram.functions";
+vi.mock("@/lib/telegram.functions",()=>({syncCatalog:vi.fn(),importDirectAudio:vi.fn()}));
 afterEach(()=>{cleanup();vi.useRealTimers();localStorage.clear();vi.resetAllMocks();});
 const item={link:"https://t.me/cancoesIURD/9851",title:"Paz"};
 it("busca ao abrir e voltar do Telegram sem repetir links",async()=>{
@@ -25,4 +25,15 @@ it("respeita a opção manual",async()=>{
   render(<Catalog user="teste" titles={[]}/>);
   await act(async()=>{await vi.advanceTimersByTimeAsync(46000);});
   expect(syncCatalog).not.toHaveBeenCalled();
+});
+
+it("cadastra arquivos diretos ao abrir a biblioteca e encerra ao esvaziar a fila",async()=>{
+ vi.useFakeTimers();
+ vi.mocked(syncCatalog).mockResolvedValue({live:true,pendingAudio:true,page:{items:[],offset:0},more:false});
+ vi.mocked(importDirectAudio).mockResolvedValueOnce({title:"Teste"}).mockResolvedValue({title:""});
+ const registered=vi.fn();
+ render(<Catalog user="teste" titles={[]} onRegistered={registered}/>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+ expect(registered).toHaveBeenCalledTimes(1);
+ expect(importDirectAudio).toHaveBeenCalledTimes(2);
 });

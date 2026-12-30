@@ -1,4 +1,4 @@
-import {syncCatalog} from "@/lib/telegram.functions";
+import {syncCatalog,importDirectAudio} from "@/lib/telegram.functions";
 import {useState,useRef,useEffect,useCallback} from "react";
 import {post} from "@/lib/cancoes";
 import {key} from "@/lib/audio-batch";
@@ -7,7 +7,10 @@ import {Button} from "@/components/ui/button";
 import {combine,type CatalogItem as Item} from "@/lib/song-cards";
 import {SongCards} from "./song-cards";
 
-export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[];onFilesChanged?:()=>void}) {
+export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?:()=>void;user:string;titles:string[];onFilesChanged?:()=>void}) {
+  const registered=useRef(onRegistered);
+  registered.current=onRegistered;
+  const [transfer,progress]=useState("");
   const storage="bluana:catalogo:"+user;
   const [items,set]=useState<Item[]|null>(()=>{
     try {
@@ -53,6 +56,7 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
     busy(true);
     if(enable){setActivating(true);report("Verificando a conexão com o Telegram…");}
     let added=0;
+    let pendingAudio=false;
     try {
       const cursor=storage+":telegram";
       for(let page=0;page<5;page++){
@@ -83,6 +87,7 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
         const links=new Set(current.map(item=>item.link));
         const fresh=result.page.items.filter(item=>item.link && !links.has(item.link));
         const next=combine(current,result.page.items);
+        pendingAudio ||= !!result.pendingAudio;
         setLive(!!result.live);
         if(result.page.items.length){
           localStorage.setItem(storage,JSON.stringify(next));
@@ -97,6 +102,21 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
           localStorage.setItem(cursor,JSON.stringify({offset:result.page.offset,expires:Date.now()+86400000}));
         else if(!result.page.offset && !offset) localStorage.removeItem(cursor);
         if(!result.more || result.page.offset<=(result.live?liveOffset:offset)) break;
+      }
+      if(pendingAudio && !enable){
+        if(panel.current)panel.current.open=true;
+        let count=0;
+        try{
+          for(;count<10&&alive.current;count++){
+            progress("Cadastrando áudio "+(count+1)+" na Biblioteca…");
+            const imported=await importDirectAudio();
+            if(!imported.title)break;
+            registered.current?.();
+          }
+          if(alive.current)progress(count?"Áudios registrados na Biblioteca nesta atualização · "+count:"");
+        }catch{
+          if(alive.current)progress("Cadastro pendente. Toque em Atualizar agora para tentar novamente.");
+        }
       }
       retryAt.current=0;
       notify(enable?"Menu ativado. Abra o bot e envie /start.":added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
@@ -140,6 +160,8 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
       <strong>Bot do Telegram</strong>
+      <p>Envie um arquivo seu de até 20 MB diretamente ao bot. Abra a Biblioteca para cadastrar. Sem destino selecionado, ele entra em Reuniões especiais. Links e encaminhamentos ficam no catálogo.</p>
+      {transfer&&<p role="status" className="rounded-xl bg-primary/10 p-3">{transfer}</p>}
       <div ref={feedback} className="space-y-2 scroll-my-32">
         {confirming ? <>
           <p>Ativar o menu do @BluanaMusicbot? Títulos, links e letras ficam na fila privada da Cloudflare até a sincronização, por cerca de 7 dias.</p>
