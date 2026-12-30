@@ -1,3 +1,4 @@
+import {LibraryFeed,TelegramRow,matchGroups,type Feed} from "@/components/library-feed";
 import { AudioInbox } from "@/components/audio-inbox";
 import { LyricLibrary } from "@/components/lyric-reader";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -54,6 +55,9 @@ function LibraryPage() {
       (!search.categoria || s.category === search.categoria),
   ),[songs,term,search.reuniao,search.categoria]);
 
+  const [feed,publish]=useState<Feed|null>(null);
+  const [limit,more]=useState(20);
+  const {attached,extra}=useMemo(()=>matchGroups(feed?.user===studioUserId?feed.groups:[],list,term,search.reuniao,search.categoria),[feed,studioUserId,list,term,search.reuniao,search.categoria]);
   const setFilter = (patch: { q?: string; reuniao?: string; categoria?: string }) => {
     const merged = { ...search, ...patch };
     const next: { q?: string; reuniao?: string; categoria?: string } = {};
@@ -77,7 +81,8 @@ function LibraryPage() {
         </Button>
       </div>
 
-      <AudioInbox key={studioUserId} user={studioUserId} titles={songs.map(s=>s.title)} initialMeeting={search.reuniao ?? ""} />
+      <LibraryFeed.Provider value={publish}><AudioInbox key={studioUserId} user={studioUserId} titles={songs.map(s=>s.title)} initialMeeting={search.reuniao ?? ""} />
+      </LibraryFeed.Provider>
       <LyricLibrary songs={songs} email={userEmail}/>
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_14rem]">
         <div className="relative">
@@ -118,6 +123,11 @@ function LibraryPage() {
         </Select>
       </div>
 
+      {extra.length>0&&<section aria-label="Músicas do Telegram" className="mt-5 grid gap-2">
+        <h2 className="font-semibold">Do Telegram · {extra.length}</h2>
+        {extra.slice(0,limit).map(group=><TelegramRow key={group.id} group={group}/>)}
+        {extra.length>limit&&<Button variant="outline" onClick={()=>more(limit+20)}>Mostrar mais do Telegram</Button>}
+      </section>}
       {list.length > 0 ? (
         <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
           {list.map((song) => (
@@ -141,10 +151,11 @@ function LibraryPage() {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              {attached.has(song.id)&&<TelegramRow attached group={attached.get(song.id)!}/>}
             </div>
           ))}
         </ul>
-      ) : (
+      ) : extra.length ? null : (
         <div className="mt-5 rounded-2xl border border-dashed border-border px-4 py-14 text-center">
           <p className="font-semibold">
             {songs.length === 0 ? "Sua biblioteca está vazia" : "Nenhuma música encontrada"}
