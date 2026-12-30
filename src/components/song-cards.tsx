@@ -1,3 +1,5 @@
+import {useContext,useMemo} from "react";
+import {LibraryFeed} from "./library-feed";
 import {useState,useEffect} from "react";
 import {cards,type LocalTrack,type CatalogItem,type Edit} from "@/lib/song-cards";
 import {parts,normalize,identify,type Part} from "@/lib/song-parts";
@@ -30,7 +32,9 @@ export function SongCards({user,items,query,remove,rename,known,busy,changed}:{
    refresh();window.addEventListener("bluana-parts",refresh);
    return ()=>{live=false;window.removeEventListener("bluana-parts",refresh);};
  },[user]);
- const list=cards(items,files,edits,history);
+ const publish=useContext(LibraryFeed);
+ const list=useMemo(()=>cards(items,files,edits,history),[items,files,edits,history]);
+ useEffect(()=>{publish?.({user,groups:list});},[user,list,publish]);
  const shown=list.filter(g=>(!filter||g.meeting===filter)&&g.id.includes(normalize(query)));
  function patch(group:typeof list[number],value:Edit){
    const next={...edits,[group.id]:{...edits[group.id],...value}};
