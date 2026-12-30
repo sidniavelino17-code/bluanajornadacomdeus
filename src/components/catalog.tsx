@@ -1,5 +1,5 @@
 import {toast} from "sonner";
-import {syncCatalog,importDirectAudio} from "@/lib/telegram.functions";
+import {syncCatalog,importDirectAudio,syncStudio} from "@/lib/telegram.functions";
 import {useState,useRef,useEffect,useCallback} from "react";
 import {post} from "@/lib/cancoes";
 import {key} from "@/lib/audio-batch";
@@ -8,7 +8,10 @@ import {Button} from "@/components/ui/button";
 import {combine,type CatalogItem as Item} from "@/lib/song-cards";
 import {SongCards} from "./song-cards";
 
-export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?:()=>void;user:string;titles:string[];onFilesChanged?:()=>void}) {
+export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan?:()=>void;onRegistered?:()=>void;user:string;titles:string[];onFilesChanged?:()=>void}) {
+  const planCallback=useRef(onPlan);
+  planCallback.current=onPlan;
+  const [studioError,warnStudio]=useState(false);
   const registered=useRef(onRegistered);
   registered.current=onRegistered;
   const [transfer,progress]=useState("");
@@ -58,6 +61,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
     busy(true);
     if(enable){setActivating(true);report("Verificando a conexão com o Telegram…");}
     let added=0;
+    let interactive=false;
     let pendingAudio=false;
     try {
       const cursor=storage+":telegram";
@@ -90,7 +94,8 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
         const fresh=result.page.items.filter(item=>item.link && !links.has(item.link));
         const next=combine(current,result.page.items);
         pendingAudio ||= !!result.pendingAudio;
-        setLive(!!result.live);
+        interactive=!!result.live;
+        setLive(interactive);
         if(result.page.items.length){
           localStorage.setItem(storage,JSON.stringify(next));
           added+=fresh.length;
@@ -121,6 +126,18 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
           if(alive.current&&manual)toast.error("Cadastro pendente. Tente sincronizar novamente.");
           if(alive.current)progress("Cadastro pendente. Toque em Atualizar agora para tentar novamente.");
         }
+      }
+      if(interactive&&!enable&&alive.current&&planCallback.current){
+        try{
+          const result=await syncStudio();
+          if(alive.current){
+            warnStudio(false);
+            if(result.applied){
+              planCallback.current?.();
+              toast.success(result.count?"Roteiro atualizado · "+result.count+" novas músicas":"Nenhuma faixa nova disponível para acrescentar.");
+            }
+          }
+        }catch{if(alive.current)warnStudio(true);}
       }
       retryAt.current=0;
       if(added&&!manual)toast(added===1?"1 link recebido do Telegram":added+" links recebidos do Telegram");
@@ -170,6 +187,8 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
       <strong>Bot do Telegram</strong>
+      {studioError&&<p role="status">O painel do bot não foi atualizado. Tente sincronizar novamente.</p>}
+      <p>Com o menu ativo, a sincronização compartilha um resumo privado das músicas recentes com o bot e aplica roteiros confirmados.</p>
       <p>Envie um arquivo seu de até 20 MB diretamente ao bot. Abra a Biblioteca para cadastrar. Sem destino selecionado, ele entra em Reuniões especiais. Links e encaminhamentos ficam no catálogo.</p>
       {transfer&&<p role="status" className="rounded-xl bg-primary/10 p-3">{transfer}</p>}
       <div ref={feedback} className="space-y-2 scroll-my-32">

@@ -99,3 +99,46 @@ export const importDirectAudio=createServerFn({method:"POST"})
    if(!ack?.done)throw Error("Confirmação");
    return {title:item.title};
  });
+
+export const syncStudio=createServerFn({method:"POST"})
+ .middleware([requireSupabaseAuth])
+ .handler(async({context})=>{
+   const {supabase,userId}=context;
+   const authorization=getRequest().headers.get("authorization");
+   if(!authorization)throw Error("Sessão expirada");
+   async function call(body:object){
+     const res=await fetch(workerOrigin+"/catalog",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(18000),
+       headers:{authorization:authorization!,"Content-Type":"application/json"},body:JSON.stringify({offset:0,...body})});
+     if(!res.ok)throw Error("Painel indisponível");
+     return res.json();
+   }
+   const {data,error,count}=await supabase.from("songs")
+     .select("id,title,category,meetings,lyrics,audio_path,backing_path,chorus_path,updated_at",{count:"exact"})
+     .eq("user_id",userId).order("updated_at",{ascending:false}).limit(300);
+   if(error||!data)throw Error("Falha na leitura da biblioteca");
+   const tracks=data.map(s=>({id:s.id,title:s.title.slice(0,75),category:s.category,meetings:s.meetings,
+     lyrics:!!s.lyrics,parts:[s.audio_path?"Principal":"",s.chorus_path?"Refrão":"",s.backing_path?"F":""].filter(Boolean)}));
+   const key=JSON.stringify([count,data[0]?.updated_at,data.length]);
+   const library={tracks,total:count??tracks.length,key,silent:tracks.filter(t=>!t.parts.length).length,incomplete:tracks.filter(t=>t.parts.length<3).length};
+   while(JSON.stringify(library).length>87000)tracks.pop();
+   const {plan}=z.object({plan:z.object({meeting:z.string().min(1).max(60),id:z.string().regex(/^\d+$/),ids:z.array(z.string().uuid()).min(1).max(12)}).nullable()}).parse(await call({action:"studio",library}));
+   if(!plan)return {applied:false,count:0};
+   const existing=await supabase.from("setlist_items").select("song_id,position").eq("meeting_id",plan.meeting).eq("user_id",userId);
+   if(existing.error||!existing.data)throw Error("Falha na consulta ao roteiro");
+   const used=new Set(existing.data.map(row=>row.song_id));
+   const start=existing.data.reduce((n,row)=>Math.max(n,row.position+1),0);
+   const ids=[...new Set(plan.ids)].filter(id=>!used.has(id)&&tracks.some(t=>t.id===id&&t.meetings.includes(plan.meeting)&&t.parts.length));
+   if(ids.length){
+     const rows=await Promise.all(ids.map(async(song_id,i)=>{
+       const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode([userId,plan.id,plan.meeting,song_id].join("|")));
+       const h=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+       const id=[h.slice(0,8),h.slice(8,12),"4"+h.slice(13,16),"8"+h.slice(17,20),h.slice(20,32)].join("-");
+       return {id,user_id:userId,meeting_id:plan.meeting,song_id,position:start+i};
+     }));
+     const result=await supabase.from("setlist_items").insert(rows);
+     if(result.error)throw Error("Falha ao adicionar ao roteiro");
+   }
+   const receipt=await call({action:"applied",id:plan.id,count:ids.length});
+   z.object({done:z.literal(true)}).parse(receipt);
+   return {applied:true,count:ids.length};
+ });

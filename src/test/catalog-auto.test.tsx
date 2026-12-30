@@ -1,8 +1,8 @@
 import {act,cleanup,render,screen} from "@testing-library/react";
 import {afterEach,it,expect,vi} from "vitest";
 import {Catalog} from "@/components/catalog";
-import {syncCatalog,importDirectAudio} from "@/lib/telegram.functions";
-vi.mock("@/lib/telegram.functions",()=>({syncCatalog:vi.fn(),importDirectAudio:vi.fn()}));
+import {syncCatalog,importDirectAudio,syncStudio} from "@/lib/telegram.functions";
+vi.mock("@/lib/telegram.functions",()=>({syncCatalog:vi.fn(),importDirectAudio:vi.fn(),syncStudio:vi.fn()}));
 afterEach(()=>{cleanup();vi.useRealTimers();localStorage.clear();vi.resetAllMocks();});
 const item={link:"https://t.me/cancoesIURD/9851",title:"Paz"};
 it("busca ao abrir e voltar do Telegram sem repetir links",async()=>{
@@ -46,4 +46,14 @@ it("sincroniza pelo menu sem abrir o painel de ajustes",async()=>{
  expect(syncCatalog).toHaveBeenCalledTimes(1);
  expect(document.getElementById("library-catalog")?.hasAttribute("open")).toBe(false);
  expect(screen.getByText("Paz")).toBeTruthy();
+});
+
+it("atualiza o roteiro confirmado sem depender de novos áudios",async()=>{
+ vi.useFakeTimers();
+ vi.mocked(syncCatalog).mockResolvedValue({live:true,page:{items:[],offset:0},more:false});
+ vi.mocked(syncStudio).mockResolvedValue({applied:true,count:2});
+ const changed=vi.fn();
+ render(<Catalog user="teste" titles={[]} onPlan={changed}/>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+ expect(changed).toHaveBeenCalledTimes(1);
 });
