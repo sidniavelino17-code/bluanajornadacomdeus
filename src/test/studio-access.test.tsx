@@ -21,7 +21,7 @@ function openStudio(metadata:unknown){
 }
 it.each([null,{}, {coordinator:true}, {studio_admin:"true"}])("mantém o acervo pessoal sem acesso administrativo %j",async metadata=>{
  openStudio(metadata);
- expect(await screen.findByText("Atividade local",{exact:false})).toBeTruthy();
+ expect(await screen.findByText("Atividade local",{selector:"summary",exact:false})).toBeTruthy();
  expect(screen.queryByRole("button",{name:"Administração"})).toBeNull();
  for(const name of ["Criar","Importar","Personalizar","Pacotes","Segurança","Acervo"]){
   const button=screen.getByRole("button",{name,exact:true});
@@ -38,4 +38,16 @@ it("retira a publicação ao perder a autorização",async()=>{
  expect(screen.queryByRole("button",{name:"Administração"})).toBeNull();
  expect(screen.queryByRole("button",{name:"Publicar Atividade local"})).toBeNull();
  expect(screen.getByRole("button",{name:"Acervo"}).getAttribute("aria-pressed")).toBe("true");
+});
+it("monta a prévia só durante a leitura",async()=>{
+ openStudio({});
+ const summary=await screen.findByText("Atividade local",{selector:"summary",exact:false});
+ const entry=summary.closest("details")!;
+ expect(entry.querySelector("article")).toBeNull();
+ entry.open=true;
+ fireEvent(entry,new Event("toggle"));
+ expect(entry.querySelector("article")).toBeTruthy();
+ entry.open=false;
+ fireEvent(entry,new Event("toggle"));
+ expect(entry.querySelector("article")).toBeNull();
 });

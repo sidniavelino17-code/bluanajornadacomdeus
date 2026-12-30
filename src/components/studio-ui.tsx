@@ -18,6 +18,15 @@ function dataUrl(file:File){
   const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(file);
  });
 }
+function CatalogEntry({item,children}:{item:Item;children:import("react").ReactNode}){
+ const [open,setOpen]=useState(false);
+ return <details className="min-w-0 rounded-xl border bg-background p-3 [overflow-wrap:anywhere]" onToggle={event=>{
+  if(event.target===event.currentTarget)setOpen(event.currentTarget.open);
+ }}>
+  {children}
+  {open&&<Preview x={item}/>}
+ </details>
+}
 function Preview({x}:{x:Item}){
  return <article className="space-y-3 rounded-xl border-l-4 bg-card p-4 text-sm" style={{borderColor:x.color}}>
   <p className="text-xs text-muted-foreground">{[x.type,x.folder,x.pack,x.people,x.time].filter(Boolean).join(" · ")}</p>
@@ -122,17 +131,17 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  }
  function row(x:Item){
   const personal=personalIds.has(x.id);
-  return <details key={x.id} className="min-w-0 rounded-xl border bg-background p-3">
+  return <CatalogEntry key={x.id} item={x}>
     <summary className="cursor-pointer text-sm font-bold">{x.title} <small className="block font-normal">{x.folder} · {x.type} · {personal?"Pessoal":"Oficial"}</small></summary>
-    <Preview x={x}/>
     <div className="flex flex-wrap gap-2">
      <button className={btn} onClick={()=>edit(x)}>Editar cópia pessoal</button>
      <button className={btn} onClick={()=>edit({...x,id:crypto.randomUUID(),title:x.title+" (cópia)"})}>Duplicar</button>
      {personal&&<button className={btn} onClick={()=>save(v=>({...v,items:v.items.filter(y=>y.id!==x.id),trash:[x,...v.trash]}))}>{x.id.startsWith("base:")?"Restaurar original":"Mover à lixeira"}</button>}
     </div>
-  </details>
+  </CatalogEntry>
  }
- const matching=all.filter(x=>(!filter||x.folder===filter)&&keyText([x.title,x.goal,x.body,x.pack,x.type].join(" ")).includes(keyText(search)));
+ const needle=keyText(search);
+ const matching=all.filter(x=>(!filter||x.folder===filter)&&(!needle||keyText([x.title,x.goal,x.body,x.pack,x.type].join(" ")).includes(needle)));
  const selected=all.filter(x=>x.pack===pack&&pack);
  const bundle={...empty(),items:selected};
  const field=(k:keyof Pick<Item,"title"|"folder"|"pack"|"people"|"time"|"goal"|"body"|"tip"|"answer"|"materials"|"free">,label:string,multi=false)=><label className="block text-sm">{label}
