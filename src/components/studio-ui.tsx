@@ -18,6 +18,15 @@ function dataUrl(file:File){
   const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(file);
  });
 }
+function CatalogEntry({item,children}:{item:Item;children:import("react").ReactNode}){
+ const [open,setOpen]=useState(false);
+ return <details className="min-w-0 rounded-xl border bg-background p-3 [overflow-wrap:anywhere]" onToggle={event=>{
+  if(event.target===event.currentTarget)setOpen(event.currentTarget.open);
+ }}>
+  {children}
+  {open&&<Preview x={item}/>}
+ </details>
+}
 function Preview({x}:{x:Item}){
  return <article className="space-y-3 rounded-xl border-l-4 bg-card p-4 text-sm" style={{borderColor:x.color}}>
   <p className="text-xs text-muted-foreground">{[x.type,x.folder,x.pack,x.people,x.time].filter(Boolean).join(" · ")}</p>
@@ -52,7 +61,8 @@ export function HomeStudio({first=false}:{first?:boolean}){
 }
 function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:boolean}){
  const {a,all,save,status,ready,official,update,offline}=useStudio();
- const [page,go]=useState(source?0:1);
+ const [selectedPage,go]=useState(source?0:1);
+ const page=selectedPage===6&&official?.admin!==true?1:selectedPage;
  const [entry,set]=useState<Item>(()=>source&&source.id===a.draft?.id?a.draft:source??a.draft??fresh());
  const [notice,say]=useState("");
  const [search,find]=useState("");
@@ -73,7 +83,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  const personalIds=useMemo(()=>new Set(a.items.map(item=>item.id)),[a.items]);
  const folders=Array.from(new Set(all.map(x=>x.folder).filter(Boolean)));
  const packs=Array.from(new Set(all.map(x=>x.pack).filter(Boolean)));
- function change(p:number){go(p);say("");scroll.current?.scrollTo(0,0)}
+ function change(p:number){go(p);say("");scroll.current?.scrollTo?.(0,0)}
  function config(p:Partial<typeof look>){save(v=>({...v,look:{...v.look,...p}}))}
  function edit(x:Item){
   if(a.draft&&a.draft.id!==x.id&&!confirm("Substituir o rascunho atual?"))return;
@@ -121,17 +131,17 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  }
  function row(x:Item){
   const personal=personalIds.has(x.id);
-  return <details key={x.id} className="min-w-0 rounded-xl border bg-background p-3">
+  return <CatalogEntry key={x.id} item={x}>
     <summary className="cursor-pointer text-sm font-bold">{x.title} <small className="block font-normal">{x.folder} · {x.type} · {personal?"Pessoal":"Oficial"}</small></summary>
-    <Preview x={x}/>
     <div className="flex flex-wrap gap-2">
      <button className={btn} onClick={()=>edit(x)}>Editar cópia pessoal</button>
      <button className={btn} onClick={()=>edit({...x,id:crypto.randomUUID(),title:x.title+" (cópia)"})}>Duplicar</button>
      {personal&&<button className={btn} onClick={()=>save(v=>({...v,items:v.items.filter(y=>y.id!==x.id),trash:[x,...v.trash]}))}>{x.id.startsWith("base:")?"Restaurar original":"Mover à lixeira"}</button>}
     </div>
-  </details>
+  </CatalogEntry>
  }
- const matching=all.filter(x=>(!filter||x.folder===filter)&&keyText([x.title,x.goal,x.body,x.pack,x.type].join(" ")).includes(keyText(search)));
+ const needle=keyText(search);
+ const matching=all.filter(x=>(!filter||x.folder===filter)&&(!needle||keyText([x.title,x.goal,x.body,x.pack,x.type].join(" ")).includes(needle)));
  const selected=all.filter(x=>x.pack===pack&&pack);
  const bundle={...empty(),items:selected};
  const field=(k:keyof Pick<Item,"title"|"folder"|"pack"|"people"|"time"|"goal"|"body"|"tip"|"answer"|"materials"|"free">,label:string,multi=false)=><label className="block text-sm">{label}
@@ -139,9 +149,9 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  </label>;
  if(!ready)return <p>{status}</p>;
  return <>
- <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=><button key={n} className={(page===i?blue:btn)+" shrink-0 max-w-[75vw]"} onClick={()=>change(i)}>{n}</button>)}</div>
- <div className="flex shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Designer theme={entry.title}/></div>
- <p role="status" className="text-xs text-primary">{status} {notice}</p>
+ <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=>i===6&&official?.admin!==true?null:<button aria-pressed={page===i} key={n} className={(page===i?blue:btn)+" shrink-0 max-w-[75vw]"} onClick={()=>change(i)}>{n}</button>)}</div>
+ <div className="flex flex-wrap shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Suspense fallback={<span role="status">Carregando editor…</span>}><Designer theme={entry.title}/></Suspense></div>
+ <p role="status" className="text-xs text-primary">{status} {notice} {offline&&"Acervo oficial indisponível. Seu acervo pessoal continua acessível."}</p>
  <div ref={scroll} className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-5">
  <datalist id="folder">{folders.map(f=><option key={f}>{f}</option>)}</datalist>
  <datalist id="pack">{packs.map(f=><option key={f}>{f}</option>)}</datalist>
