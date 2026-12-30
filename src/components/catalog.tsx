@@ -154,7 +154,7 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
         {live && !activating && !confirming && <a className="block min-h-11 py-2 underline" href="https://t.me/BluanaMusicbot" target="_blank" rel="noopener noreferrer">Abrir o bot · envie /start</a>}
       </div>
       <p>Escolha dia e etapa. P = piano, PR = refrão piano, B = bateria, BR ou RB = refrão bateria, R = refrão e F = fundo.</p>
-      <p>Encaminhe ao bot uma publicação de Canções IURD com a origem visível ou envie o link da publicação. Abra a Biblioteca neste aparelho em até 24 horas. Não precisa colar o link aqui.</p>
+      <p>Encaminhe ao bot uma publicação de um grupo ou canal. Se a origem estiver oculta, use “Copiar link” na mensagem e envie ao bot. Convites não funcionam. Abra a Biblioteca neste aparelho em até 24 horas. Não precisa colar o link aqui.</p>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={automatic} onChange={e=>{const on=e.target.checked;toggle(on);try{localStorage.setItem(storage+":auto",on?"on":"off");}catch{say("Preferência válida só nesta tela.");}}}/>Atualizar automaticamente</label>
       <Button type="button" disabled={syncing} onClick={()=>void sync(true)}>{syncing?"Consultando…":"Atualizar agora"}</Button>
       <p>Para ouvir, use Adicionar versões do aparelho. Guarde os originais. Limpar os dados do site remove as cópias locais.</p>
@@ -170,7 +170,7 @@ export function Catalog({user,titles,onFilesChanged}:{user:string;titles:string[
       const data=new FormData(form);
       const title=String(data.get("title")).trim();
       const link=post(String(data.get("link")));
-      if(!title || !link) return say("Informe um título e o link de uma publicação de Canções IURD.");
+      if(!title || !link) return say("Informe um título e o link de uma mensagem de grupo ou canal do Telegram.");
       if(items.some(i=>i.link===link)) return say("Link já cadastrado.");
       if(save([{title,link},...items])) {form.reset();search("");}
     }}>

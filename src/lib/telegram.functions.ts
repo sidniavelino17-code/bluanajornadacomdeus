@@ -1,3 +1,4 @@
+import {post} from "./telegram-post";
 import {createServerFn} from "@tanstack/react-start";
 import {getRequest} from "@tanstack/react-start/server";
 import {z} from "zod";
@@ -30,7 +31,7 @@ export const syncCatalog=createServerFn({method:"POST"})
         return z.union([
           z.object({error:z.string()}),
           z.object({live:z.boolean().optional(),page:z.object({offset:z.number().int(),items:z.array(z.object({
-            title:z.string().max(180),artist:z.string().max(100).optional(),lyrics:z.string().max(6000).optional(),meeting:z.string().max(60).optional(),category:z.string().max(60).optional(),part:z.enum(["P","R","PR","F","B","BR","V"]).optional(),link:z.literal("").or(z.string().regex(/^https:\/\/t\.me\/cancoesIURD\/[1-9]\d{0,12}$/))
+            title:z.string().max(180),artist:z.string().max(100).optional(),lyrics:z.string().max(6000).optional(),meeting:z.string().max(60).optional(),category:z.string().max(60).optional(),part:z.enum(["P","R","PR","F","B","BR","V"]).optional(),link:z.string().refine(value=>value==="" || post(value)===value)
           })).max(100)}),more:z.boolean()})
         ]).parse(await response.json());
       } catch {return {error:"Não foi possível consultar o servidor do catálogo."};}
