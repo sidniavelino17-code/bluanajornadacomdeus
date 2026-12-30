@@ -86,6 +86,9 @@ function AuthPage() {
   };
 
   const social = async (provider: "google" | "lovable") => {
+    if(busy)return;
+    setBusy(true);
+    try {
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
     if (result.error) {
       toast.error("Não foi possível entrar. Tente novamente.");
@@ -93,6 +96,7 @@ function AuthPage() {
     }
     if (result.redirected) return;
     void navigate({ to: "/", replace: true });
+    }catch{toast.error("Não foi possível conectar. Tente novamente.");}finally{setBusy(false);}
   };
 
   return (
@@ -145,13 +149,13 @@ function AuthPage() {
               </div>
               <button
                 type="button"
-                onClick={() => void social("google")}
+                disabled={busy} onClick={() => void social("google")}
                 className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-google-border bg-google-bg px-3 text-sm font-medium text-google-text"
               >
                 <GoogleLogo />
                 Continuar com Google
               </button>
-              <Button type="button" variant="outline" className="h-11 w-full" onClick={() => void social("lovable")}>
+              <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => void social("lovable")}>
                 <LovableMark className="size-[18px]" />
                 Continuar com Lovable
               </Button>

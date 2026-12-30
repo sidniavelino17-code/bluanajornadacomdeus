@@ -529,6 +529,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
           onApply={(songIds, mode) => {
             // Only songs linked to this meeting ever enter its roteiro.
             const ids = songIds.filter((id) => allowed.has(id));
+            if (!ids.length) { toast("Nenhuma música compatível. Seu roteiro foi mantido."); return; }
             if (mode === "replace") {
               void run(() => replaceSetlist(meeting.id, ids));
               return;
@@ -544,7 +545,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
         />
       )}
 
-      {swap && <SongPickerDialog open meeting={meeting} title="Trocar música" addedIds={[swap.song_id]}
+      {swap && <SongPickerDialog open meeting={meeting} title="Trocar música" stages={stageIds} addedIds={entries.map(e=>e.song.id)}
         onOpenChange={open => { if (!open) setSwap(null); }}
         onPick={song => {
           setSwap(null);
@@ -554,7 +555,8 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
           const id = swap.id;
           setSwap(null);
           openForm({song:null,category:"",onSaved:song => {
-            if (song.meetings.includes(meeting.id)) void run(() => saveSetlistOrder(setlist.map(row => row.id === id ? {...row,song_id:song.id} : row)));
+            if (!song.meetings.includes(meeting.id) || !stageIds.has(song.category)) return toast("Música salva na Biblioteca. Escolha uma etapa do roteiro para trocar.");
+            void run(() => saveSetlistOrder(setlist.map(row => row.id === id ? {...row,song_id:song.id} : row)));
           }});
         }} />}
       {picker && (
@@ -562,7 +564,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
           open
           onOpenChange={setPicker}
           meeting={meeting}
-          title="Adicionar ao roteiro"
+          title="Adicionar ao roteiro" stages={stageIds}
           addedIds={entries.map((e) => e.song.id)}
           onPick={(song) => {if(allowed.has(song.id)) void run(() => addSetlistItems(meeting.id, [song.id], nextPosition)); else toast("Esta música fica fora do roteiro oficial.");}}
           onCreateNew={() => {
@@ -573,7 +575,7 @@ function SetlistTab({ meeting, openForm, ask, simple }: TabProps & { simple: boo
               onSaved: (song) => {
                 if (song.meetings.includes(meeting.id) && stageIds.has(song.category)) {
                   void run(() => addSetlistItems(meeting.id, [song.id], nextPosition));
-                }
+                } else toast("Música salva na Biblioteca. Escolha uma etapa do roteiro para adicioná-la.");
               },
             });
           }}

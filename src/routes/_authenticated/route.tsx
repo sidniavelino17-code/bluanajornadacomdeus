@@ -73,8 +73,8 @@ function Frame({id}:{id:string}) {
   const visual=useLook(userEmail);
   const tabs=visual.look.order.map(i=>NAV[i]).filter(item=>item.to==="/"||item.to==="/ajustes"||!look.hidden.includes(item.to));
   const standard = visual.look.order.join() === "0,1,2,3,4,5";
-  const bottom = standard ? mobile.filter(x=>x.to==="/" || !look.hidden.includes(x.to)) : tabs;
-  const menu = [...DESKTOP_NAV, {to:"/dinamicas" as const, label:"Brincadeiras", icon:PartyPopper, exact:true}]
+  const bottom = standard ? mobile.filter(x=>x.to==="/" || !look.hidden.includes(x.to)) : tabs.filter(x=>x.to!=="/ajustes");
+  const menu = [...DESKTOP_NAV, {to:"/assistente" as const,label:"Assistente IA",icon:Sparkles,exact:true}, {to:"/dinamicas" as const, label:"Brincadeiras", icon:PartyPopper, exact:true}]
     .filter(x=>x.to==="/" || x.to==="/ajustes" || !look.hidden.includes(x.to));
   const pulpit = /^\/mensagens\/[^/]+\/pulpito\/?$/.test(pathname);
   return (
@@ -92,6 +92,7 @@ function Frame({id}:{id:string}) {
                 </span>
               </Link>
               <nav aria-label="Principal" className="hidden min-w-0 overflow-x-auto whitespace-nowrap items-center lg:flex xl:gap-1 max-xl:[&_svg]:hidden">
+                <Link to="/dinamicas" className="inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium hover:bg-secondary">Brincadeiras</Link>
                 <Link to="/assistente" className="inline-flex items-center gap-2 rounded-full px-1.5 py-2 text-sm font-medium xl:px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                   <Sparkles className="size-4" aria-hidden="true" />Assistente IA
                 </Link>
@@ -123,14 +124,14 @@ function Frame({id}:{id:string}) {
             </div>
           </header>
 
-          <main className={pulpit ? "min-h-dvh" : "mx-auto min-w-0 min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-60 pt-5 md:px-6 md:pt-8 lg:pb-44"}>
+          <main className={pulpit ? "min-h-dvh" : "mx-auto min-w-0 min-h-[calc(100dvh-4.25rem)] max-w-7xl px-4 pb-[calc(15.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pt-8 lg:pb-44"}>
             <Outlet />
           </main>
 
           {!pulpit && pathname !== "/tocando" && <MiniPlayer />}
 
-          <nav style={{gridTemplateColumns:"repeat("+(bottom.length+Number(standard))+",minmax(0,1fr))"}} aria-label="Navegação inferior"
-            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[4.5rem] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
+          <nav style={{gridTemplateColumns:"repeat("+(bottom.length+1)+",minmax(0,1fr))"}} aria-label="Navegação inferior"
+            className={pulpit ? "hidden" : "fixed inset-x-0 bottom-0 z-40 grid h-[calc(4.5rem+env(safe-area-inset-bottom))] grid-cols-6 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"}>
             {bottom.map((item) => (
               <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}
                 data-create={item.to==="/assistente" || undefined} className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors"
@@ -139,7 +140,7 @@ function Frame({id}:{id:string}) {
                 <span className="max-w-full px-0.5 text-center leading-tight line-clamp-2 [overflow-wrap:anywhere]">{look.labels[item.to]||item.label}</span>
               </Link>
             ))}
-            {standard && <Dialog open={more} onOpenChange={setMore}>
+            <Dialog open={more} onOpenChange={setMore}>
               <DialogTrigger asChild>
                 <button className="blu-nav-item flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground">
                   <Menu className="size-5" />Mais
@@ -155,7 +156,7 @@ function Frame({id}:{id:string}) {
                   </Link>)}
                 </div>
               </DialogContent>
-            </Dialog>}
+            </Dialog>
           </nav>
         </div>
       </RecorderProvider>

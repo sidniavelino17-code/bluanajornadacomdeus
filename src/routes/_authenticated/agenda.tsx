@@ -1,3 +1,4 @@
+import {useLocalDay} from "@/lib/use-local-day";
 import { useAgendaLayout } from "@/components/agenda-layout";
 import { useQuery } from "@tanstack/react-query";
 import { setlistQuery } from "@/lib/library";
@@ -39,7 +40,8 @@ function CompactMeeting({ meeting, today }: { meeting: Meeting; today: boolean }
 
 function AgendaPage() {
   const { simple, toggle } = useAgendaLayout();
-  const day = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][new Date().getDay()];
+  const today=useLocalDay();
+  const day = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][today.getDay()];
   const { data: songs } = useSuspenseQuery(songsQuery);
   if (simple) return (
     <div className="mx-auto max-w-3xl">

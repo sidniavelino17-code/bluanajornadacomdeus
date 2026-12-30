@@ -25,12 +25,13 @@ function ResetPage() {
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          const { error } = await supabase.auth.updateUser({ password });
-          setBusy(false);
-          if (error) {
+          try {
+            const { error } = await supabase.auth.updateUser({ password });
+            if(error)throw error;
+          } catch {
             toast.error("Não foi possível alterar a senha. Abra novamente o link do e-mail.");
             return;
-          }
+          } finally {setBusy(false);}
           toast.success("Senha alterada.");
           void navigate({ to: "/", replace: true });
         }}

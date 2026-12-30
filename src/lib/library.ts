@@ -357,8 +357,17 @@ export async function clearSetlist(meetingId: string): Promise<void> {
 
 /** Swaps the whole running order of a meeting for the given songs. */
 export async function replaceSetlist(meetingId: string, songIds: string[]): Promise<void> {
-  await clearSetlist(meetingId);
+  if (!songIds.length) throw new Error("Escolha músicas antes de substituir o roteiro.");
+  const previous = await supabase.from("setlist_items").select("id").eq("meeting_id", meetingId);
+  fail(previous.error);
+  if (!previous.data) throw new Error("Não foi possível conferir o roteiro.");
+  // Só retirar os itens lidos, depois de confirmar a inclusão de toda a nova sequência.
   await addSetlistItems(meetingId, songIds, 0);
+  if (previous.data.length) {
+    const removed = await supabase.from("setlist_items").delete().eq("meeting_id", meetingId)
+      .in("id", previous.data.map(item => item.id));
+    if (removed.error) throw new Error("A nova sequência foi salva, mas a anterior ainda está no roteiro.");
+  }
 }
 
 export async function saveSetlistOrder(items: SetlistItem[]): Promise<void> {

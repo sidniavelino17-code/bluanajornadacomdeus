@@ -61,7 +61,7 @@ function PulpitPage() {
   const mountedRef = useRef(true);
 
   useEffect(() => {
-    setTimerRunning(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setTimerRunning(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
   }, []);
 
   useEffect(() => {
@@ -80,14 +80,15 @@ function PulpitPage() {
     }
     try {
       const sentinel = await navigator.wakeLock.request("screen");
-      if (!mountedRef.current) {
+      if (!mountedRef.current || wakeLockRef.current) {
         void sentinel.release();
         return;
       }
       wakeLockRef.current = sentinel;
       setWakeActive(true);
       sentinel.addEventListener("release", () => {
-        if (wakeLockRef.current === sentinel) wakeLockRef.current = null;
+        if (wakeLockRef.current !== sentinel) return;
+        wakeLockRef.current = null;
         if (mountedRef.current) setWakeActive(false);
       });
     } catch {

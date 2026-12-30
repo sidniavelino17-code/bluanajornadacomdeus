@@ -1,5 +1,5 @@
 import {catalogDraft,type CatalogDraft,type CatalogGroup} from "@/lib/catalog-draft";
-import {identify} from "@/lib/song-parts";
+import {identify,normalize} from "@/lib/song-parts";
 import {LibraryFeed,TelegramRow,matchGroups,type Feed} from "@/components/library-feed";
 import { AudioInbox } from "@/components/audio-inbox";
 import { LyricLibrary } from "@/components/lyric-reader";
@@ -50,10 +50,10 @@ function LibraryPage() {
   const [form, setForm] = useState<{ song: Song | null; draft?: CatalogDraft } | null>(null);
   const [toDelete, setToDelete] = useState<Song | null>(null);
 
-  const term = (search.q ?? "").trim().toLowerCase();
+  const term = normalize(search.q ?? "");
   const list = useMemo(()=>songs.filter(
     (s) =>
-      (!term || s.title.toLowerCase().includes(term) || s.artist.toLowerCase().includes(term)) &&
+      (!term || normalize(s.title).includes(term) || normalize(s.artist||"").includes(term)) &&
       (!search.reuniao || s.meetings.includes(search.reuniao)) &&
       (!search.categoria || s.category === search.categoria),
   ),[songs,term,search.reuniao,search.categoria]);
@@ -150,7 +150,7 @@ function LibraryPage() {
       {pending?null:list.length > 0 ? (
         <ul className="mt-5 grid gap-1 rounded-2xl border border-border bg-card p-2">
           {list.map((song) => (
-            <div key={song.id} className="min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_88px]">
+            <li key={song.id} className="min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_88px]">
               <SongRow
                 song={song}
                 number={null}
@@ -171,7 +171,7 @@ function LibraryPage() {
                   .join(" · ")}
               </p>
               {attached.has(song.id)&&<TelegramRow attached group={attached.get(song.id)!}/>}
-            </div>
+            </li>
           ))}
         </ul>
       ) : groups.length ? null : (
