@@ -1,3 +1,4 @@
+import { ActivityDetails } from "@/components/activity-details";
 import {Director,useMeeting} from "@/components/director";
 import expansion from "@/data/dinamicas/reserva-expansao.json";
 import extraKits from "@/data/dinamicas/reserva-bluana.json";
@@ -515,11 +516,11 @@ function DynamicsPage() {
           {category==="Eventos especiais"&&<Original id="eventos"/>}
           {!results.length && <p>{progress && !term ? "Conclua uma dinâmica para vê-la aqui." : "Tente outra palavra ou volte às categorias."}</p>}
           {results.map(item => (
-            <details key={item.key} className="min-w-0 [overflow-wrap:anywhere] [content-visibility:auto] [contain-intrinsic-size:auto_88px] rounded-2xl border bg-card open:border-primary/50">
+            <ActivityDetails key={item.key} summary={
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
                 {item.title} {kitFor(item) && <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Material reserva</span>} {finished.has(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{!item.key.startsWith("express:") && kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
-              </summary>
+              </summary>}>{() => (
               <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
                 <p><strong>Objetivo</strong><br />{item.goal}</p>
                 <p><strong>Materiais</strong><br />{item.materials}</p>
@@ -534,7 +535,7 @@ function DynamicsPage() {
                 {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
                 <p><strong>Dica para o líder</strong><br />{item.tip}</p>
               </div>
-            </details>
+            )}</ActivityDetails>
           ))}
         </section>
       )}

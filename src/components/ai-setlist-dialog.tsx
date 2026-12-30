@@ -1,3 +1,4 @@
+import { waitForAssistant } from "@/lib/assistant-wait";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Sparkles } from "lucide-react";
@@ -37,7 +38,8 @@ export function AiSetlistDialog({ open, onOpenChange, meeting, songs, hasSetlist
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: () => suggest({ data: { meetingId: meeting.id, theme: theme.trim(), purpose: purpose.trim() } }),
+    retry: false,
+    mutationFn: () => waitForAssistant(suggest({ data: { meetingId: meeting.id, theme: theme.trim(), purpose: purpose.trim() } })),
     onMutate: () => {
       setError(null);
       setResult(null);

@@ -1,3 +1,4 @@
+import { waitForAssistant } from "@/lib/assistant-wait";
 import {preparationKind,validDuration} from "@/lib/studio-policy";
 import {useRef} from "react";
 import {useQuery} from "@tanstack/react-query";
@@ -99,7 +100,8 @@ function MeetingAssistantPage() {
   const mutation = useMutation({
     retry:false,
     networkMode:"always",
-    mutationFn: () => prepare({ data: { task, theme: theme.trim(), audience: audience.trim(), duration: Number(duration), notes: notes.trim(), groupSize: groupSize.trim(), setting: setting.trim(), materials: materials.trim() } }),
+    retry: false,
+    mutationFn: () => waitForAssistant(prepare({ data: { task, theme: theme.trim(), audience: audience.trim(), duration: Number(duration), notes: notes.trim(), groupSize: groupSize.trim(), setting: setting.trim(), materials: materials.trim() } })),
     onMutate: () => { setAnswer(""); setError(""); },
     onSuccess: (result) => {
       if (result.error||!result.answer) fallback();
