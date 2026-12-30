@@ -1,4 +1,5 @@
-import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from "react";
+import {combineCatalog} from "@/lib/studio-policy";
+import {createContext,useContext,useMemo,useEffect,useRef,useState,type ReactNode} from "react";
 import {archive,empty,type Archive,type Item} from "@/lib/studio";
 import {catalogRequest} from "@/lib/studio.functions";
 
@@ -31,8 +32,16 @@ function useLibrary(id:string){
  useEffect(()=>{
   let live=true;
   disk(id).then(v=>{if(live){latest.current=v;set(v);loaded(true);report("")}}).catch(()=>report("Não foi possível abrir o armazenamento local."));
-  catalogRequest({data:{}}).then(r=>{if(live)update(r)}).catch(()=>{if(live)failure(true)});
-  return ()=>{live=false};
+  function refresh(){
+   window.removeEventListener("online",refresh);
+   catalogRequest({data:{}}).then(r=>{
+    if(live){update(r);failure(false)}
+   }).catch(()=>{
+    if(live){failure(true);window.addEventListener("online",refresh)}
+   });
+  }
+  refresh();
+  return ()=>{live=false;window.removeEventListener("online",refresh)};
  },[id]);
  function save(fn:(a:Archive)=>Archive){
   if(!ready)return;
@@ -45,7 +54,7 @@ function useLibrary(id:string){
    catch{if(n===seq.current)report("Falha ao salvar. Exporte um backup antes de sair.")}
   });
  }
- const all=[...a.items,...(official?.items??[]).filter(x=>!a.items.some(y=>y.id===x.id))];
+ const all=useMemo(()=>combineCatalog(a.items,official?.items??[]),[a.items,official]);
  return {a,all,save,status,ready,official,update,offline};
 }
 const Context=createContext<ReturnType<typeof useLibrary>|null>(null);

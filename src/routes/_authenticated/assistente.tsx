@@ -1,3 +1,4 @@
+import {preparationKind,validDuration} from "@/lib/studio-policy";
 import {useRef} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {songsQuery} from "@/lib/library";
@@ -46,7 +47,7 @@ function MeetingAssistantPage() {
   const prefKey="bluana:assistant:"+studioUserId;
   const [prefs]=useState(()=>{try{return JSON.parse(localStorage.getItem(prefKey)||"{}")??{}}catch{return {}}});
   const [online,enable]=useState(false);
-  const [savedType,rememberType]=useState<"Pergunta"|"Mensagem"|"Roteiro">("Roteiro");
+  const [savedType,rememberType]=useState<ReturnType<typeof preparationKind>>("Roteiro");
   const [origin,source]=useState("");
   const [title,name]=useState("");
   const [info,notice]=useState("");
@@ -70,7 +71,8 @@ function MeetingAssistantPage() {
   function run(){
     if(mutation.isPending||theme.trim().length<2)return;
     if(/^(?:crie|criar|faça|fazer|monte|montar)?\s*(?:um |uma )?(?:convite|banner|cartaz|arte)\b/i.test(theme.trim())){openArt(v=>v+1);return}
-    setError("");notice("");rememberType(task==="perguntas"?"Pergunta":task==="reflexao"?"Mensagem":"Roteiro");name(theme.trim().slice(0,200));
+    if(!validDuration(Number(duration))){setError("Escolha um tempo inteiro entre 5 e 240 minutos.");return}
+    setError("");notice("");rememberType(preparationKind(task));name(theme.trim().slice(0,200));
     local.current=localPlan({task,theme,audience,duration:Number(duration),notes,groupSize,setting,materials},studio.all,(songs??[]).map(s=>s.title));
     if(online&&!navigator.onLine){enable(false);fallback();return}
     if(online&&confirm("Enviar os campos preenchidos à IA do Lovable? Esta consulta pode consumir créditos. Cancelar usa o modelo local.")){
@@ -221,7 +223,7 @@ function MeetingAssistantPage() {
               studio.save(v=>put(v,x));notice("Preparação adicionada ao Estúdio.");
             }}>Salvar no Estúdio</Button>
             <Designer theme={title} label="Abrir no Designer"/>
-            <small>{studio.status}</small>
+            <small role="status">{studio.status}</small>
             <Button type="button" variant="outline" onClick={() => { void navigator.clipboard?.writeText(answer); }}>Copiar conteúdo</Button>
             <Button type="button" variant="ghost" onClick={() => { setAnswer(""); setError(""); }}>Nova preparação</Button>
           </div>

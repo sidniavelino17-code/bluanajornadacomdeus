@@ -1,7 +1,7 @@
 import {Link} from "@tanstack/react-router";
 import {lazy,Suspense} from "react";
 const Designer = lazy(()=>import("./blue-designer").then(m=>({default:m.Designer})));
-import {useState,useRef} from "react";
+import {useState,useRef,useMemo} from "react";
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from "@/components/ui/dialog";
 import {archive,card,defaults,empty,fresh,keyText,kinds,put,splitText,type Archive,type Item} from "@/lib/studio";
 import {catalogRequest} from "@/lib/studio.functions";
@@ -70,6 +70,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  const history=useRef<Item[]>([]);
  const scroll=useRef<HTMLDivElement>(null);
  const look=a.look;
+ const personalIds=useMemo(()=>new Set(a.items.map(item=>item.id)),[a.items]);
  const folders=Array.from(new Set(all.map(x=>x.folder).filter(Boolean)));
  const packs=Array.from(new Set(all.map(x=>x.pack).filter(Boolean)));
  function change(p:number){go(p);say("");scroll.current?.scrollTo(0,0)}
@@ -119,7 +120,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
   catch{say("Não foi possível atualizar o acervo oficial. Recarregue e confira as permissões.")}finally{wait(false)}
  }
  function row(x:Item){
-  const personal=a.items.some(y=>y.id===x.id);
+  const personal=personalIds.has(x.id);
   return <details key={x.id} className="min-w-0 rounded-xl border bg-background p-3">
     <summary className="cursor-pointer text-sm font-bold">{x.title} <small className="block font-normal">{x.folder} · {x.type} · {personal?"Pessoal":"Oficial"}</small></summary>
     <Preview x={x}/>
@@ -246,7 +247,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  {page===6&&<>
   <p>{offline?"Acervo oficial indisponível. Seu acervo pessoal continua acessível.":!official?"Conectando…":official.admin?"Publicação de textos para todas as contas. Revise antes de confirmar.":"Somente administradores autorizados pelo servidor podem publicar."}</p>
   {official?.admin&&<>
-   {a.items.map(x=><button className={btn+" block"} key={x.id} disabled={busy||!!x.media.length} onClick={()=>publish(x)}>Publicar {x.title}{x.media.length?" · remova os anexos":""}</button>)}
+   {a.items.map(x=><button className={btn+" block"} key={x.id} disabled={busy||!!x.media.length||!x.title.trim()} onClick={()=>publish(x)}>Publicar {x.title}{x.media.length?" · remova os anexos":!x.title.trim()?" · informe um título":""}</button>)}
    {official.items.map(x=><button className={btn+" block"} key={x.id} disabled={busy} onClick={()=>publish(x,true)}>Retirar {x.title}</button>)}
   </>}
  </>}

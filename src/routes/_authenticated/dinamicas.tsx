@@ -31,7 +31,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Check,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -331,7 +331,7 @@ function Guide({ item, finish, user, preparation }: { preparation:Preparation; u
       </div>
       <details hidden={look.tools.includes("Materiais")} className="rounded-xl border p-3" onToggle={e=>{if(e.currentTarget.open)showCards(true)}}>
         <summary className="cursor-pointer font-bold text-primary">Materiais do assistente</summary>
-        {attachments.map(x=><details key={x.id} className="my-2 rounded-xl border p-2"><summary>{x.title}</summary><p className="whitespace-pre-wrap">{x.body}</p>{x.answer&&<details><summary>Resposta</summary>{x.answer}</details>}{x.media.filter(src=>src.startsWith("data:audio")).map((src,i)=><audio key={i} controls preload="none" className="w-full" src={src}/>)}</details>)}
+        {attachments.map(x=><details key={x.id} className="my-2 rounded-xl border p-2 [overflow-wrap:anywhere]"><summary>{x.title}</summary><p className="whitespace-pre-wrap">{x.body}</p>{x.answer&&<details><summary>Resposta</summary>{x.answer}</details>}{x.media.filter(src=>src.startsWith("data:audio")).map((src,i)=><audio key={i} controls preload="none" className="w-full" src={src}/>)}</details>)}
         {cards&&<div className="mt-3"><RelatedCards user={user} title={item.title} category={item.category}/></div>}
       </details>
       {item.example && <p><strong>Exemplo do BluAna</strong><br />{item.example}</p>}
@@ -360,7 +360,7 @@ function Original({id}:{id:string}){
 
 function Collections(){
   const {all}=useStudio();
-  const overrides=new Map(all.map(x=>[x.id,x] as const));
+  const overrides=useMemo(()=>new Map(all.map(x=>[x.id,x] as const)),[all]);
   const [selected,select]=useState("");
   const [search,find]=useState("");
   const term=normalizeSearch(search.trim());
@@ -413,10 +413,12 @@ function DynamicsPage() {
   const {all}=useStudio();
   const [progress, setProgress] = useState(false);
   const [mine,onlyMine]=useState(false);
+  const combined=useMemo<Activity[]>(()=>{
   const games=all.filter(x=>x.type==="Brincadeira"&&!x.id.startsWith("base:extra:"));
   const changes=new Map(games.map(x=>[x.id,x] as const));
   const personalGames=games.filter(x=>!x.id.startsWith("base:")).map(x=>personal(x));
-  const combined:Activity[]=[...personalGames,...activities.map(x=>{const v=changes.get("base:"+x.key);return v?personal(v,x):x})];
+  return [...personalGames,...activities.map(x=>{const v=changes.get("base:"+x.key);return v?personal(v,x):x})];
+  },[all]);
   const { userEmail } = Route.useRouteContext();
   const meeting=useMeeting(userEmail);
   const storage = "bluana:dinamicas:realizadas:" + userEmail;
@@ -441,7 +443,8 @@ function DynamicsPage() {
   function showList() {
     requestAnimationFrame(() => listStart.current?.scrollIntoView({ block: "start" }));
   }
-  const results = combined.filter(a => (!progress || done.includes(a.key)) && (!mine||a.custom) && (!category || inCategory(a, category)) &&
+  const finished=useMemo(()=>new Set(done),[done]);
+  const results = combined.filter(a => (!progress || finished.has(a.key)) && (!mine||a.custom) && (!category || inCategory(a, category)) &&
     (!term || normalizeSearch([a.title, a.materials, a.goal, a.category].join(" ")).includes(term)));
   function finish(item: Activity) {
     meeting.record(item.key);
@@ -482,7 +485,7 @@ function DynamicsPage() {
           <div className="grid grid-cols-1 gap-[18px]">
             {categories.map(({ id, emoji }) => {
               const items = combined.filter(item => inCategory(item, id));
-              const count = items.filter(item => done.includes(item.key)).length;
+              const count = items.filter(item => finished.has(item.key)).length;
               return (
                 <button type="button" key={id} disabled={!items.length} onClick={() => { setCategory(id); showList(); }}
                   className="flex min-w-0 items-center gap-2 rounded-[26px] border border-[#0e4fae] bg-[#041440] p-3 text-left shadow-[0_0_14px_#0660d055,inset_0_0_18px_#0a3a8a55] hover:border-sky-400 focus-visible:outline-sky-300 min-[400px]:gap-[18px]">
@@ -512,9 +515,9 @@ function DynamicsPage() {
           {category==="Eventos especiais"&&<Original id="eventos"/>}
           {!results.length && <p>{progress && !term ? "Conclua uma dinâmica para vê-la aqui." : "Tente outra palavra ou volte às categorias."}</p>}
           {results.map(item => (
-            <details key={item.key} className="rounded-2xl border bg-card open:border-primary/50">
+            <details key={item.key} className="min-w-0 [overflow-wrap:anywhere] [content-visibility:auto] [contain-intrinsic-size:auto_88px] rounded-2xl border bg-card open:border-primary/50">
               <summary className="cursor-pointer p-4 font-bold marker:text-primary">
-                {item.title} {kitFor(item) && <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Material reserva</span>} {done.includes(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
+                {item.title} {kitFor(item) && <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Material reserva</span>} {finished.has(item.key) && <span className="text-xs text-primary">✓ Realizada</span>}
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.category}{!item.key.startsWith("express:") && kitFor(item) && " · Nº " + (Number(item.key.split(":")[1])+1)} · {item.time} · {item.people}</span>
               </summary>
               <div className="space-y-3 border-t p-4 text-sm leading-relaxed">
