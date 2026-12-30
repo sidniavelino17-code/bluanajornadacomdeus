@@ -52,7 +52,8 @@ export function HomeStudio({first=false}:{first?:boolean}){
 }
 function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:boolean}){
  const {a,all,save,status,ready,official,update,offline}=useStudio();
- const [page,go]=useState(source?0:1);
+ const [selectedPage,go]=useState(source?0:1);
+ const page=selectedPage===6&&official?.admin!==true?1:selectedPage;
  const [entry,set]=useState<Item>(()=>source&&source.id===a.draft?.id?a.draft:source??a.draft??fresh());
  const [notice,say]=useState("");
  const [search,find]=useState("");
@@ -73,7 +74,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  const personalIds=useMemo(()=>new Set(a.items.map(item=>item.id)),[a.items]);
  const folders=Array.from(new Set(all.map(x=>x.folder).filter(Boolean)));
  const packs=Array.from(new Set(all.map(x=>x.pack).filter(Boolean)));
- function change(p:number){go(p);say("");scroll.current?.scrollTo(0,0)}
+ function change(p:number){go(p);say("");scroll.current?.scrollTo?.(0,0)}
  function config(p:Partial<typeof look>){save(v=>({...v,look:{...v.look,...p}}))}
  function edit(x:Item){
   if(a.draft&&a.draft.id!==x.id&&!confirm("Substituir o rascunho atual?"))return;
@@ -139,9 +140,9 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  </label>;
  if(!ready)return <p>{status}</p>;
  return <>
- <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=><button key={n} className={(page===i?blue:btn)+" shrink-0 max-w-[75vw]"} onClick={()=>change(i)}>{n}</button>)}</div>
- <div className="flex shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Designer theme={entry.title}/></div>
- <p role="status" className="text-xs text-primary">{status} {notice}</p>
+ <div className="flex shrink-0 gap-2 overflow-x-auto pb-1">{nav.map((n,i)=>i===6&&official?.admin!==true?null:<button aria-pressed={page===i} key={n} className={(page===i?blue:btn)+" shrink-0 max-w-[75vw]"} onClick={()=>change(i)}>{n}</button>)}</div>
+ <div className="flex flex-wrap shrink-0 gap-2"><Link className={btn} to="/assistente">Assistente</Link><Suspense fallback={<span role="status">Carregando editor…</span>}><Designer theme={entry.title}/></Suspense></div>
+ <p role="status" className="text-xs text-primary">{status} {notice} {offline&&"Acervo oficial indisponível. Seu acervo pessoal continua acessível."}</p>
  <div ref={scroll} className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-5">
  <datalist id="folder">{folders.map(f=><option key={f}>{f}</option>)}</datalist>
  <datalist id="pack">{packs.map(f=><option key={f}>{f}</option>)}</datalist>
