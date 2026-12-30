@@ -113,16 +113,37 @@ export const syncStudio=createServerFn({method:"POST"})
      return res.json();
    }
    const {data,error,count}=await supabase.from("songs")
-     .select("id,title,category,meetings,lyrics,audio_path,backing_path,chorus_path,updated_at",{count:"exact"})
+     .select("id,title,artist,category,meetings,lyrics,audio_path,backing_path,chorus_path,updated_at",{count:"exact"})
      .eq("user_id",userId).order("updated_at",{ascending:false}).limit(300);
    if(error||!data)throw Error("Falha na leitura da biblioteca");
-   const tracks=data.map(s=>({id:s.id,title:s.title.slice(0,75),category:s.category,meetings:s.meetings,
+   const tracks=data.map(s=>({id:s.id,artist:s.artist?.slice(0,60)||"",version:s.updated_at,title:s.title.slice(0,110),category:s.category,meetings:s.meetings,
      lyrics:!!s.lyrics,parts:[s.audio_path?"Principal":"",s.chorus_path?"Refrão":"",s.backing_path?"F":""].filter(Boolean)}));
-   const key=JSON.stringify([count,data[0]?.updated_at,data.length]);
+   const key=JSON.stringify(["edit1",count,data[0]?.updated_at,data.length]);
    const library={tracks,total:count??tracks.length,key,silent:tracks.filter(t=>!t.parts.length).length,incomplete:tracks.filter(t=>t.parts.length<3).length};
    while(JSON.stringify(library).length>87000)tracks.pop();
-   const {plan}=z.object({plan:z.object({meeting:z.string().min(1).max(60),id:z.string().regex(/^\d+$/),ids:z.array(z.string().uuid()).min(1).max(12)}).nullable()}).parse(await call({action:"studio",library}));
-   if(!plan)return {applied:false,count:0};
+   const {plan,edit}=z.object({edit:z.object({
+     id:z.string().uuid(),request:z.string().regex(/^\d+$/),version:z.string().min(1).max(60),
+     title:z.string().trim().min(1).max(180).optional(),category:z.string().min(1).max(60).optional(),
+     meetings:z.array(z.string().min(1).max(60)).min(1).max(25).optional()
+   }).nullish(),plan:z.object({meeting:z.string().min(1).max(60),id:z.string().regex(/^\d+$/),ids:z.array(z.string().uuid()).min(1).max(12)}).nullable()}).parse(await call({action:"studio",library}));
+   if(edit){
+     const row=data.find(t=>t.id===edit.id);
+     const patch=edit.title?{title:edit.title}:edit.meetings&&edit.category?{category:edit.category,meetings:edit.meetings}:null;
+     let success=false;
+     if(row&&patch){
+       const same=edit.title?row.title===edit.title:row.category===edit.category&&JSON.stringify(row.meetings)===JSON.stringify(edit.meetings);
+       if(same)success=true;
+       else if(row.updated_at===edit.version){
+         const result=await supabase.from("songs").update({...patch,updated_at:new Date().toISOString()})
+           .eq("id",edit.id).eq("user_id",userId).eq("updated_at",edit.version).select("id").maybeSingle();
+         if(result.error)throw Error("Falha ao editar a música");
+         success=!!result.data;
+       }
+     }
+     z.object({done:z.literal(true)}).parse(await call({action:"edited",id:edit.request,count:success?1:0}));
+     return {applied:false,count:0,edited:success?"saved":"conflict"};
+   }
+   if(!plan)return {applied:false,count:0,edited:""};
    const existing=await supabase.from("setlist_items").select("song_id,position").eq("meeting_id",plan.meeting).eq("user_id",userId);
    if(existing.error||!existing.data)throw Error("Falha na consulta ao roteiro");
    const used=new Set(existing.data.map(row=>row.song_id));
@@ -140,5 +161,5 @@ export const syncStudio=createServerFn({method:"POST"})
    }
    const receipt=await call({action:"applied",id:plan.id,count:ids.length});
    z.object({done:z.literal(true)}).parse(receipt);
-   return {applied:true,count:ids.length};
+   return {applied:true,count:ids.length,edited:""};
  });

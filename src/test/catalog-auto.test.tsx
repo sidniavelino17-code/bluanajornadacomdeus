@@ -51,9 +51,20 @@ it("sincroniza pelo menu sem abrir o painel de ajustes",async()=>{
 it("atualiza o roteiro confirmado sem depender de novos áudios",async()=>{
  vi.useFakeTimers();
  vi.mocked(syncCatalog).mockResolvedValue({live:true,page:{items:[],offset:0},more:false});
- vi.mocked(syncStudio).mockResolvedValue({applied:true,count:2});
+ vi.mocked(syncStudio).mockResolvedValue({applied:true,count:2,edited:""});
  const changed=vi.fn();
  render(<Catalog user="teste" titles={[]} onPlan={changed}/>);
  await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
  expect(changed).toHaveBeenCalledTimes(1);
+});
+
+it("atualiza músicas ao salvar uma correção do bot",async()=>{
+ vi.useFakeTimers();
+ vi.mocked(syncCatalog).mockResolvedValue({live:true,page:{items:[],offset:0},more:false});
+ vi.mocked(syncStudio).mockResolvedValue({applied:false,count:0,edited:"saved"});
+ const updated=vi.fn(),plan=vi.fn();
+ render(<Catalog user="teste" titles={[]} onPlan={plan} onRegistered={updated}/>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+ expect(updated).toHaveBeenCalledTimes(1);
+ expect(plan).not.toHaveBeenCalled();
 });

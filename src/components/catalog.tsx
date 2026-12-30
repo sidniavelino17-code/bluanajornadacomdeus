@@ -118,6 +118,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
             progress("Cadastrando áudio "+(count+1)+" na Biblioteca…");
             const imported=await importDirectAudio();
             if(!imported.title)break;
+            if(alive.current)progress("✓ "+imported.title+" · "+(count+1)+" confirmado(s)");
             registered.current?.();
           }
           if(alive.current&&count)toast.success(count===1?"1 áudio registrado na biblioteca":count+" áudios registrados na biblioteca");
@@ -132,6 +133,11 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
           const result=await syncStudio();
           if(alive.current){
             warnStudio(false);
+            if(result.edited){
+              registered.current?.();
+              if(result.edited==="saved")toast.success("Alteração do Telegram salva na Biblioteca.");
+              else toast.error("A música mudou. Confira a ficha antes de editar novamente.");
+            }
             if(result.applied){
               planCallback.current?.();
               toast.success(result.count?"Roteiro atualizado · "+result.count+" novas músicas":"Nenhuma faixa nova disponível para acrescentar.");
