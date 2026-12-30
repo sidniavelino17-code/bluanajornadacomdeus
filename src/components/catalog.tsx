@@ -1,3 +1,4 @@
+import {toast} from "sonner";
 import {syncCatalog,importDirectAudio} from "@/lib/telegram.functions";
 import {useState,useRef,useEffect,useCallback} from "react";
 import {post} from "@/lib/cancoes";
@@ -48,8 +49,9 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
     try {return localStorage.getItem(storage+":auto")!=="off";} catch {return false;}
   });
   const sync=useCallback(async (manual=false,enable=false)=>{
-    const notify=(message:string)=>{say(message);if(enable) report(message);};
+    const notify=(message:string)=>{say(message);if(manual&&!enable)toast(message);if(enable) report(message);};
     if(enable && active.current) return report("Atualização em andamento. Aguarde e toque novamente.");
+    if(manual && active.current)return notify("Sincronização em andamento.");
     if(active.current || (!manual && Date.now()<retryAt.current)) return;
     if(!navigator.onLine) return notify("Sem internet. O catálogo será atualizado ao reconectar.");
     active.current=true;
@@ -92,7 +94,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
         if(result.page.items.length){
           localStorage.setItem(storage,JSON.stringify(next));
           added+=fresh.length;
-          if(panel.current) panel.current.open=true;
+
         }
         set(next);
         // Só confirmar o lote ao Telegram depois de gravar no aparelho.
@@ -104,7 +106,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
         if(!result.more || result.page.offset<=(result.live?liveOffset:offset)) break;
       }
       if(pendingAudio && !enable){
-        if(panel.current)panel.current.open=true;
+
         let count=0;
         try{
           for(;count<10&&alive.current;count++){
@@ -113,13 +115,16 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
             if(!imported.title)break;
             registered.current?.();
           }
+          if(alive.current&&count)toast.success(count===1?"1 áudio registrado na biblioteca":count+" áudios registrados na biblioteca");
           if(alive.current)progress(count?"Áudios registrados na Biblioteca nesta atualização · "+count:"");
         }catch{
+          if(alive.current&&manual)toast.error("Cadastro pendente. Tente sincronizar novamente.");
           if(alive.current)progress("Cadastro pendente. Toque em Atualizar agora para tentar novamente.");
         }
       }
       retryAt.current=0;
-      notify(enable?"Menu ativado. Abra o bot e envie /start.":added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
+      if(added&&!manual)toast(added===1?"1 link recebido do Telegram":added+" links recebidos do Telegram");
+      if(!pendingAudio||enable)notify(enable?"Menu ativado. Abra o bot e envie /start.":added?"Novos links do Telegram: "+added:manual?"Nenhum link novo. Envie ao bot o link de uma publicação específica.":"Catálogo conferido.");
     } catch (error) {
       if(alive.current && error instanceof Error && error.message==="catalog-timeout") return notify("Sem resposta após 30 segundos. Confira a internet e tente novamente.");
       retryAt.current=Date.now()+60000;
@@ -129,6 +134,11 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
       if(alive.current){busy(false);setActivating(false);}
     }
   },[storage]);
+  useEffect(()=>{
+    const run=()=>void sync(true);
+    window.addEventListener("bluana-sync-now",run);
+    return ()=>window.removeEventListener("bluana-sync-now",run);
+  },[sync]);
   const available=items!==null;
   useEffect(()=>{
     alive.current=true;
@@ -155,7 +165,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered}:{onRegistered?
     };
   },[confirming,automatic,available,user,sync]);
   if(!items) return <p>Catálogo local indisponível.</p>;
-  return <details ref={panel}>
+  return <details id="library-catalog" ref={panel} className="scroll-mt-28">
     <summary className="cursor-pointer py-3 font-semibold">Meu catálogo · {items.length} {syncing?"· Atualizando…":automatic?"· Automático":""}</summary>
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
