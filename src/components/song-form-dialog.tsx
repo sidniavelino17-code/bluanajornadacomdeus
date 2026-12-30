@@ -1,3 +1,4 @@
+import type {CatalogDraft} from "@/lib/catalog-draft";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, Upload, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -16,6 +17,7 @@ import { ALL_CATEGORIES, LIBRARY_MEETINGS as MEETINGS } from "@/lib/meetings";
 import { usePlayer } from "@/lib/player";
 
 interface Props {
+  draft?: CatalogDraft;
   received?: { file: File; title: string; variant: "voz" | "fundo" | "refrao" };
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -98,19 +100,19 @@ function FileField({
   );
 }
 
-function SongForm({ received, song, defaults, onSaved, onOpenChange }: Props) {
+function SongForm({ draft, received, song, defaults, onSaved, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const player = usePlayer();
   const lyricsRef = useRef<HTMLTextAreaElement>(null);
-  const [title, setTitle] = useState(song?.title ?? received?.title ?? "");
-  const [artist, setArtist] = useState(song?.artist ?? "");
-  const [lyrics, setLyrics] = useState(song?.lyrics ?? "");
+  const [title, setTitle] = useState(song?.title ?? received?.title ?? draft?.title ?? "");
+  const [artist, setArtist] = useState(song?.artist ?? draft?.artist ?? "");
+  const [lyrics, setLyrics] = useState(song?.lyrics ?? draft?.lyrics ?? "");
   const [notes, setNotes] = useState(song?.notes ?? "");
-  const [category, setCategory] = useState(song?.category ?? defaults?.category ?? "");
-  const [meetings, setMeetings] = useState<string[]>(song?.meetings ?? defaults?.meetings ?? []);
-  const [audio, setAudio] = useState<FileChoice>(received?.variant === "voz" ? received.file : "keep");
-  const [backing, setBacking] = useState<FileChoice>(received?.variant === "fundo" ? received.file : "keep");
-  const [chorus, setChorus] = useState<FileChoice>(received?.variant === "refrao" ? received.file : "keep");
+  const [category, setCategory] = useState(song?.category ?? draft?.category ?? defaults?.category ?? "");
+  const [meetings, setMeetings] = useState<string[]>(song?.meetings ?? (draft?.meeting ? [draft.meeting] : defaults?.meetings ?? []));
+  const [audio, setAudio] = useState<FileChoice>(received?.variant === "voz" ? received.file : draft?.audio ?? "keep");
+  const [backing, setBacking] = useState<FileChoice>(received?.variant === "fundo" ? received.file : draft?.backing ?? "keep");
+  const [chorus, setChorus] = useState<FileChoice>(received?.variant === "refrao" ? received.file : draft?.chorus ?? "keep");
 
   const mutation = useMutation({
     mutationFn: saveSong,
@@ -166,7 +168,7 @@ function SongForm({ received, song, defaults, onSaved, onOpenChange }: Props) {
       <DialogHeader>
         <DialogTitle>{song ? "Editar música" : "Nova música"}</DialogTitle>
         <DialogDescription>
-          Música com voz, fundo e refrão ficam ligados à mesma música. Os arquivos são opcionais.
+          {draft ? "Confira a reunião e os arquivos antes de salvar na biblioteca. Sem áudio, a música entra no roteiro, mas não toca. Os links ficam no catálogo." : "Música com voz, fundo e refrão ficam ligados à mesma música. Os arquivos são opcionais."}
         </DialogDescription>
       </DialogHeader>
 

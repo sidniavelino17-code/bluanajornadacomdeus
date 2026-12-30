@@ -1,3 +1,5 @@
+import {catalogDraft,type CatalogDraft,type CatalogGroup} from "@/lib/catalog-draft";
+import {identify} from "@/lib/song-parts";
 import {LibraryFeed,TelegramRow,matchGroups,type Feed} from "@/components/library-feed";
 import { AudioInbox } from "@/components/audio-inbox";
 import { LyricLibrary } from "@/components/lyric-reader";
@@ -44,7 +46,7 @@ function LibraryPage() {
   const queryClient = useQueryClient();
   const player = usePlayer();
   const { data: songs } = useSuspenseQuery(songsQuery);
-  const [form, setForm] = useState<{ song: Song | null } | null>(null);
+  const [form, setForm] = useState<{ song: Song | null; draft?: CatalogDraft } | null>(null);
   const [toDelete, setToDelete] = useState<Song | null>(null);
 
   const term = (search.q ?? "").trim().toLowerCase();
@@ -58,6 +60,15 @@ function LibraryPage() {
   const [feed,publish]=useState<Feed|null>(null);
   const [limit,more]=useState(20);
   const {attached,extra}=useMemo(()=>matchGroups(feed?.user===studioUserId?feed.groups:[],list,term,search.reuniao,search.categoria),[feed,studioUserId,list,term,search.reuniao,search.categoria]);
+  function register(group:CatalogGroup){
+    const existing=songs.find(song=>identify(song.title).id===group.id);
+    if(existing){
+      toast.info("Título já cadastrado. Confira as reuniões da música existente.");
+      setForm({song:existing});
+      return;
+    }
+    setForm({song:null,draft:catalogDraft(group)});
+  }
   const setFilter = (patch: { q?: string; reuniao?: string; categoria?: string }) => {
     const merged = { ...search, ...patch };
     const next: { q?: string; reuniao?: string; categoria?: string } = {};
@@ -125,7 +136,7 @@ function LibraryPage() {
 
       {extra.length>0&&<section aria-label="Músicas do Telegram" className="mt-5 grid gap-2">
         <h2 className="font-semibold">Do Telegram · {extra.length}</h2>
-        {extra.slice(0,limit).map(group=><TelegramRow key={group.id} group={group}/>)}
+        {extra.slice(0,limit).map(group=><TelegramRow key={group.id} group={group} register={()=>register(group)}/>)}
         {extra.length>limit&&<Button variant="outline" onClick={()=>more(limit+20)}>Mostrar mais do Telegram</Button>}
       </section>}
       {list.length > 0 ? (
@@ -172,6 +183,7 @@ function LibraryPage() {
         open={form !== null}
         onOpenChange={(open) => !open && setForm(null)}
         song={form?.song ?? null}
+        draft={form?.draft}
         defaults={search.reuniao ? { meetings: [search.reuniao], category: "" } : null}
         onSaved={null}
       />
