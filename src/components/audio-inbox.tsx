@@ -1,3 +1,4 @@
+import {useQueryClient} from "@tanstack/react-query";
 import {archiveTracks} from "@/lib/local-parts";
 import {identify} from "@/lib/song-parts";
 import {Catalog} from "./catalog";
@@ -13,6 +14,7 @@ import { libraryCategories as categoriesFor, getMeeting, LIBRARY_MEETINGS as MEE
 import { sharedSelection, allowed, audioTitle, inbox, pendingKey, ticketPattern, type Entry } from "@/lib/audio-inbox";
 
 export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:string[]; initialMeeting:string}) {
+  const queryClient=useQueryClient();
   const {hash} = useLocation();
   const navigate = useNavigate();
   const autoKey="bluana:arquivar-versoes:"+user;
@@ -135,7 +137,7 @@ export function AudioInbox({user, titles, initialMeeting}: {user:string; titles:
           catch{say("Não foi possível salvar a preferência.");}
         }}/>Guardar versões compartilhadas com sigla automaticamente neste aparelho
       </label>
-      <Catalog user={user} titles={titles} onFilesChanged={()=>void update({})}/>
+      <Catalog onRegistered={()=>void queryClient.invalidateQueries({queryKey:["songs"]})} user={user} titles={titles} onFilesChanged={()=>void update({})}/>
 
     </div>
     <label className="block">
