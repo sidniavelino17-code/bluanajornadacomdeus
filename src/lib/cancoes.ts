@@ -1,9 +1,6 @@
 import {allowed} from "./audio-inbox";
 
-export function post(link:string) {
-  const id=/^https:\/\/t\.me\/cancoesiurd\/([1-9]\d{0,12})\/?(?:\?single)?$/i.exec(link.trim())?.[1];
-  return id ? "https://t.me/cancoesIURD/"+id : "";
-}
+export {post} from "./telegram-post";
 
 const limit=128*1024*1024;
 const types:Record<string,string>={mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",aac:"audio/aac",ogg:"audio/ogg",flac:"audio/flac",webm:"audio/webm",opus:"audio/ogg"};
