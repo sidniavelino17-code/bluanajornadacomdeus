@@ -16,12 +16,12 @@ export async function coordinate(actor:string,input:z.infer<typeof coordinatorRe
  read:(id:string)=>Promise<Account>,write:(id:string,patch:Record<string,unknown>)=>Promise<Account>):Promise<Access>{
  const current=await read(actor);
  const admin=mayPublish(current.app_metadata);
- const delegate=!admin&&current.app_metadata.studio_subadmin===true;
- if(input.action==="self")return {id:actor,enabled:admin||delegate||current.app_metadata.studio_coordinator===true,...(delegate?{delegate:true}:{})};
+ const delegate=!admin&&current.app_metadata?.studio_subadmin===true;
+ if(input.action==="self")return {id:actor,enabled:admin||delegate||current.app_metadata?.studio_coordinator===true,...(delegate?{delegate:true}:{})};
  const senior=input.action==="promote"||input.action==="dismiss";
  if((!admin&&(!delegate||senior))||input.id.toLowerCase()===actor.toLowerCase())throw new Error("Acesso restrito");
  function status(account:Account){
-  const m=account.app_metadata;
+  const m=account.app_metadata??{};
   const sub=m.studio_subadmin===true;
   if(mayPublish(m)||(!admin&&sub))throw new Error("Conta protegida");
   const history=event.array().safeParse(m.studio_access_log);

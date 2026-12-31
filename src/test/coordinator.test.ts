@@ -4,7 +4,7 @@ const actor="00000000-0000-4000-8000-000000000001";
 const id="00000000-0000-4000-8000-000000000002";
 function scenario(admin:boolean){
  const roles=new Map<string,Record<string,unknown>>([[actor,{studio_admin:admin}],[id,{}]]);
- const read=vi.fn(async(key:string)=>({id:key,app_metadata:roles.get(key)!}));
+ const read=vi.fn(async(key:string)=>({id:key,app_metadata:roles.get(key)??{}}));
  const write=vi.fn(async(key:string,patch:Record<string,unknown>)=>{
   roles.set(key,{...roles.get(key),...patch});
   return read(key);
