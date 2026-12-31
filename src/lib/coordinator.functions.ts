@@ -24,9 +24,12 @@ export const approvalList=createServerFn({method:"POST"}).middleware([requireSup
   const auth=supabaseAdmin.auth.admin;
   const {data,error}=await auth.getUserById(context.userId);
   if(error||!data.user)throw new Error("Conta indisponível");
+  let last=false;
   return directory(data.user,async page=>{
+   if(last)return [];
    const result=await auth.listUsers({page,perPage:200});
    if(result.error)throw new Error("Lista indisponível");
+   last=result.data.users.length<200;
    return result.data.users;
   });
  });
