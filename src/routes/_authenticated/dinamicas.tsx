@@ -445,6 +445,7 @@ function DynamicsPage() {
   function showList() {
     requestAnimationFrame(() => listStart.current?.scrollIntoView({ block: "start" }));
   }
+  const studioCount=combined.filter(item=>item.custom).length;
   const finished=useMemo(()=>new Set(done),[done]);
   const results = combined.filter(a => (!progress || finished.has(a.key)) && (!mine||a.custom) && (!category || inCategory(a, category)) &&
     (!term || normalizeSearch([a.title, a.materials, a.goal, a.category].join(" ")).includes(term)));
@@ -507,7 +508,7 @@ function DynamicsPage() {
             <button onClick={() => { setProgress(true); showList(); }}>Meu progresso<span aria-hidden="true" className="block text-2xl">📈</span></button>
           </nav>
         </section>
-        {games.length>0&&<Button className="w-full" onClick={()=>onlyMine(true)}>Brincadeiras do Estúdio · {games.length}</Button>}
+        {studioCount>0&&<Button className="w-full" onClick={()=>onlyMine(true)}>Brincadeiras do Estúdio · {studioCount}</Button>}
         <Collections/>
         </>
       ) : (
