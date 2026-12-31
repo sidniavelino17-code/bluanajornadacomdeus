@@ -36,3 +36,13 @@ it("exige consulta e confirmação e limpa a seleção ao trocar o código",asyn
  fireEvent.change(field,{target:{value:""}});
  expect(screen.queryByText("Revogar acesso")).toBeNull();
 });
+
+it("oculta nomeação e histórico do Sub-ADM",async()=>{
+ state.request.mockResolvedValueOnce({id:state.id,enabled:false});
+ render(<ManageCoordinators delegated/>);
+ fireEvent.change(screen.getByLabelText("Código da conta"),{target:{value:state.id}});
+ fireEvent.click(screen.getByText("Consultar acesso"));
+ expect(await screen.findByText("Liberar coordenador")).toBeTruthy();
+ expect(screen.queryByText("Nomear Sub-ADM")).toBeNull();
+ expect(screen.queryByText(/Histórico da conta/)).toBeNull();
+});
