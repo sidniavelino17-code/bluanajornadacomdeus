@@ -1,5 +1,5 @@
 import {expect,it,vi} from "vitest";
-import {coordinate,coordinatorRequest} from "../lib/coordinator";
+import {directory,coordinate,coordinatorRequest} from "../lib/coordinator";
 const actor="00000000-0000-4000-8000-000000000001";
 const id="00000000-0000-4000-8000-000000000002";
 function scenario(admin:boolean){
@@ -51,4 +51,24 @@ it("delega apenas a gestão de coordenadores e preserva o histórico",async()=>{
  await run(actor,{action:"dismiss",id});
  expect((await run(id,{action:"self"})).enabled).toBe(false);
  await expect(run(id,{action:"check",id:third})).rejects.toThrow();
+});
+
+it.each(["keep","decline"])("registra %s sem impedir futura aprovação",async action=>{
+ const {run}=scenario(true);
+ await run(actor,{action,id});
+ expect((await run(id,{action:"self"})).enabled).toBe(false);
+ await expect(run(actor,{action:"keep",id})).rejects.toThrow();
+ await run(actor,{action:"grant",id});
+ expect((await run(id,{action:"self"})).enabled).toBe(true);
+ await expect(run(actor,{action,id})).rejects.toThrow();
+});
+it("verifica permissão antes da listagem e filtra gestores para o Sub-ADM",async()=>{
+ const user={id,created_at:"2026",app_metadata:{},user_metadata:{name:"Ana",private:"secret"}};
+ const page=vi.fn(async(n:number)=>n===1?[{...user,id:actor,app_metadata:{studio_admin:true}}]:n===2?[user]:[]);
+ await expect(directory({id:actor,app_metadata:{}},page)).rejects.toThrow();
+ expect(page).not.toHaveBeenCalled();
+ const rows=await directory({id:actor,app_metadata:{studio_subadmin:true}},page);
+ expect(rows).toHaveLength(1);
+ expect(rows[0]).toMatchObject({name:"Ana",role:"Pendente",history:[]});
+ expect(JSON.stringify(rows)).not.toContain("secret");
 });
