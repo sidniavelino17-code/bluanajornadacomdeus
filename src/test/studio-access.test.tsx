@@ -3,6 +3,8 @@ import {it,expect,vi,afterEach} from "vitest";
 import {render,fireEvent,screen,cleanup} from "@testing-library/react";
 import {empty,fresh} from "@/lib/studio";
 import {mayPublish} from "@/lib/studio-policy";
+import {QueryClient,QueryClientProvider} from "@tanstack/react-query";
+vi.mock("@/lib/coordinator.functions",()=>({approvalList:async()=>[],coordinatorAccess:vi.fn()}));
 import {Studio} from "@/components/studio-ui";
 
 const state=vi.hoisted(()=>({value:{} as Record<string,unknown>}));
@@ -15,7 +17,8 @@ function openStudio(metadata:unknown){
  const a=empty();
  a.items.push({...fresh(),title:"Atividade local"});
  state.value={a,all:a.items,ready:true,offline:!metadata,official:metadata?{admin:mayPublish(metadata),items:[],revision:"1"}:null};
- const view=render(<Studio/>);
+ const client=new QueryClient();
+ const view=render(<Studio/>,{wrapper:({children})=><QueryClientProvider client={client}>{children}</QueryClientProvider>});
  fireEvent.click(screen.getByRole("button",{name:"Estúdio BluAna"}));
  return view;
 }

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import {afterEach,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render,screen} from "@testing-library/react";
-import {CoordinatorHome,ManageCoordinators} from "@/components/coordinator";
-const state=vi.hoisted(()=>({id:"00000000-0000-4000-8000-000000000002",enabled:false,request:vi.fn()}));
+import {Approvals,CoordinatorHome,ManageCoordinators} from "@/components/coordinator";
+const state=vi.hoisted(()=>({id:"00000000-0000-4000-8000-000000000002",enabled:false,rows:null as unknown,request:vi.fn()}));
 vi.mock("@/components/studio-store",()=>({useStudio:()=>({accountId:state.id})}));
 vi.mock("@/lib/coordinator.functions",()=>({coordinatorAccess:state.request}));
-vi.mock("@tanstack/react-query",()=>({useQuery:()=>({data:{id:state.id,enabled:state.enabled}})}));
+vi.mock("@tanstack/react-query",()=>({useQuery:()=>({data:state.rows??{id:state.id,enabled:state.enabled},refetch:vi.fn()})}));
 vi.mock("@tanstack/react-router",()=>({Link:({children,to,hash}:{children:string;to:string;hash?:string})=><a href={to+(hash?"#"+hash:"")}>{children}</a>}));
-afterEach(()=>{cleanup();vi.restoreAllMocks()});
+afterEach(()=>{state.rows=null;cleanup();vi.restoreAllMocks()});
 it("reúne os três atalhos sem incluir administração e desaparece após revogar",()=>{
  state.enabled=true;
  const view=render(<CoordinatorHome/>);
@@ -45,4 +45,16 @@ it("oculta nomeação e histórico do Sub-ADM",async()=>{
  expect(await screen.findByText("Liberar coordenador")).toBeTruthy();
  expect(screen.queryByText("Nomear Sub-ADM")).toBeNull();
  expect(screen.queryByText(/Histórico da conta/)).toBeNull();
+});
+
+it("aprova pelo nome sem código e sem exibir promoção ao delegado",async()=>{
+ state.rows=[{id:state.id,name:"Débora",email:"teste@example.org",role:"Pendente",created:"2026-01-01",history:[]}];
+ vi.spyOn(window,"confirm").mockReturnValue(true);
+ render(<Approvals admin={false}/>);
+ fireEvent.click(screen.getByText(/Central de Aprovações/));
+ fireEvent.change(screen.getByLabelText("Buscar conta"),{target:{value:"debora"}});
+ expect(screen.queryByText("Nomear Sub-ADM")).toBeNull();
+ fireEvent.click(screen.getByText("Liberar coordenador"));
+ expect(await screen.findByText(/Decisão registrada/)).toBeTruthy();
+ expect(state.request).toHaveBeenLastCalledWith({data:{id:state.id,action:"grant"}});
 });
