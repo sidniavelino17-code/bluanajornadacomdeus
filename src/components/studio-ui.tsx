@@ -1,3 +1,4 @@
+import {AccountCode,CoordinatorHome,ManageCoordinators} from "./coordinator";
 import {Link} from "@tanstack/react-router";
 import {lazy,Suspense} from "react";
 const Designer = lazy(()=>import("./blue-designer").then(m=>({default:m.Designer})));
@@ -55,7 +56,7 @@ export function Studio({source,label="Estúdio BluAna",folder,tiles=false}:{sour
 export function HomeStudio({first=false}:{first?:boolean}){
  const {a}=useStudio();
  return <div className="grid gap-2">
-  {first&&<><Studio/><div className="grid grid-cols-2 gap-2"><Link className={btn+" text-center"} to="/assistente">Assistente</Link><Suspense fallback={<span className={btn}>Carregando Designer…</span>}><Designer/></Suspense></div></>}
+  {first&&<><CoordinatorHome/><Studio/><div className="grid grid-cols-2 gap-2"><Link className={btn+" text-center"} to="/assistente">Assistente</Link><Suspense fallback={<span className={btn}>Carregando Designer…</span>}><Designer/></Suspense></div></>}
   {a.look.tabs.filter(t=>t.visible&&t.first===first).map((t,i)=><div key={i} className="rounded-xl border-l-4 pl-2" style={{borderColor:t.color}}><Studio label={t.icon+" "+t.name} folder={t.folder} tiles={t.grid}/></div>)}
  </div>
 }
@@ -246,7 +247,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
   {selected.map(row)}
   {!!selected.length&&<><button className={btn} onClick={()=>transfer(bundle)}>Exportar pacote</button><button className={blue} onClick={()=>transfer(bundle,true)}>Compartilhar</button></>}
  </>}
- {page===5&&<>
+ {page===5&&<><AccountCode/>
   <p>O backup inclui dados pessoais, anexos e perfis do Estúdio neste navegador. Guarde o arquivo em local privado. Restaure em Importar.</p>
   <button className={blue} onClick={()=>transfer(a)}>Baixar backup do Estúdio</button>
   <h3>Lixeira · {a.trash.length}</h3>
@@ -256,7 +257,7 @@ function Workspace({source,folder,tiles}:{source?:Item;folder?:string;tiles:bool
  </>}
  {page===6&&<>
   <p>{offline?"Acervo oficial indisponível. Seu acervo pessoal continua acessível.":!official?"Conectando…":official.admin?"Publicação de textos para todas as contas. Revise antes de confirmar.":"Somente administradores autorizados pelo servidor podem publicar."}</p>
-  {official?.admin&&<>
+  {official?.admin&&<><ManageCoordinators/>
    {a.items.map(x=><button className={btn+" block"} key={x.id} disabled={busy||!!x.media.length||!x.title.trim()} onClick={()=>publish(x)}>Publicar {x.title}{x.media.length?" · remova os anexos":!x.title.trim()?" · informe um título":""}</button>)}
    {official.items.map(x=><button className={btn+" block"} key={x.id} disabled={busy} onClick={()=>publish(x,true)}>Retirar {x.title}</button>)}
   </>}

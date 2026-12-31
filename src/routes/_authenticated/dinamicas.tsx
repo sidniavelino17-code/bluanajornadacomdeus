@@ -28,7 +28,7 @@ import group9 from "@/data/dinamicas/quebra-gelo.json";
 import group10 from "@/data/dinamicas/reflexao.json";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useLocation } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Check,
 } from "lucide-react";
@@ -407,6 +407,7 @@ function Collections(){
 }
 
 function DynamicsPage() {
+  const materials=useLocation({select:location=>location.hash==="materiais-reserva"});
   const [prepared,setPrepared]=useState<Record<string,number[]>>({});
   function preparationFor(key:string):Preparation {
     return {checked:prepared[key] ?? [],change:next=>setPrepared(old=>({...old,[key]:next}))};
@@ -469,7 +470,7 @@ function DynamicsPage() {
       <AiGames key={userEmail} titles={combined.map(game=>game.title)} showGames={()=>{
         setProgress(false); onlyMine(true); setCategory(null); setQuery(""); setMessage(""); showList();
       }}/>
-      <Director key={userEmail} user={userEmail} games={activities} getKit={kitFor} meeting={meeting} finish={key=>{const entry=activities.find(a=>a.key===key);if(entry)finish(entry)}}/>
+      <Director materials={materials} key={userEmail} user={userEmail} games={activities} getKit={kitFor} meeting={meeting} finish={key=>{const entry=activities.find(a=>a.key===key);if(entry)finish(entry)}}/>
       <Improviso activities={combined} recent={meeting.state.log.slice(0,12).map(x=>x.key)} done={done} start={item=>{setActive(item);setMessage("")}}/>
       <Support user={userEmail} />
       <Input aria-label="Buscar dinâmicas" placeholder="Buscar por nome, objetivo ou material" value={query}

@@ -65,7 +65,7 @@ export function useMeeting(user:string){
   return {state,set,warning,record,star,ready:loaded===key};
 }
 type Meeting=ReturnType<typeof useMeeting>;
-export function Director({games,getKit,meeting,user,finish}:{games:Activity[];getKit:(a:Activity)=>Kit|undefined;meeting:Meeting;user:string;finish:(key:string)=>void}){
+export function Director({games,getKit,meeting,user,finish,materials=false}:{materials?:boolean;games:Activity[];getKit:(a:Activity)=>Kit|undefined;meeting:Meeting;user:string;finish:(key:string)=>void}){
   const {state:s,set,star,warning,ready}=meeting;
   const dialog=useRef<HTMLDialogElement>(null);
   const top=useRef<HTMLDivElement>(null);
@@ -98,6 +98,11 @@ export function Director({games,getKit,meeting,user,finish}:{games:Activity[];ge
   const left=pool.filter(c=>!seen.has(c.id)).length;
   function reset(){select(undefined);reveal(false);more(15);say("")}
   function change(i:number){go(i);reset();top.current?.scrollTo?.(0,0)}
+  useEffect(()=>{
+    if(materials&&dialog.current&&!dialog.current.open){
+      go(0);show(true);dialog.current.showModal();
+    }
+  },[materials]);
   function enter(i:number){change(i);show(true);dialog.current?.showModal()}
   function view(c:Card){
     select(c);reveal(false);say("");
