@@ -92,7 +92,18 @@ export const importDirectAudio=createServerFn({method:"POST"})
      const row=same.data?.find(s=>!s[column]&&(!s.category||!item.category||s.category===item.category));
      reason="O bot não conseguiu entregar o arquivo de áudio. Confira se ele ainda está disponível no Telegram.";
      const response=await request("audio",item.id);
-     if(!response.ok||!response.headers.get("content-type")?.startsWith("application/octet-stream"))throw Error("Áudio");
+     if(!response.ok||!response.headers.get("content-type")?.startsWith("application/octet-stream")){
+       const failure=await response.json().catch(()=>null) as {code?:string;empty?:boolean}|null;
+       const messages=new Map([
+         ["retry","O Telegram demorou ou limitou os pedidos. Aguarde um minuto e atualize."],
+         ["file","O Telegram recusou o arquivo. Confira o envio original no bot."],
+         ["metadata","Os dados do arquivo não conferem com a fila. O cadastro foi interrompido."],
+         ["stream","A transferência do arquivo falhou. Tente atualizar de novo."],
+         ["changed","A fila mudou em outro aparelho. Atualize novamente."],
+       ]);
+       reason=failure?.empty?"A fila já foi processada. Atualize a Biblioteca.":messages.get(failure?.code??"")??reason;
+       return {title:"",issue:reason};
+     }
      reason="O arquivo chegou incompleto. Tente sincronizar novamente.";
      const bytes=await response.arrayBuffer();
      if(bytes.byteLength!==item.size)throw Error("Tamanho");
