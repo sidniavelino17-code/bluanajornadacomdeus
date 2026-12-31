@@ -11,8 +11,8 @@ export const coordinatorAccess=createServerFn({method:"POST"}).middleware([requi
    const result=await auth.getUserById(id);
    if(result.error||!result.data.user)throw new Error("Conta indisponível");
    return result.data.user;
-  },async(id,enabled)=>{
-   const result=await auth.updateUserById(id,{app_metadata:{studio_coordinator:enabled}});
+  },async(id,patch)=>{
+   const result=await auth.updateUserById(id,{app_metadata:patch});
    if(result.error||!result.data.user)throw new Error("Falha ao atualizar acesso");
    return result.data.user;
   });
