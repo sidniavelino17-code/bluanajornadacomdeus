@@ -113,19 +113,29 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
       if(pendingAudio && !enable){
 
         let count=0;
+        let blocked=false;
         try{
           for(;count<10&&alive.current;count++){
             progress("Cadastrando áudio "+(count+1)+" na Biblioteca…");
             const imported=await importDirectAudio();
+            if("issue" in imported&&imported.issue){
+              blocked=true;
+              if("registered" in imported&&imported.registered)registered.current?.();
+              if(alive.current){
+                progress(imported.issue);
+                if(manual)toast.error(imported.issue);
+              }
+              break;
+            }
             if(!imported.title)break;
             if(alive.current)progress("✓ "+imported.title+" · "+(count+1)+" confirmado(s)");
             registered.current?.();
           }
           if(alive.current&&count)toast.success(count===1?"1 áudio registrado na biblioteca":count+" áudios registrados na biblioteca");
-          if(alive.current)progress(count?"Áudios registrados na Biblioteca nesta atualização · "+count:"");
+          if(alive.current&&!blocked)progress(count?"Áudios registrados na Biblioteca nesta atualização · "+count:"");
         }catch{
-          if(alive.current&&manual)toast.error("Cadastro pendente. Tente sincronizar novamente.");
-          if(alive.current)progress("Cadastro pendente. Toque em Atualizar agora para tentar novamente.");
+          if(alive.current&&manual)toast.error("Sem resposta do servidor de cadastro. Confira a conexão e entre novamente.");
+          if(alive.current)progress("Sem resposta do servidor de cadastro. Confira a conexão e entre novamente.");
         }
       }
       if(interactive&&!enable&&alive.current&&planCallback.current){
@@ -188,7 +198,9 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
     };
   },[confirming,automatic,available,user,sync]);
   if(!items) return <p>Catálogo local indisponível.</p>;
-  return <details id="library-catalog" ref={panel} className="scroll-mt-28">
+  return <>
+  {transfer&&<p role="status" className="rounded-xl bg-primary/10 p-3">{transfer}</p>}
+  <details id="library-catalog" ref={panel} className="scroll-mt-28">
     <summary className="cursor-pointer py-3 font-semibold">Meu catálogo · {items.length} {syncing?"· Atualizando…":automatic?"· Automático":""}</summary>
     <p>Os links ficam neste navegador. Limpar os dados do site apaga a lista.</p>
     <div className="my-3 space-y-2 rounded-xl border p-3">
@@ -196,7 +208,7 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
       {studioError&&<p role="status">O painel do bot não foi atualizado. Tente sincronizar novamente.</p>}
       <p>Com o menu ativo, a sincronização compartilha um resumo privado das músicas recentes com o bot e aplica roteiros confirmados.</p>
       <p>Envie um arquivo seu de até 20 MB diretamente ao bot. Abra a Biblioteca para cadastrar. Sem destino selecionado, ele entra em Reuniões especiais. Links e encaminhamentos ficam no catálogo.</p>
-      {transfer&&<p role="status" className="rounded-xl bg-primary/10 p-3">{transfer}</p>}
+
       <div ref={feedback} className="space-y-2 scroll-my-32">
         {confirming ? <>
           <p>Ativar o menu do @BluanaMusicbot? Títulos, links e letras ficam na fila privada da Cloudflare até a sincronização, por cerca de 7 dias.</p>
@@ -239,5 +251,5 @@ export function Catalog({user,titles,onFilesChanged,onRegistered,onPlan}:{onPlan
     {<input className={field+" w-full"} aria-label="Buscar no catálogo" placeholder="Buscar no catálogo" value={query} onChange={e=>search(e.target.value)}/>}
     <SongCards user={user} items={items} query={query} busy={syncing} known={known}
       changed={onFilesChanged} rename={(link,title,part)=>save(items.map(item=>item.link===link?{...item,title,part}:item))} remove={link=>save(items.filter(i=>i.link!==link))}/>
-  </details>;
+  </details></>;
 }
