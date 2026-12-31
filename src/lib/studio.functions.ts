@@ -9,9 +9,11 @@ const path="studio-official/catalog-v1.json";
 export const catalogRequest=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
 .inputValidator((v:unknown)=>z.object({change:z.object({item:card,remove:z.boolean(),revision:z.string()}).optional()}).parse(v))
 .handler(async({context,data})=>{
- const admin=mayPublish(context.claims.app_metadata);
- if(data.change&&!admin)throw new Error("Acesso restrito");
+
  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const identity=await supabaseAdmin.auth.admin.getUserById(context.userId);
+ const admin=!identity.error&&mayPublish(identity.data.user?.app_metadata);
+ if(data.change&&!admin)throw new Error("Acesso restrito");
  const bucket=supabaseAdmin.storage.from("audio");
  const list=await bucket.list("studio-official",{search:"catalog-v1.json"});
  if(list.error)throw list.error;

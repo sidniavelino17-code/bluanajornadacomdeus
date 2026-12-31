@@ -68,3 +68,15 @@ it("atualiza músicas ao salvar uma correção do bot",async()=>{
  expect(updated).toHaveBeenCalledTimes(1);
  expect(plan).not.toHaveBeenCalled();
 });
+
+it.each([true,false])("mostra a falha com catálogo fechado e respeita cadastro confirmado %s",async registered=>{
+ vi.useFakeTimers();
+ vi.mocked(syncCatalog).mockResolvedValue({live:true,pendingAudio:true,page:{items:[],offset:0},more:false});
+ vi.mocked(importDirectAudio).mockResolvedValue({title:"",issue:"Falha específica da fila",registered});
+ const updated=vi.fn();
+ render(<Catalog user="teste" titles={[]} onRegistered={updated}/>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(500);});
+ expect(screen.getByText("Falha específica da fila").closest("details")).toBeNull();
+ expect(updated).toHaveBeenCalledTimes(registered?1:0);
+ expect(importDirectAudio).toHaveBeenCalledTimes(1);
+});

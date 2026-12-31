@@ -49,14 +49,22 @@ export const syncCatalog=createServerFn({method:"POST"})
 export const importDirectAudio=createServerFn({method:"POST"})
  .middleware([requireSupabaseAuth])
  .handler(async({context})=>{
+   let reason="Não foi possível consultar a fila do bot. Tente novamente.";
+   let registered=false;
+   try{
    const {supabase,userId}=context;
    const authorization=getRequest().headers.get("authorization");
-   if(!authorization)throw Error("Sessão expirada.");
+   if(!authorization)return {title:"",issue:"Sessão expirada. Entre novamente no BluAna."};
    const request=(action:string,id?:string)=>fetch(workerOrigin+"/catalog",{
      method:"POST",headers:{authorization,"Content-Type":"application/json"},redirect:"manual",
      signal:AbortSignal.timeout(55000),body:JSON.stringify({offset:0,action,id})
    });
-   const raw=await (await request("peek")).json() as any;
+   const peek=await request("peek");
+   if(peek.status===401)return {title:"",issue:"Sessão expirada. Entre novamente no BluAna."};
+   if(!peek.ok)throw Error();
+   const raw=await peek.json() as any;
+   if(raw?.error)return {title:"",issue:/sessão|conta|login/i.test(String(raw.error))?"A fila não confirmou sua conta. Entre novamente no BluAna.":reason};
+   reason="A ficha enviada pelo bot tem dados incompatíveis. Confira o formato, a versão e o limite de 20 MB.";
    if(raw?.empty===true)return {title:""};
    const item=z.object({
      id:z.string().regex(/^\d+$/),unique:z.string().regex(/^[a-zA-Z0-9_-]{1,160}$/),
@@ -67,12 +75,14 @@ export const importDirectAudio=createServerFn({method:"POST"})
    const mime={mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac",opus:"audio/ogg",flac:"audio/flac",webm:"audio/webm"};
    const column=item.part==="F"?"backing_path":item.part.endsWith("R")?"chorus_path":"audio_path";
    const path=userId+"/bot-"+item.unique+"."+item.ext;
+   reason="Não foi possível consultar as músicas da Biblioteca.";
    const songs=()=>supabase.from("songs").select("*").eq("user_id",userId);
    const existing=await songs().eq(column,path).limit(1);
    if(existing.error)throw Error("Consulta");
    const saved=existing.data?.[0];
    if(saved){
      if(!saved.meetings.includes(item.meeting)){
+       reason="Não foi possível atualizar a reunião da música.";
        const updated=await supabase.from("songs").update({meetings:[...saved.meetings,item.meeting]}).eq("id",saved.id).eq("user_id",userId).eq("updated_at",saved.updated_at).select().single();
        if(updated.error)throw Error("Reunião");
      }
@@ -80,12 +90,16 @@ export const importDirectAudio=createServerFn({method:"POST"})
      const same=await songs().eq("title",item.title).contains("meetings",[item.meeting]);
      if(same.error)throw Error("Consulta");
      const row=same.data?.find(s=>!s[column]&&(!s.category||!item.category||s.category===item.category));
+     reason="O bot não conseguiu entregar o arquivo de áudio. Confira se ele ainda está disponível no Telegram.";
      const response=await request("audio",item.id);
      if(!response.ok||!response.headers.get("content-type")?.startsWith("application/octet-stream"))throw Error("Áudio");
+     reason="O arquivo chegou incompleto. Tente sincronizar novamente.";
      const bytes=await response.arrayBuffer();
      if(bytes.byteLength!==item.size)throw Error("Tamanho");
+     reason="O armazenamento da Biblioteca não aceitou o áudio. Confira o espaço e a permissão da conta.";
      const upload=await supabase.storage.from("audio").upload(path,bytes,{contentType:mime[item.ext],upsert:false});
      if(upload.error&&String((upload.error as any).statusCode)!=="409"&&!/already exists/i.test(upload.error.message))throw Error("Armazenamento");
+     reason="Não foi possível salvar a ficha na Biblioteca. Tente sincronizar novamente.";
      const changes={artist:row?.artist||item.artist,lyrics:row?.lyrics||item.lyrics,category:row?.category||item.category,updated_at:new Date().toISOString()};
      const files=column==="audio_path"?{audio_path:path}:column==="backing_path"?{backing_path:path}:{chorus_path:path};
      const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(userId+"|"+item.unique+"|"+column));
@@ -95,9 +109,12 @@ export const importDirectAudio=createServerFn({method:"POST"})
        await supabase.from("songs").insert({id,...changes,...files,user_id:userId,title:item.title,meetings:[item.meeting],notes:""}).select().single();
      if(result.error||!result.data)throw Error("Cadastro");
    }
+   registered=true;
+   reason="Áudio salvo na Biblioteca. Falta confirmar a fila do bot. Atualize novamente.";
    const ack=await (await request("done",item.id)).json() as any;
    if(!ack?.done)throw Error("Confirmação");
    return {title:item.title};
+   }catch{return {title:"",issue:reason,registered}}
  });
 
 export const syncStudio=createServerFn({method:"POST"})
