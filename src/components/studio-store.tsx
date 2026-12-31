@@ -55,7 +55,7 @@ function useLibrary(id:string){
   });
  }
  const all=useMemo(()=>combineCatalog(a.items,official?.items??[]),[a.items,official]);
- return {a,all,save,status,ready,official,update,offline};
+ return {accountId:id,a,all,save,status,ready,official,update,offline};
 }
 const Context=createContext<ReturnType<typeof useLibrary>|null>(null);
 export function StudioProvider({id,children}:{id:string;children:ReactNode}){
